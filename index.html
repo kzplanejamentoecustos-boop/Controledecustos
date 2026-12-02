@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev81</title>
+<title>Controle de Custos de Obra — Rev82</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -2222,15 +2222,19 @@ td.col-inc{box-shadow:inset 0 0 0 9999px rgba(var(--pal-inc-rgb,47,111,94),.07)}
       <button class="mc" onclick="document.getElementById('modal-projeto-novo').classList.remove('on')">&#10005;</button>
     </div>
     <div class="mb">
-      <p style="font-size:12px;color:#64748b;line-height:1.5;margin-bottom:12px">Será iniciada uma obra <b>em branco</b>. Nenhuma base salva (JSON ou nuvem) é alterada. Mas o que está aberto agora nesta tela e que <b>ainda não foi salvo</b> não fica guardado - salve antes se precisar.</p>
+      <p style="font-size:12px;color:#64748b;line-height:1.5;margin-bottom:12px">Será iniciada uma obra <span id="pn-intro-obra"><b>em branco</b></span>. Nenhuma base salva (JSON ou nuvem) é alterada. Mas o que está aberto agora nesta tela e que <b>ainda não foi salvo</b> não fica guardado - salve antes se precisar.</p>
+      <!-- Rev82: origem da EAP (Lumina ERP ou Manual) -->
+      <div style="font-size:11px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">EAP da obra</div>
+      <div class="pn-or-w"><button type="button" class="pn-or" data-o="lumina" onclick="pnOrigem('lumina')"><b>&#128202; Lumina ERP</b><small>Importa a EAP pela planilha do Lumina</small></button><button type="button" class="pn-or on" data-o="manual" onclick="pnOrigem('manual')"><b>&#9998; Manual</b><small>Obra em branco, EAP depois</small></button></div>
+      <div id="pn-lumina" style="display:none"><div style="font-size:12px;color:#1e3a8a;line-height:1.45">1. Baixe o modelo &middot; 2. Preencha (ou use o arquivo exportado do Lumina) &middot; 3. Importe. Colunas: WBS, Nome, Un, Qtd, Preço Unt. e Total Meta.</div><div class="pn-lu-bt"><button type="button" class="btn b-outline" onclick="luminaExportarModelo()">&#128228; Exportar modelo</button><button type="button" class="btn b-blue" onclick="document.getElementById('pn-lumina-inp').click()">&#128229; Importar planilha</button></div><input type="file" id="pn-lumina-inp" accept=".xlsx,.xls" style="display:none" onchange="luminaImportarArquivo(this)"><div id="pn-lumina-status">Nenhuma planilha importada ainda.</div></div>
       <div class="fg"><label>Nome do projeto *</label><input type="text" id="pn-nome" placeholder="Ex: Terminal XYZ - Fase 2" style="width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:13px"></div>
       <div class="fg"><label>Local (opcional)</label><input type="text" id="pn-local" placeholder="Ex: Salvador - BA" style="width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:13px"></div>
       <div class="g2">
         <div class="fg"><label>Início da obra *</label><input type="month" id="pn-ini" style="width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:13px"></div>
         <div class="fg"><label>Fim da obra *</label><input type="month" id="pn-fim" style="width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:13px"></div>
       </div>
-      <div style="border:2px solid #99f6e4;border-radius:10px;padding:12px;margin-top:6px;background:#f0fdfa">
-        <p style="font-size:12px;font-weight:700;color:#115e59;margin-bottom:2px">&#128295; Engenheiro de Custos do projeto (obrigatório)</p>
+      <div id="pn-eng-box" style="border:2px solid #99f6e4;border-radius:10px;padding:12px;margin-top:6px;background:#f0fdfa">
+        <p id="pn-eng-tit" style="font-size:12px;font-weight:700;color:#115e59;margin-bottom:2px">&#128295; Engenheiro de Custos do projeto (obrigatório)</p>
         <p style="font-size:11px;color:#0f766e;margin-bottom:8px;line-height:1.4">Somente engenheiros de custos cadastrados conseguem <b>salvar versões</b> deste projeto. Cadastre pelo menos um agora (outros podem ser adicionados depois pelo Administrador).</p>
         <div class="fg"><label>Nome *</label><input type="text" id="pn-eng-nome" placeholder="Nome completo" style="width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:13px"></div>
         <div class="fg"><label>E-mail (login) *</label><input type="email" id="pn-eng-email" placeholder="nome@empresa.com" style="width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:13px"></div>
@@ -2243,7 +2247,7 @@ td.col-inc{box-shadow:inset 0 0 0 9999px rgba(var(--pal-inc-rgb,47,111,94),.07)}
       <p style="font-size:11px;color:#94a3b8;margin-top:8px">Para criar o projeto será pedida a senha mestre (Administrador). Depois, cada salvamento na nuvem pede o login deste engenheiro.</p>
       <div style="display:flex;gap:8px;margin-top:14px">
         <button class="btn b-outline" style="flex:1" onclick="document.getElementById('modal-projeto-novo').classList.remove('on')">Cancelar</button>
-        <button class="btn" style="flex:1;background:#0f766e;color:#fff;border:none" onclick="confirmarProjetoNovo()">Criar projeto em branco</button>
+        <button class="btn" style="flex:1;background:#0f766e;color:#fff;border:none" onclick="confirmarProjetoNovo()">Criar projeto</button>
       </div>
     </div>
   </div>
@@ -19039,6 +19043,245 @@ function alApresCfg(pag){
   // usado nos testes e pelo assistente
   window.exportarAnalisar = analisar; window.exportarMontarRelatorio = montarRelatorio; window.exportarRelatorioHtml = relatorioHtml;
   window.exportarGerarPptx = gerarPptx; window.exportarGerarDocx = gerarDocx;
+})();
+</script>
+<script id="rev82-lumina">
+/* ===================== Rev82: Projeto novo a partir da EAP do Lumina ERP =====================
+   Na janela "Iniciar Projeto Novo" o usuario escolhe a origem da EAP:
+     - Manual: como sempre foi (obra em branco; EAP importada depois pela aba Importar ou montada a mao);
+     - Lumina ERP: exporta o modelo de planilha (layout do Lumina: A WBS, B Nome, H Un, J Qtd, K Preco Unt.,
+       L Total Meta), importa a planilha preenchida (ou o arquivo exportado direto do Lumina) e, ao criar a obra,
+       a EAP ja entra no Coletor Total, no Prev x Real e na lista de classificacao (Item EAP) das linhas.
+   Total Meta = Orcado de custo. O nivel sai da WBS (1 = nivel 1, 1.01 = nivel 2...). Un, Qtd e Preco Unt.
+   aparecem no Coletor Total (podem ser ocultados no "Ocultar/Reexibir"). */
+(function () {
+  "use strict";
+  var COLS_MODELO = ["WBS", "Nome", ".", ".", ".", ".", ".", "Un", ".", "Qtd", "Preço Unt.", "Total Meta."];
+  var dados = null; // ultima planilha importada na janela
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(v) { if (v === null || v === undefined || v === "") return 0; if (typeof v === "number") return isFinite(v) ? v : 0; var n = numBR(String(v).trim()); return isFinite(n) ? n : 0; }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- modelo para preencher ---------- */
+  window.luminaExportarModelo = function () {
+    try {
+      var wb = XLSX.utils.book_new();
+      var ws = XLSX.utils.aoa_to_sheet([COLS_MODELO]);
+      ws["!cols"] = [{ wch: 14 }, { wch: 48 }, { wch: 2 }, { wch: 2 }, { wch: 2 }, { wch: 2 }, { wch: 2 }, { wch: 6 }, { wch: 2 }, { wch: 10 }, { wch: 16 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet");
+      var ins = XLSX.utils.aoa_to_sheet([
+        ["Como preencher o modelo da EAP (layout do Lumina ERP)"], [""],
+        ["Coluna A - WBS", "Código do item: 1, 1.01, 1.01.01, 1.01.01.01... O nível sai da quantidade de pontos."],
+        ["Coluna B - Nome", "Descrição do item (espaços no começo são ignorados)."],
+        ["Coluna H - Un", "Unidade de medida (VB, m³, m, un...). Pode ficar vazia nos itens que agrupam."],
+        ["Coluna J - Qtd", "Quantidade."],
+        ["Coluna K - Preço Unt.", "Preço unitário."],
+        ["Coluna L - Total Meta.", "Valor total (orçamento de custo). Preencha em todos os níveis; o controle avisa se um item que agrupa não bater com a soma dos filhos."],
+        [""], ["As colunas com ponto (.) ficam vazias. Não mude a ordem das colunas nem o cabeçalho da linha 1."],
+        ["Também pode ser importado direto o arquivo exportado pelo Lumina ERP, no mesmo layout."]]);
+      ins["!cols"] = [{ wch: 26 }, { wch: 110 }];
+      XLSX.utils.book_append_sheet(wb, ins, "Instruções");
+      XLSX.writeFile(wb, "Modelo_EAP_Lumina.xlsx");
+    } catch (e) { alert("Não foi possível gerar o modelo: " + e.message); }
+  };
+
+  /* ---------- leitura da planilha ---------- */
+  function lerPlanilha(buf) {
+    var wb = XLSX.read(buf, { type: "array" }), ws = wb.Sheets[wb.SheetNames[0]];
+    var cru = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true }), txt = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+    var hdr = -1;
+    for (var i = 0; i < Math.min(15, txt.length); i++) { if (txt[i].some(function (c) { return /^\s*WBS\s*$/i.test(String(c)); })) { hdr = i; break; } }
+    if (hdr < 0) throw new Error("Cabeçalho não encontrado: a planilha precisa ter \"WBS\" na linha do cabeçalho (coluna A).");
+    var h = txt[hdr].map(function (c) { return String(c).trim().toLowerCase(); });
+    function col(re, pad) { var k = h.findIndex(function (c) { return re.test(c); }); return k >= 0 ? k : pad; }
+    var cW = col(/^wbs$/, 0), cN = col(/^nome|descri/, 1), cU = col(/^un(id)?/, 7), cQ = col(/^qtd|quant/, 9), cP = col(/^pre/, 10), cT = col(/total/, 11);
+    var itens = [], vistos = {}, dup = [];
+    for (var r = hdr + 1; r < txt.length; r++) {
+      var w = String(txt[r][cW] || "").trim().replace(/\s+/g, "");
+      if (!w) continue;
+      if (!/^\d+(\.\d+)*$/.test(w)) continue; // linha sem codigo de WBS (titulos, observacoes)
+      if (vistos[w]) { dup.push(w); continue; }
+      vistos[w] = 1;
+      itens.push({ item: w, nivel: w.split(".").length, descricao: String(txt[r][cN] || "").replace(/\s+/g, " ").trim(), un: String(txt[r][cU] || "").trim(), qtd: num(cru[r][cQ]), pu: num(cru[r][cP]), orcado: num(cru[r][cT]) });
+    }
+    if (!itens.length) throw new Error("Nenhum item encontrado depois do cabeçalho (coluna WBS vazia).");
+    // conferencia: item que agrupa x soma dos filhos diretos
+    var avisos = [], porCod = {};
+    itens.forEach(function (x) { porCod[x.item] = x; x.filhos = 0; });
+    itens.forEach(function (x) { var p = x.item.split(".").slice(0, -1).join("."); if (p && porCod[p]) porCod[p].filhos++; else if (p) avisos.push("O item " + x.item + " não tem o item pai " + p + " na planilha."); });
+    itens.forEach(function (x) {
+      if (!x.filhos) return;
+      var soma = itens.filter(function (y) { return y.nivel === x.nivel + 1 && y.item.indexOf(x.item + ".") === 0; }).reduce(function (t, y) { return t + y.orcado; }, 0);
+      if (Math.abs(soma - x.orcado) > 1) avisos.push(x.item + " " + x.descricao + ": total " + fmt(x.orcado) + " × soma dos itens de baixo " + fmt(soma));
+    });
+    if (dup.length) avisos.push("WBS repetida (mantida só a primeira): " + dup.slice(0, 5).join(", ") + (dup.length > 5 ? "…" : ""));
+    var raiz = itens.filter(function (x) { return x.nivel === itens.reduce(function (m, y) { return Math.min(m, y.nivel); }, 99); });
+    return { itens: itens, avisos: avisos, total: raiz.reduce(function (t, x) { return t + x.orcado; }, 0), niveis: itens.reduce(function (m, y) { return Math.max(m, y.nivel); }, 0), folhas: itens.filter(function (x) { return !x.filhos; }).length, nome: (raiz[0] && raiz[0].descricao) || "" };
+  }
+
+  window.luminaImportarArquivo = function (inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var st = $("pn-lumina-status");
+    var rd = new FileReader();
+    rd.onload = function (ev) {
+      try {
+        dados = lerPlanilha(new Uint8Array(ev.target.result)); dados.arquivo = f.name;
+        var nm = $("pn-nome"); if (nm && !nm.value.trim() && dados.nome) nm.value = dados.nome;
+        st.className = "pn-lu-ok";
+        st.innerHTML = "&#10003; <b>" + esc(f.name) + "</b>: " + dados.itens.length + " itens · " + dados.niveis + " níveis · " + dados.folhas + " itens finais (recebem as classificações) · total " + fmt(dados.total) +
+          (dados.avisos.length ? "<div class='pn-lu-av'><b>&#9888; Confira (" + dados.avisos.length + "):</b><br>" + dados.avisos.slice(0, 6).map(esc).join("<br>") + (dados.avisos.length > 6 ? "<br>… e mais " + (dados.avisos.length - 6) : "") + "</div>" : "");
+      } catch (e) { dados = null; st.className = "pn-lu-err"; st.textContent = "Não foi possível ler a planilha: " + e.message; }
+    };
+    rd.readAsArrayBuffer(f); inp.value = "";
+  };
+
+  /* ---------- origem da EAP na janela do Projeto novo ---------- */
+  window.pnOrigem = function (o) {
+    document.querySelectorAll("#modal-projeto-novo .pn-or").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-o") === o); });
+    $("pn-lumina").style.display = o === "lumina" ? "" : "none";
+    var t = $("pn-intro-obra"); if (t) t.innerHTML = o === "lumina" ? "com a <b>EAP do Lumina ERP</b>" : "<b>em branco</b>";
+    $("modal-projeto-novo").setAttribute("data-origem", o);
+  };
+  function origem() { return ($("modal-projeto-novo") && $("modal-projeto-novo").getAttribute("data-origem")) || "manual"; }
+  function kzAtivo() { return !!(window.KZ && KZ.ativo); }
+  // Conectado pelo Portal KZ: o acesso vem do papel no Portal, entao o cadastro do engenheiro e a senha mestre somem
+  function ajustarEngenheiro() {
+    var box = $("pn-eng-box"); if (!box) return;
+    var kz = kzAtivo(), nota = null;
+    box.style.display = kz ? "none" : "";
+    Array.prototype.forEach.call(document.querySelectorAll("#modal-projeto-novo p"), function (p) { if (/senha mestre/.test(p.textContent)) nota = p; });
+    if (nota) nota.style.display = kz ? "none" : "";
+    var av = $("pn-kz-ok");
+    if (kz && !av) { av = document.createElement("p"); av.id = "pn-kz-ok"; av.style.cssText = "font-size:12px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;margin-top:6px"; box.parentNode.insertBefore(av, box); }
+    if (av) { av.style.display = kz ? "" : "none"; if (kz) av.innerHTML = "&#128272; Acesso pelo Portal KZ (" + esc(KZ.nome || "") + "): não precisa cadastrar engenheiro nem senha."; }
+  }
+  // recalcula sempre que a janela abre (ela so abre depois do aceite de Privacidade) e quando o login do Portal termina de ser conferido
+  (function () {
+    var m = $("modal-projeto-novo"); if (!m || !window.MutationObserver) return;
+    new MutationObserver(function () { if (m.classList.contains("on")) ajustarEngenheiro(); }).observe(m, { attributes: true, attributeFilter: ["class"] });
+    var tent = 0, t = setInterval(function () { tent++; if (m.classList.contains("on")) ajustarEngenheiro(); if ((window.KZ && !KZ.verificando) || tent > 40) clearInterval(t); }, 500);
+  })();
+
+  var oAbrir = window.landingIniciarProjetoNovo;
+  if (typeof oAbrir === "function") window.landingIniciarProjetoNovo = function () {
+    var r = oAbrir.apply(this, arguments);
+    dados = null; var st = $("pn-lumina-status"); if (st) { st.className = ""; st.innerHTML = "Nenhuma planilha importada ainda."; }
+    pnOrigem("manual"); ajustarEngenheiro();
+    return r;
+  };
+
+  var oConf = window.confirmarProjetoNovo;
+  if (typeof oConf === "function") window.confirmarProjetoNovo = function () {
+    var erro = $("pn-erro");
+    if (origem() === "lumina" && !dados) { erro.textContent = "Importe a planilha da EAP do Lumina ERP (ou escolha Manual)."; erro.style.display = "block"; return; }
+    var semEng = !$("pn-eng-nome").value.trim() && !$("pn-eng-email").value.trim() && !$("pn-eng-senha").value;
+    if (kzAtivo() && semEng) {
+      // Portal KZ: o cadastro do engenheiro e opcional (o acesso vem do papel no Portal)
+      var nome = $("pn-nome").value.trim(), local = $("pn-local").value.trim(), ini = $("pn-ini").value, fim = $("pn-fim").value;
+      if (!nome) { erro.textContent = "Informe o nome do projeto."; erro.style.display = "block"; return; }
+      if (!ini || !fim) { erro.textContent = "Informe o início e o fim da obra."; erro.style.display = "block"; return; }
+      if (fim < ini) { erro.textContent = "O fim da obra não pode ser antes do início."; erro.style.display = "block"; return; }
+      $("modal-projeto-novo").classList.remove("on");
+      pedirSenhaEngPara(function () { entrarProjetoNovo(nome, local, ini, fim, null); });
+      return;
+    }
+    return oConf.apply(this, arguments);
+  };
+
+  var oEntrar = window.entrarProjetoNovo;
+  if (typeof oEntrar === "function") window.entrarProjetoNovo = function () {
+    var usarLumina = origem() === "lumina" && dados, d = dados;
+    var r = oEntrar.apply(this, arguments);
+    if (usarLumina) {
+      S.coletorEAP = d.itens.map(function (x) { return { nivel: x.nivel, item: x.item, descricao: x.descricao, orcado: x.orcado, un: x.un, qtd: x.qtd, pu: x.pu, lumina: true, rao: 0, real: 0, satc: 0, satcNota: "" }; });
+      S.eapOrigem = "Lumina ERP";
+      try { aplicarNivelColetor(4); } catch (e) { }
+      try { renderColetorTotal(); } catch (e) { }
+      try { if (typeof renderPrevReal === "function") renderPrevReal(); } catch (e) { }
+      try { renderTodasCategoriasIndireto(); renderImportStatus(); } catch (e) { }
+      try { registrarHistoricoEngCustos("EAP importada do Lumina ERP (" + d.arquivo + "): " + d.itens.length + " itens, total " + fmt(d.total)); } catch (e) { }
+      dados = null;
+    }
+    return r;
+  };
+
+  /* ---------- colunas Un, Qtd e P. Unit. no Coletor Total ---------- */
+  function mostrarUnid() { try { return localStorage.getItem("cc_col_unid") !== "0"; } catch (e) { return true; } }
+  function temUnid() { return (S.coletorEAP || []).some(function (x) { return x.un || x.qtd || x.pu; }); }
+  window.coletorAlternarUnid = function () { try { localStorage.setItem("cc_col_unid", mostrarUnid() ? "0" : "1"); } catch (e) { } renderColetorTotal(); };
+  function aplicarColunas() {
+    if (!temUnid() || !mostrarUnid()) return;
+    var th = $("thead-coletor"), tb = $("tb-coletor"), tf = $("tfoot-coletor");
+    if (!th || !tb || th.querySelector(".col-unid")) return;
+    var hr = th.rows[0]; if (!hr || hr.cells.length < 3) return;
+    ["Un", "Qtd", "P. Unit."].forEach(function (t, k) { var c = document.createElement("th"); c.className = "tc col-unid"; c.textContent = t; hr.insertBefore(c, hr.cells[2 + k]); });
+    var mapa = {}; (S.coletorEAP || []).forEach(function (x) { mapa[x.item] = x; });
+    Array.prototype.forEach.call(tb.rows, function (r) {
+      if (r.cells.length < 3) return;
+      var cod = (r.cells[0].textContent || "").replace(/[^\d.]/g, ""), x = mapa[cod];
+      var vals = x ? [x.un || "", x.qtd ? fmtQtdBR(x.qtd) : "", x.pu ? fmt(x.pu) : ""] : ["", "", ""];
+      vals.forEach(function (v, k) { var c = document.createElement("td"); c.className = "mono col-unid" + (k ? " tr" : " tc"); c.style.fontSize = "11px"; c.style.color = "#475569"; c.textContent = v; r.insertBefore(c, r.cells[2 + k]); });
+    });
+    var fr = tf && tf.rows[0];
+    if (fr && fr.cells[0]) { for (var k = 0; k < 3; k++) { var c = document.createElement("td"); c.className = "col-unid"; fr.insertBefore(c, fr.cells[1]); } }
+  }
+  var oCol = window.renderColetorTotal;
+  if (typeof oCol === "function") window.renderColetorTotal = function () { var r = oCol.apply(this, arguments); try { aplicarColunas(); } catch (e) { console.error("Rev82 colunas Lumina:", e); } return r; };
+  var oMenu = window.menuColetor;
+  if (typeof oMenu === "function") window.menuColetor = function (btn) {
+    if (!temUnid()) return oMenu.apply(this, arguments);
+    var exp = coletorTudoExpandido(), u = mostrarUnid();
+    menuAcoes(btn, "Mostrar na tabela", [
+      { t: "Todos os níveis abertos", sw: true, on: exp, acao: (exp ? "recolherTudoColetor()" : "expandirTudoColetor()"), dica: "Ligado: EAP toda aberta. Desligado: EAP recolhida (pede a senha do Controlador)" },
+      { t: "Meses", sw: true, on: !!S.coletorMostrarMeses, acao: (S.coletorMostrarMeses ? "ocultarMesesColetor()" : "reexibirMesesColetor()"), dica: "Real detalhado mês a mês" },
+      { t: "Un, Qtd e P. Unit.", sw: true, on: u, acao: "coletorAlternarUnid()", dica: "Unidade, quantidade e preço unitário da EAP (Lumina ERP)" }
+    ], "menuColetor");
+  };
+
+
+  /* ---------- EAP do Lumina: so os itens finais (filhos) recebem classificacao; os que agrupam sao somas ---------- */
+  function ehLumina() { return (S.coletorEAP || []).some(function (x) { return x.lumina; }); }
+  function ehPai(cod) { cod = String(cod || "").trim(); return !!cod && (S.coletorEAP || []).some(function (x) { return x.item.indexOf(cod + ".") === 0; }); }
+  window.eapEhItemSoma = function (cod) { return ehLumina() && ehPai(cod); };
+  var oLista = window.popularListaItemEAP;
+  if (typeof oLista === "function") window.popularListaItemEAP = function () {
+    var r = oLista.apply(this, arguments);
+    if (!ehLumina()) return r;
+    var dl = document.getElementById("em3-item-eap-list"); if (!dl) return r;
+    dl.innerHTML = (S.coletorEAP || []).filter(function (x) { return !ehPai(x.item); }).map(function (x) { return "<option value='" + esc(x.item) + "'>" + esc(x.item + " - " + x.descricao) + "</option>"; }).join("");
+    var inp = document.getElementById("em3-item-eap"); if (inp) inp.title = "EAP do Lumina ERP: só os itens finais recebem classificação (os itens que agrupam são somas).";
+    return r;
+  };
+  var oAba = window.abrirClassifEapAba;
+  if (typeof oAba === "function") window.abrirClassifEapAba = function () {
+    var r = oAba.apply(this, arguments);
+    if (!ehLumina()) return r;
+    var sel = document.getElementById("eap-aba-sel");
+    if (sel) Array.prototype.forEach.call(sel.options, function (o) { if (o.value && ehPai(o.value)) { o.disabled = true; o.textContent += "  (soma — não classifica)"; } });
+    return r;
+  };
+  var oSalvar = window.salvarEditIndireto;
+  if (typeof oSalvar === "function") window.salvarEditIndireto = function () {
+    var inp = document.getElementById("em3-item-eap"), v = inp ? inp.value.trim() : "";
+    if (ehLumina() && v && ehPai(v)) {
+      var t = "O item " + v + " é uma soma de outros itens da EAP do Lumina ERP. Escolha um item final (de baixo) para classificar esta linha.";
+      try { janelaAviso(t, "erro"); } catch (e) { alert(t); }
+      return;
+    }
+    return oSalvar.apply(this, arguments);
+  };
+  var oSet = window.eapAbaSet;
+  if (typeof oSet === "function") window.eapAbaSet = function (tipo, v) {
+    if (ehLumina() && v && ehPai(v)) { try { janelaAviso("O item " + v + " é uma soma de outros itens da EAP do Lumina ERP. Escolha um item final.", "erro"); } catch (e) { } return; }
+    return oSet.apply(this, arguments);
+  };
+
+  var css = document.createElement("style");
+  css.textContent = ".pn-or-w{display:flex;gap:8px;margin:2px 0 12px}.pn-or{all:unset;box-sizing:border-box;flex:1;cursor:pointer;border:2px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:13px;color:#334155}.pn-or b{display:block;font-size:14px;color:#0f172a}.pn-or small{color:#64748b;font-size:11.5px}.pn-or.on{border-color:#2563eb;background:#eff6ff}" +
+    "#pn-lumina{border:2px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:12px;background:#f8fbff}#pn-lumina .pn-lu-bt{display:flex;gap:8px;margin:8px 0}#pn-lumina .pn-lu-bt button{flex:1}" +
+    "#pn-lumina-status{font-size:12px;color:#64748b;line-height:1.5}#pn-lumina-status.pn-lu-ok{color:#166534}#pn-lumina-status.pn-lu-err{color:#b91c1c}.pn-lu-av{margin-top:6px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;max-height:110px;overflow:auto}";
+  document.head.appendChild(css);
 })();
 </script>
 <script type="module" id="rev80-portal-kz">
