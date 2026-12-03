@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev85</title>
+<title>Controle de Custos de Obra — Rev86</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1297,26 +1297,95 @@ label:has(>#ctr-distratado){justify-content:space-between}
 .ios-sw.on i{transform:translateX(24px)!important;background:#16a34a!important;border-color:#15803d}
 @media (prefers-reduced-motion:reduce){.ios-sw::before,.ios-sw i{transition:none!important}}
 </style>
+<style id="rev86-entrada">
+/* ===================== Rev86: tela de entrada no modelo do padrao CTC (so visual) =====================
+   Medidas copiadas do Controle de Oleo Diesel v1.5.0 (skill ctc-app-standard): cartao 520 px, padding 32, raio 16;
+   logo 72 px; cartoes de acao 138 px; seletor 34 px; Entrar 42 px; botao do Portal 34 px com "boneco" ambar.
+   Mesmos ids e funcoes de antes. */
+.r86-card{position:relative;background:#fff;border-radius:16px;max-width:520px;width:100%;padding:32px;box-shadow:0 20px 60px rgba(15,23,42,.3);
+  text-align:center;max-height:calc(100vh - 40px);overflow:auto;color:#1e293b;font-size:13px;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+/* logo: a da base; sem base, "CTC" em texto (como no modelo) */
+.r86-card #landing-logo-wrap{height:72px;align-items:center;margin:0 0 8px!important}
+.r86-card #landing-logo-wrap img{max-height:56px!important;max-width:200px!important}
+.r86-logo-txt{display:flex;align-items:center;justify-content:center;height:72px;margin:0 0 8px;color:#1e3a5f;font-size:22px;font-weight:800;letter-spacing:0}
+.r86-card:has(#landing-logo-wrap[style*="flex"]) .r86-logo-txt{display:none}
+.r86-tit{font-size:20px;font-weight:700;color:#0f172a;margin:0 0 8px;line-height:29px}
+.r86-sub{font-size:12px;color:#64748b;margin:0 0 16px;line-height:17px}
+/* Importar | Iniciar controle */
+.r86-acoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.r86-acao{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:138px;padding:18px 10px 16px;border:1px solid #e2e8f0;border-radius:12px;
+  background:#fff;cursor:pointer;font:inherit;text-align:center;transition:border-color .15s,box-shadow .15s,transform .15s}
+.r86-acao:hover{border-color:#1e3a5f;box-shadow:0 4px 14px rgba(30,58,95,.12);transform:translateY(-1px)}
+.r86-acao.r86-verde:hover{border-color:#0f766e;box-shadow:0 4px 14px rgba(15,118,110,.15)}
+.r86-acao:active{transform:scale(.97)}
+.r86-acao.on{border-color:#1e3a5f;box-shadow:0 0 0 1px #1e3a5f inset}
+.r86-acao:focus-visible,.r86-seg-b:focus-visible,.r86-entrar:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+.r86-ico{width:48px;height:48px;border-radius:12px;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px}
+.r86-acao b{font-size:15px;font-weight:700;color:#0f172a;line-height:22px}
+.r86-acao>span:not(.r86-ico){font-size:11.5px;color:#64748b;line-height:17px}
+.r86-landing .ld-imp-opcoes{margin-top:12px}
+/* status da base */
+.r86-status{font-size:11px;color:#64748b;margin-top:17px;text-align:left;line-height:16px}
+/* rotulos ACESSAR COMO / PORTAL KZ */
+.r86-rot{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.4px;text-align:left;margin:20px 0 16px;line-height:16px}
+/* seletor segmentado */
+.r86-seg{display:flex;gap:2px;background:#f1f5f9;border-radius:8px;padding:3px}
+.r86-seg-b{flex:1;height:28px;border:0;background:none;border-radius:6px;padding:0 12px;font:inherit;font-size:12px;font-weight:600;color:#64748b;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.r86-seg-b:hover{color:#0f172a}
+.r86-seg-b[aria-pressed="true"]{background:#fff;color:#1e293b;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+/* Entrar */
+.r86-entrar{width:100%;height:42px;margin-top:16px;padding:0 16px;border:1px solid transparent;border-radius:8px;background:#1e3a5f;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.r86-entrar:hover{background:#17304f}
+.r86-link{font-size:11.5px;color:#64748b;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.r86-link:hover{color:#1e293b}
+/* Bloco Portal KZ: o mesmo #kz-status de antes (preenchido pelo acesso KZ), so com o desenho do modelo */
+.r86-portal:has(#kz-status:empty){display:none}
+.r86-portal .r86-rot{margin-bottom:12px}
+.r86-portal #kz-status{margin:0!important;text-align:left}
+.r86-portal #kz-status:has(#kz-btn-entrar){display:block!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important;color:#64748b!important;font-size:12px!important;line-height:17.4px}
+.r86-portal #kz-status:has(#kz-btn-entrar)>span{display:block;margin-bottom:11px}
+.r86-portal #kz-btn-entrar{display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;height:34px;padding:0 12px!important;border:0!important;border-radius:8px!important;
+  background:#1e3a5f!important;background-image:none!important;color:#fff!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.r86-portal #kz-btn-entrar:hover{background:#17304f!important}
+.r86-portal #kz-btn-entrar::after{display:none!important}
+/* "boneco" ambar do modelo (icone usuario em duas tonalidades), antes do texto */
+.r86-portal #kz-btn-entrar::before{content:""!important;display:block!important;position:static!important;inset:auto!important;flex:none;width:16px!important;height:16px!important;opacity:1!important;transform:none!important;
+  background:#fdb913!important;border-radius:0!important;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='scale(1.5) translate(8 8) scale(1.083) translate(-8 -8)'%3E%3Cpath d='M5 5A3 3 0 1 1 11 5A3 3 0 1 1 5 5Z'/%3E%3Cpath fill-opacity='.4' d='M2 12.846C2 10.722 3.722 9 5.846 9L10.154 9C12.278 9 14 10.722 14 12.846C14 13.483 13.483 14 12.846 14L3.154 14C2.517 14 2 13.483 2 12.846Z'/%3E%3C/g%3E%3C/svg%3E") center/16px 16px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='scale(1.5) translate(8 8) scale(1.083) translate(-8 -8)'%3E%3Cpath d='M5 5A3 3 0 1 1 11 5A3 3 0 1 1 5 5Z'/%3E%3Cpath fill-opacity='.4' d='M2 12.846C2 10.722 3.722 9 5.846 9L10.154 9C12.278 9 14 10.722 14 12.846C14 13.483 13.483 14 12.846 14L3.154 14C2.517 14 2 13.483 2 12.846Z'/%3E%3C/g%3E%3C/svg%3E") center/16px 16px no-repeat}
+/* rodape (sem linha, como no modelo) */
+.r86-rodape{margin-top:16px;font-size:11px;color:#94a3b8;line-height:16px}
+.r86-rodape>span{color:#cbd5e1}
+.r86-versao{margin-top:4px;font-size:11px;color:#94a3b8}
+@media(max-width:460px){.r86-card{padding:24px 18px}.r86-acoes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.r86-acao,.r86-seg-b,.r86-entrar{transition:none}.r86-acao:hover{transform:none}}
+</style>
 </head>
 <body>
-<div id="landing-screen" style="position:fixed;inset:0;z-index:150;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;align-items:center;justify-content:center;padding:20px">
-  <div style="position:relative;background:#fff;border-radius:16px;max-width:520px;width:100%;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+<!-- Rev86: tela de entrada no modelo do padrao CTC (cartao unico: Importar | Iniciar controle, "Acessar como" segmentado + Entrar, bloco Portal KZ).
+     So o visual mudou: mesmos ids, mesmas funcoes (landing*), mesmos textos de apoio. -->
+<div id="landing-screen" class="r86-landing" style="position:fixed;inset:0;z-index:150;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;align-items:center;justify-content:center;padding:20px">
+  <div class="r86-card">
     <button class="btn b-outline b-sm" id="btn-ajuda-landing" onclick="toggleModoAjuda()" style="position:absolute;top:14px;right:14px" title="Modo Ajuda: ao clicar em um botão, exibe a apresentação dele em vez de executá-lo">&#10067; Ajuda</button><!-- Rev79 -->
-    <div id="landing-logo-wrap" style="display:none;justify-content:center;margin-bottom:14px">
-      <img id="landing-logo-img" style="max-height:64px;max-width:220px;object-fit:contain" alt="Logo da obra"/>
+    <div id="landing-logo-wrap" style="display:none;justify-content:center;margin-bottom:18px">
+      <img id="landing-logo-img" style="max-height:56px;max-width:200px;object-fit:contain" alt="Logo da obra"/>
     </div>
-    <h1 style="font-size:20px;font-weight:700;color:#1e293b;margin-bottom:4px">Controle de Custos de Obra</h1>
-    <p style="font-size:13px;color:#64748b;margin-bottom:14px">Escolha como deseja acessar este arquivo</p>
-    <button class="btn b-outline" style="width:100%;margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:6px" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial <span style="font-weight:400;opacity:.8">(passo a passo)</span></button>
+    <div class="r86-logo-txt" aria-hidden="true">CTC</div><!-- Rev86: sem logo na base, mostra a marca CTC em texto (como no modelo) -->
+    <h1 class="r86-tit">Controle de Custos de Obra</h1>
+    <p class="r86-sub">Escolha como deseja acessar este arquivo</p>
 
-    <div style="border:1.5px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:20px">
-      <label style="font-size:12px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.4px">1. Importar dados da obra</label>
+    <div class="r86-acoes">
       <!-- Rev79: um unico botao Importar; ao clicar abre as opcoes Versao na nuvem / Arquivo JSON -->
-      <button class="ld-imp" id="ld-imp-btn" onclick="landingImportarAbrir()" title="Importar os dados da obra">
-        <span class="ld-imp-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
-        <span style="flex:1;text-align:left"><b style="display:block;font-size:15px;color:#1e293b">Importar</b><span style="font-size:11.5px;color:#64748b">Vers&atilde;o na nuvem ou arquivo JSON</span></span>
-        <span class="ld-imp-seta" id="ld-imp-seta">&#9662;</span>
+      <button class="r86-acao" id="ld-imp-btn" onclick="landingImportarAbrir()" title="Importar os dados da obra">
+        <span class="r86-ico" style="background:#1e3a5f"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><defs><mask id="r86-upload-m" maskUnits="userSpaceOnUse" x="-2" y="-2" width="20" height="20"><rect x="-2" y="-2" width="20" height="20" fill="#fff"/><path d="M6.834 2.892C7.212 2.47 7.553 2.089 8 2.089C8.447 2.089 8.788 2.47 9.166 2.892L9.666 3.451C9.923 3.738 10.44 4.316 10.176 4.908C9.911 5.5 9.135 5.5 8.75 5.5L8.75 10.75C8.75 11.164 8.414 11.5 8 11.5C7.586 11.5 7.25 11.164 7.25 10.75L7.25 5.5C6.865 5.5 6.089 5.5 5.824 4.908C5.56 4.316 6.077 3.738 6.334 3.451Z" fill="#000" stroke="#000" stroke-width="1.846" stroke-linejoin="round"/></mask></defs><g transform="scale(1.5) translate(8 8) scale(1.083) translate(-8 -8)"><g mask="url(#r86-upload-m)"><path d="M2 10.1C2 8.614 2 7.672 2.586 7.086C3.172 6.5 4.114 6.5 5.6 6.5L10.4 6.5C11.886 6.5 12.828 6.5 13.414 7.086C14 7.672 14 8.614 14 10.1L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z" fill="currentColor" fill-opacity=".4"/></g><path d="M6.834 2.892C7.212 2.47 7.553 2.089 8 2.089C8.447 2.089 8.788 2.47 9.166 2.892L9.666 3.451C9.923 3.738 10.44 4.316 10.176 4.908C9.911 5.5 9.135 5.5 8.75 5.5L8.75 10.75C8.75 11.164 8.414 11.5 8 11.5C7.586 11.5 7.25 11.164 7.25 10.75L7.25 5.5C6.865 5.5 6.089 5.5 5.824 4.908C5.56 4.316 6.077 3.738 6.334 3.451Z" fill="currentColor"/></g></svg></span>
+        <b>Importar</b><span>Vers&atilde;o na nuvem ou arquivo JSON</span>
+        <span class="ld-imp-seta" id="ld-imp-seta" style="display:none">&#9662;</span>
       </button>
+      <button class="r86-acao r86-verde" onclick="landingIniciarProjetoNovo()" title="Iniciar uma obra em branco">
+        <span class="r86-ico" style="background:#0f766e"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>
+        <b>Iniciar controle</b><span>Obra em branco</span>
+      </button>
+    </div>
       <div id="ld-imp-opcoes" class="ld-imp-opcoes" style="display:none">
         <button class="ld-opc" onclick="landingImportarNuvem()" title="Abrir uma vers&atilde;o salva na nuvem">
           <span class="ld-opc-ico" style="background:#e0f2fe;color:#0369a1"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9H7z"/><path d="M12 10.5v6"/><path d="M9.5 14l2.5 2.5 2.5-2.5"/></svg></span>
@@ -1327,37 +1396,30 @@ label:has(>#ctr-distratado){justify-content:space-between}
           <b>Arquivo JSON</b><span>Abrir um arquivo do computador</span>
         </button>
       </div>
-      <div id="landing-json-status" style="font-size:12px;color:#94a3b8;margin-top:10px">Nenhum arquivo carregado ainda.</div>
-      <button id="landing-btn-remover" onclick="landingRemoverJson()" style="display:none;margin-top:6px;background:none;border:none;color:#dc2626;font-size:11px;text-decoration:underline;cursor:pointer;padding:0">&#128465; Remover JSON carregado</button>
+    <div style="text-align:left">
+    <div id="landing-json-status" class="r86-status">Nenhum arquivo carregado ainda.</div>
+    <button id="landing-btn-remover" onclick="landingRemoverJson()" style="display:none;margin-top:6px;background:none;border:none;color:#dc2626;font-size:11px;text-decoration:underline;cursor:pointer;padding:0">&#128465; Remover JSON carregado</button>
     </div>
 
-    <!-- Rev79: Projeto Novo e acessos em cartoes visuais (explicacoes ficam no Modo Ajuda) -->
-    <button class="ld-imp ld-novo" onclick="landingIniciarProjetoNovo()" title="Iniciar uma obra em branco" style="margin:0 0 20px">
-      <span class="ld-imp-ico" style="background:#0f766e"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6"/><path d="M9 15h6"/></svg></span>
-      <span style="flex:1;text-align:left"><b style="display:block;font-size:15px;color:#1e293b">Projeto novo</b><span style="font-size:11.5px;color:#64748b">Obra em branco</span></span>
-      <span class="ld-imp-seta">&#10140;</span>
-    </button>
+    <div class="r86-rot">Acessar como</div>
+    <div class="r86-seg" id="r86-seg" role="group" aria-label="Acessar como">
+      <button type="button" class="r86-seg-b" aria-pressed="true" onclick="landingEntrarVisualizador()" title="Somente leitura">Visualizador</button>
+      <button type="button" class="r86-seg-b" aria-pressed="false" onclick="landingEntrarEngenheiro()" title="Edi&ccedil;&atilde;o completa">Controlador</button>
+      <button type="button" class="r86-seg-b" aria-pressed="false" onclick="landingAbrirAdmin()" title="Gerenciar acessos">Administrador</button>
+    </div>
+    <button type="button" class="r86-entrar" id="r86-entrar" title="Entrar com o perfil escolhido acima">Entrar</button>
+    <div style="text-align:center;margin-top:10px">
+      <a href="javascript:void(0)" onclick="landingComecarDoZero()" title="Entrar como Controlador sem importar dados" class="r86-link">Come&ccedil;ar do zero <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></a>
+    </div>
 
-    <div style="border:1.5px solid #e2e8f0;border-radius:10px;padding:16px">
-      <label style="font-size:12px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.4px">2. Como você vai acessar?</label>
-      <div class="ld-acessos">
-        <button class="ld-opc" onclick="landingEntrarVisualizador()" title="Somente leitura">
-          <span class="ld-opc-ico" style="background:#f1f5f9;color:#334155"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          <b>Visualizador</b><span>Consulta</span>
-        </button>
-        <button class="ld-opc" onclick="landingEntrarEngenheiro()" title="Edi&ccedil;&atilde;o completa">
-          <span class="ld-opc-ico" style="background:#dbeafe;color:#1e3a8a"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-          <b>Controlador</b><span>Edita e salva</span>
-        </button>
-        <button class="ld-opc" onclick="landingAbrirAdmin()" title="Gerenciar acessos">
-          <span class="ld-opc-ico" style="background:#ede9fe;color:#6d28d9"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
-          <b>Administrador</b><span>Acessos</span>
-        </button>
-      </div>
-      <div style="text-align:center;margin-top:12px">
-        <a href="javascript:void(0)" onclick="landingComecarDoZero()" title="Entrar como Controlador sem importar dados" style="font-size:11.5px;color:#64748b;text-decoration:none;display:inline-flex;align-items:center;gap:5px">Come&ccedil;ar do zero <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></a>
-      </div>
-      <div style="text-align:center;margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9"><a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span style="color:#cbd5e1">&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a></div><!-- Rev80 -->
+    <div class="r86-portal" id="r86-portal">
+      <div class="r86-rot">Portal KZ</div>
+      <div id="kz-status"></div>
+    </div>
+
+    <div class="r86-rodape">
+      <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
+      <div class="r86-versao">Controle de Custos de Obra Rev86 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -20037,6 +20099,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   document.addEventListener('input',function(e){if(e.target&&e.target.closest&&e.target.closest('#sec8'))agendar();},true);
   window.addEventListener('scroll',esconderBalao,true);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aplicar);else aplicar();
+})();
+</script>
+<script id="rev86-entrada-js">
+/* Rev86: "Acessar como" segmentado. Clicar no perfil so o marca; "Entrar" chama a mesma funcao de antes
+   (landingEntrarVisualizador / landingEntrarEngenheiro / landingAbrirAdmin, inclusive as versoes do acesso KZ). */
+(function(){
+  var seg=document.getElementById("r86-seg"),entrar=document.getElementById("r86-entrar");if(!seg||!entrar)return;
+  seg.addEventListener("click",function(e){
+    if(typeof MODO_AJUDA!=="undefined"&&MODO_AJUDA)return; // Modo Ajuda: a apresentacao do botao continua como antes
+    var b=e.target.closest(".r86-seg-b");if(!b)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    seg.querySelectorAll(".r86-seg-b").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+  },true);
+  entrar.addEventListener("click",function(){
+    var b=seg.querySelector('[aria-pressed="true"]')||seg.querySelector(".r86-seg-b");
+    var fn=(b.getAttribute("onclick")||"").replace(/\(.*$/,"");
+    if(typeof window[fn]==="function")window[fn]();
+  });
 })();
 </script>
 </body>
