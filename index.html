@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev83</title>
+<title>Controle de Custos de Obra — Rev84</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1179,6 +1179,63 @@ td.col-inc{box-shadow:inset 0 0 0 9999px rgba(var(--pal-inc-rgb,47,111,94),.07)}
 .mc{border-radius:50%!important}
 :is(.modal,#av-modal,#landing-screen) .btn:disabled,:is(.modal,#av-modal,#landing-screen) .btn[disabled]{opacity:.5;transform:none!important}
 </style>
+<style id="rev84-visual">
+/* ===================== Rev84: ajustes visuais (sem mudar dados) =====================
+   Itens aprovados: 4 Coletor Total | 5 DRE | 6 Razao vazio | 7 Compras vazio | 8 Receita em etapas | 10 Faixas de explicacao viram (i) + selo da aba maior
+   So aparencia: nenhum valor, calculo ou campo foi alterado. Para voltar ao visual anterior, apague este bloco e o <script id="rev84-visual-js">. */
+
+/* 10. Faixa de explicacao (.sec > .ibox-rec) vira o icone (i) ao lado do titulo da aba */
+.sec>.ibox.ibox-rec.r84-ib{display:none!important}
+.r84-info{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:8px;padding:0;border-radius:50%;
+  border:1px solid #cbd5e1;background:#fff;color:#475569;font:600 12px/1 "Segoe UI",system-ui,sans-serif;cursor:help;vertical-align:middle;flex:none}
+.r84-info:hover,.r84-info:focus-visible{border-color:#4a7fb5;color:#1e3a5f;outline:none}
+#r84-balao{position:fixed;z-index:9999;max-width:440px;background:#1e293b;color:#fff;font-size:12.5px;line-height:1.5;padding:10px 12px;
+  border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.25);pointer-events:none;opacity:0;transition:opacity .12s}
+#r84-balao.on{opacity:1}
+/* 10. Selo da aba atual no cabecalho maior */
+.hdr-pagina{font-size:13px!important;padding:3px 12px!important;color:#fff!important;background:rgba(255,255,255,.14)!important}
+
+/* 4. Coletor Total: campos integrados a linha + barra de consumo no Saldo */
+#sec8 tbody input.inp-sm{border-color:transparent!important;border-bottom:1px dashed #cbd5e1!important;border-radius:0!important;background:transparent!important}
+#sec8 tbody input.inp-sm:hover{border-bottom-color:#94a3b8!important}
+#sec8 tbody input.inp-sm:focus{border:1px solid #2563eb!important;border-radius:6px!important;background:#fff!important;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.r84-cons{display:block;height:3px;margin-top:4px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.r84-cons>i{display:block;height:100%;background:#4a7fb5}
+.r84-cons.over>i{background:#dc2626}
+
+/* 5. DRE: campos sem fundo amarelo, rotulos sem vermelho, faixas de grupo claras */
+#sec20 input.drg-inp{background:transparent!important;border:1px dashed #e2e8f0!important}
+#sec20 input.drg-inp:hover{border-color:#cbd5e1!important}
+#sec20 input.drg-inp:focus{background:#fff!important;border:1px solid #2563eb!important}
+#sec20 .drg-red{color:inherit!important;font-weight:600}
+#sec20 tr.drg-grupo>td{background:#e2e8f0!important;color:#0f172a!important;border-top:1px solid #cbd5e1}
+#sec20 tr.drg-subgrupo>td{background:#f1f5f9!important;color:#0f172a!important}
+#sec20 tr.drg-destaque>td{background:#fff!important;color:#1e3a5f!important;font-weight:800;border-top:2px solid #1e3a5f;border-bottom:1px solid #cbd5e1}
+#sec20 tr.drg-grupo .drg-info,#sec20 tr.drg-subgrupo .drg-info,#sec20 tr.drg-destaque .drg-info{color:#64748b!important}
+
+/* 6 e 7. Telas vazias orientadas (Razao e Sistema de Compras) */
+.r84-vazio{display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 20px;color:#475569;font-size:13px;background:#fff;border:1px solid #e2e8f0;border-radius:12px}
+.r84-vazio .ic{width:56px;height:56px;border-radius:14px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.r84-vazio h4{margin:0 0 4px;font-size:16px;font-weight:700;color:#0f172a}
+.r84-passos{display:flex;gap:28px;margin:18px 0 20px;flex-wrap:wrap;justify-content:center}
+.r84-passos div{display:flex;flex-direction:column;align-items:center;gap:6px;width:160px;font-size:12px;line-height:1.4}
+.r84-passos b{width:26px;height:26px;border-radius:50%;background:#1e3a5f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.r84-vazio .btn{padding:8px 16px;font-size:13px}
+#sec24.r84-sem-dados .razao-table,#sec24.r84-sem-dados table{display:none!important}
+#sec24:not(.r84-sem-dados) .r84-vazio{display:none}
+#ped-compra-empty.r84-wrap{background:none;border:0;padding:0}
+
+/* 8. Receita: abas viram indicador de etapas */
+#rc-tabs{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 0 14px;align-items:center}
+#rc-tabs .rc-tab{display:inline-flex;align-items:center;gap:8px;padding:6px 10px!important;background:transparent!important;border:0!important;color:#64748b!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#rc-tabs .rc-tab::before,#rc-tabs .rc-tab::after{display:none!important}
+#rc-tabs .rc-tab:hover{color:#1e293b!important}
+#rc-tabs .r84-n{width:24px;height:24px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+#rc-tabs .rc-tab.on{color:#0f172a!important}
+#rc-tabs .rc-tab.on .r84-n{background:#1e3a5f;border-color:#1e3a5f;color:#fff}
+#rc-tabs .r84-ln{flex:0 0 56px;height:2px;background:#cbd5e1}
+#rc-tabs+.rc-sub,#rc-tabs~.rc-sub{border-radius:10px!important}
+</style>
 </head>
 <body>
 <div id="landing-screen" style="position:fixed;inset:0;z-index:150;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;align-items:center;justify-content:center;padding:20px">
@@ -1700,8 +1757,13 @@ td.col-inc{box-shadow:inset 0 0 0 9999px rgba(var(--pal-inc-rgb,47,111,94),.07)}
 <!-- ===== SEC 5: PEDIDOS COMPRA ===== -->
 <div class="sec wrap" id="sec5">
   <div id="ped-compra-msg"></div>
-  <div id="ped-compra-empty" class="ibox">Clique em "Importar Pedidos Compra" para carregar o relatório exportado do sistema (formato Lumina).<br><br>
-    <button class="btn b-blue b-sm" onclick="document.getElementById('inp-ped-compra').click()">&#128196; Importar Relatório de Pedidos (.xlsx)</button>
+  <div id="ped-compra-empty" class="r84-wrap"><!-- Rev84: tela vazia orientada -->
+    <div class="r84-vazio">
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e3a5f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15l3 3 3-3"/></svg></div>
+      <h4>Nenhum pedido de compra carregado</h4><div>Siga os passos abaixo para começar.</div>
+      <div class="r84-passos"><div><b>1</b>Exportar o relatório de pedidos do Lumina (.xlsx)</div><div><b>2</b>Importar o relatório aqui</div><div><b>3</b>Ver a distribuição por mês e por CCO</div></div>
+      <button type="button" class="btn b-blue" onclick="document.getElementById('inp-ped-compra').click()">&#128229; Importar Relatório de Pedidos (.xlsx)</button>
+    </div>
   </div>
   <div id="ped-compra-content" style="display:none">
     <div class="fbar-ped">
@@ -1795,9 +1857,9 @@ td.col-inc{box-shadow:inset 0 0 0 9999px rgba(var(--pal-inc-rgb,47,111,94),.07)}
     <div class="card"><div style="font-size:11px;color:#64748b">Avanço Financeiro</div><div style="font-size:18px;font-weight:700" id="rc-kpi-avanco"></div><div style="font-size:11px;color:#94a3b8">medido / contratado</div></div>
   </div>
   <div id="rc-tabs" style="background:#fff;border-bottom:1px solid #e2e8f0;display:flex;border-radius:10px 10px 0 0;overflow:hidden">
-    <button class="rc-tab on" data-rcidx="0" onclick="receitaSetSubTab(0)" style="padding:11px 18px;font-weight:600;font-size:12px;cursor:pointer;border:none;border-bottom:2px solid #1e293b;color:#1e293b;background:#f1f5f9">1. Cadastro do Item</button>
-    <button class="rc-tab" data-rcidx="1" onclick="receitaSetSubTab(1)" style="padding:11px 18px;font-weight:600;font-size:12px;cursor:pointer;border:none;border-bottom:2px solid transparent;color:#64748b;background:none">2. Lançar Medição</button>
-    <button class="rc-tab" data-rcidx="2" onclick="receitaSetSubTab(2)" style="padding:11px 18px;font-weight:600;font-size:12px;cursor:pointer;border:none;border-bottom:2px solid transparent;color:#64748b;background:none">3. Resultados</button>
+    <button class="rc-tab on" data-rcidx="0" onclick="receitaSetSubTab(0)" style="padding:11px 18px;font-weight:600;font-size:12px;cursor:pointer;border:none;border-bottom:2px solid #1e293b;color:#1e293b;background:#f1f5f9"><span class="r84-n">1</span>Cadastro do Item</button><span class="r84-ln" aria-hidden="true"></span>
+    <button class="rc-tab" data-rcidx="1" onclick="receitaSetSubTab(1)" style="padding:11px 18px;font-weight:600;font-size:12px;cursor:pointer;border:none;border-bottom:2px solid transparent;color:#64748b;background:none"><span class="r84-n">2</span>Lançar Medição</button><span class="r84-ln" aria-hidden="true"></span>
+    <button class="rc-tab" data-rcidx="2" onclick="receitaSetSubTab(2)" style="padding:11px 18px;font-weight:600;font-size:12px;cursor:pointer;border:none;border-bottom:2px solid transparent;color:#64748b;background:none"><span class="r84-n">3</span>Resultados</button>
   </div>
   <div class="rc-sub on" id="rcsec0" style="background:#fff;border-radius:0 0 10px 10px;box-shadow:0 1px 3px #0000001a;margin-bottom:14px">
     <div class="bh" style="padding:10px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -19844,6 +19906,77 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  * @copyright Louis-Dominique Dubeau
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 //# sourceMappingURL=exceljs.min.js.map
+</script>
+<script id="rev84-visual-js">
+/* ===================== Rev84: ajustes visuais (sem mudar dados) =====================
+   Le o que ja esta na tela e so muda a apresentacao. Roda quando as abas sao redesenhadas (MutationObserver). */
+(function(){
+  var ICONE_ARQ='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e3a5f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15l3 3 3-3"/></svg>';
+  function vazioHTML(tit,p1,p2,p3,btn,acao){
+    return '<div class="r84-vazio"><div class="ic">'+ICONE_ARQ+'</div><h4>'+tit+'</h4><div>Siga os passos abaixo para começar.</div>'+
+      '<div class="r84-passos"><div><b>1</b>'+p1+'</div><div><b>2</b>'+p2+'</div><div><b>3</b>'+p3+'</div></div>'+
+      '<button type="button" class="btn b-blue" onclick="'+acao+'">'+btn+'</button></div>';
+  }
+
+  /* 10. Faixas de explicacao -> icone (i). O balao le o texto da faixa na hora (se a faixa mudar, o balao acompanha). */
+  var balao=null;
+  function mostrarBalao(btn){
+    if(!balao){balao=document.createElement('div');balao.id='r84-balao';balao.setAttribute('role','tooltip');document.body.appendChild(balao);}
+    var fx=btn._r84faixa;balao.textContent=fx?fx.textContent.replace(/^\s*[ⓘℹ️]+\s*/,'').trim():'';
+    var r=btn.getBoundingClientRect();balao.style.left='0px';balao.style.top='0px';balao.classList.add('on');
+    var w=balao.offsetWidth,h=balao.offsetHeight;
+    var x=Math.min(Math.max(8,r.left),window.innerWidth-w-8);var y=r.bottom+8;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-8);
+    balao.style.left=x+'px';balao.style.top=y+'px';
+  }
+  function esconderBalao(){if(balao)balao.classList.remove('on');}
+  function faixas(){
+    document.querySelectorAll('.sec>.ibox.ibox-rec:not(.r84-ib)').forEach(function(fx){
+      var sec=fx.parentElement;var h=sec.querySelector('h2,h3');if(!h)return;
+      fx.classList.add('r84-ib');
+      var b=document.createElement('button');b.type='button';b.className='r84-info';b.textContent='i';
+      b.setAttribute('aria-label','Sobre esta aba');b._r84faixa=fx;
+      b.addEventListener('mouseenter',function(){mostrarBalao(b);});b.addEventListener('focus',function(){mostrarBalao(b);});
+      b.addEventListener('mouseleave',esconderBalao);b.addEventListener('blur',esconderBalao);
+      b.addEventListener('click',function(e){e.stopPropagation();if(balao&&balao.classList.contains('on'))esconderBalao();else mostrarBalao(b);});
+      h.appendChild(b);
+    });
+  }
+
+  /* 4. Coletor Total: barra Real / Orcado sob o Saldo (usa os valores ja exibidos) */
+  function num(s){s=(s||'').replace(/[^\d,.-]/g,'');if(!s)return 0;return parseFloat(s.replace(/\./g,'').replace(',','.'))||0;}
+  function coletor(){
+    var sec=document.getElementById('sec8');if(!sec||!sec.classList.contains('on'))return;
+    sec.querySelectorAll('tbody tr').forEach(function(tr){
+      var sal=tr.querySelector('[id^="saldofin-"]');if(!sal||!tr.children[2]||!tr.children[4])return;
+      var orc=num(tr.children[2].textContent);var ri=tr.children[4].querySelector('input');var real=num(ri?ri.value:tr.children[4].textContent);
+      var bar=sal.querySelector('.r84-cons');
+      if(!orc){if(bar)bar.remove();return;}
+      var p=real/orc;var w=Math.min(100,Math.max(0,p*100)).toFixed(1)+'%';var cls='r84-cons'+(p>1?' over':'');
+      var tt='Real ÷ Orçado: '+(p*100).toFixed(1).replace('.',',')+'%';
+      if(!bar){bar=document.createElement('span');bar.innerHTML='<i></i>';sal.appendChild(bar);}
+      if(bar.className!==cls)bar.className=cls;if(bar.title!==tt)bar.title=tt;if(bar.firstChild.style.width!==w)bar.firstChild.style.width=w;
+    });
+  }
+
+  /* 6. Razao: tela vazia orientada so quando nao ha nenhum arquivo carregado */
+  function razao(){
+    var sec=document.getElementById('sec24');if(!sec)return;
+    var vz=sec.querySelector('td.razao-empty');var semDados=!!(vz&&/Importe o relat/.test(vz.textContent));
+    if(semDados!==sec.classList.contains('r84-sem-dados'))sec.classList.toggle('r84-sem-dados',semDados);
+    if(semDados&&!sec.querySelector('.r84-vazio')){
+      var tbl=vz.closest('table');var alvo=tbl&&tbl.parentElement;if(!alvo)return;
+      alvo.insertAdjacentHTML('beforeend',vazioHTML('Nenhum lançamento do Razão carregado','Exportar o Razão do sistema contábil (.xlsx)','Importar o arquivo aqui','Classificar automaticamente','&#128229; Importar arquivo do Razão',"document.getElementById('inp-razao').click()"));
+    }
+  }
+
+  var agendado=false;
+  function aplicar(){agendado=false;if(obs)obs.disconnect();try{faixas();coletor();razao();}catch(e){if(window.console)console.warn('Rev84 visual:',e);}if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+  function agendar(){if(!agendado){agendado=true;requestAnimationFrame(aplicar);}}
+  var obs=window.MutationObserver?new MutationObserver(agendar):null;
+  document.addEventListener('input',function(e){if(e.target&&e.target.closest&&e.target.closest('#sec8'))agendar();},true);
+  window.addEventListener('scroll',esconderBalao,true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aplicar);else aplicar();
+})();
 </script>
 </body>
 </html>
