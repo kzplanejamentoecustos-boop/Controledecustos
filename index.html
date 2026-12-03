@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev82</title>
+<title>Controle de Custos de Obra — Rev83</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -8197,7 +8197,7 @@ async function razaoVigenciaDashboard(v,porClique){
   if(S.razaoRealAte&&v<=S.razaoRealAte){if(porClique)alert("O real do Razão já está aplicado até "+mlbl(S.razaoRealAte)+".\nPara avançar, escolha um mês posterior no seletor.");return;}
   if(document.body.classList.contains("modo-view"))return;
   if(!(S.razaoDados||[]).length){if(porClique)alert("Importe o relatório na aba Razão antes de aplicar o real.");return;}
-  if(!await confirmarApp("Aplicar o REAL do Razão até "+mlbl(v)+"?\n\nEm Custo Indireto, Serviço, Material e Equipamento, todos os meses até "+mlbl(v)+" deixam de usar o previsto digitado e passam a mostrar só as NFs classificadas no Razão (mês sem NF fica zerado).\nDepois de aplicado, esses meses continuam como real mesmo que você volte o mês do Dashboard.\n\nDica: antes, trave os totais com \"Nova Coluna de Saldo\" em cada aba."))return;
+  if(!await confirmarApp("Aplicar o REAL do Razão até "+mlbl(v)+"?\n\nEm Custo Indireto, Serviço, Material e Equipamento, todos os meses até "+mlbl(v)+" deixam de usar o previsto digitado e passam a mostrar só as NFs classificadas no Razão (mês sem NF fica zerado).\nEm Custo M.O.D e M.O.I, esses meses passam a usar o total classificado como Mão de obra – M.O.D / M.O.I (o calculado fica só nos meses seguintes).\nDepois de aplicado, esses meses continuam como real mesmo que você volte o mês do Dashboard.\n\nDica: antes, trave os totais com \"Nova Coluna de Saldo\" em cada aba."))return;
   carregandoMostrar("Aplicando o Real do Raz\u00e3o","Somando as notas classificadas at\u00e9 "+mlbl(v)); // Rev80: animacao
   carregandoPintar().then(function(){
   S.razaoRealAte=v;
@@ -19282,6 +19282,188 @@ function alApresCfg(pag){
     "#pn-lumina{border:2px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:12px;background:#f8fbff}#pn-lumina .pn-lu-bt{display:flex;gap:8px;margin:8px 0}#pn-lumina .pn-lu-bt button{flex:1}" +
     "#pn-lumina-status{font-size:12px;color:#64748b;line-height:1.5}#pn-lumina-status.pn-lu-ok{color:#166534}#pn-lumina-status.pn-lu-err{color:#b91c1c}.pn-lu-av{margin-top:6px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;max-height:110px;overflow:auto}";
   document.head.appendChild(css);
+})();
+</script>
+<script id="rev83-mo-razao">
+/* ===================== Rev83: Real da Mão de Obra vindo do Razão =====================
+   No Razão, os lançamentos de folha por cargo ('MÃO DE OBRA | - | <GRUPO>') passam a ser classificados como
+   "Mão de obra – M.O.D" ou "Mão de obra – M.O.I" (sugestão automática pelo grupo do cargo).
+   Nos meses até o Real do Razão (S.razaoRealAte), o custo de M.O.D / M.O.I deixa de ser o calculado
+   (qtd x custo unitário, incluindo alojamento e VA/VR) e passa a ser o total classificado no Razão.
+   Meses seguintes continuam calculados (projeção). A coluna Total de cada linha continua com o calculado
+   de todos os meses (referência). Mês vigente sem nota classificada fica R$ 0 com aviso e alerta.
+   A importação antiga "Razão Contábil — M.O. Realizado" (S.razaoMO) continua funcionando como antes. */
+(function(){
+var ID_MOD='__mod',ID_MOI='__moi',ID_OLD='__semclass';
+var TXT={__mod:'Mão de obra – M.O.D',__moi:'Mão de obra – M.O.I',__semclass:'Mão de obra – falta escolher M.O.D ou M.O.I'};
+function nrm(v){return String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();}
+var RX_DUVIDA=/ENCARREG|SUPERVIS|HORA EXTRA|HORAS EXTRAS|LIDER|MESTRE/;
+var RX_MOD=/OFICIA|AJUDANTE|CALDEIR|SOLDADOR|TOPOGRAF|OPERADOR|MOTORISTA|ARMADOR|CARPINT|PEDREIR|ELETRICISTA|MONTADOR|SERVENTE|MECANICO|PINTOR|ENCANADOR|VIGIA|APONTADOR|BLASTER|FERREIRO/;
+var RX_MOI=/ENGENHEIR|TECNIC|ADMINISTRATIV|GERENTE|COORDENADOR|ANALISTA|ASSISTENTE|ESTAGIAR|APRENDIZ|ALMOXARIF|COMPRADOR|SECRETAR|DIRETOR|PLANEJ|SEGURANCA DO TRABALHO|MEDICO|ENFERMEIR|ADMINISTRACAO/;
+// grupo do cargo -> '__mod' | '__moi' | '' (o usuario escolhe)
+function moRzTipoCargo(cargo){var c=nrm(cargo);if(!c||RX_DUVIDA.test(c))return '';if(RX_MOD.test(c))return ID_MOD;if(RX_MOI.test(c))return ID_MOI;return '';}
+window.moRzTipoCargo=moRzTipoCargo;
+function cargoDaLinha(r){return String(r&&r.historico||'').split('|').map(function(s){return s.trim();}).filter(function(s){return s&&s!=='-';}).pop()||'';}
+
+// ---------- opcoes da classificacao ----------
+var oItens=window.razaoItensClassificacao;
+if(typeof oItens==='function')window.razaoItensClassificacao=function(){
+  try{moRzMigrar();}catch(e){}
+  var l=oItens.apply(this,arguments).filter(function(it){return it.id!==ID_OLD;});
+  var g='Mão de obra (entra no Custo M.O.D / M.O.I)',mo=[{id:ID_MOD,grupo:g,txt:TXT.__mod},{id:ID_MOI,grupo:g,txt:TXT.__moi}];
+  if((S.razaoDados||[]).some(function(r){return r&&r.classificacaoRazaoId===ID_OLD;}))mo.push({id:ID_OLD,grupo:g,txt:TXT.__semclass});
+  return mo.concat(l);
+};
+// ---------- regra automatica de sugestao ----------
+var oRegra=window.razaoRegraMaoObra;
+if(typeof oRegra==='function')window.razaoRegraMaoObra=function(r){
+  var s=oRegra.apply(this,arguments);if(!s)return null;
+  var cargo=cargoDaLinha(r),t=moRzTipoCargo(cargo);
+  if(!t)return null; // encarregados, supervisores, hora extra: fica para o usuario (vale o que ele ja classificou parecido)
+  return {id:t,txt:TXT[t],conf:'alta',motivo:'regra: mão de obra por grupo de cargo',exemplo:'Cargo: '+cargo,alternativa:''};
+};
+// ---------- migracao: notas antigas "apropriada no Custo M.O." viram M.O.D / M.O.I quando o grupo e claro ----------
+function moRzMigrar(){
+  var n=0;(S.razaoDados||[]).forEach(function(r){if(!r||r.classificacaoRazaoId!==ID_OLD)return;var t=moRzTipoCargo(cargoDaLinha(r));if(!t)return;r.classificacaoRazaoId=t;r.classificacaoRazaoTexto=TXT[t];n++;});
+  if(n&&typeof razaoSugestaoLimpar==='function')razaoSugestaoLimpar();
+  return n;
+}
+window.moRzMigrar=moRzMigrar;
+
+// ---------- real por mes (custo = -valor, mesma conta do Real do Razao das outras abas) ----------
+var cacheMapa=null;
+function moRzMapa(){
+  if(cacheMapa)return cacheMapa;
+  moRzMigrar();
+  var m={mod:{},moi:{},nMod:{},nMoi:{},semTipo:0,semTipoMeses:{}};
+  (S.razaoDados||[]).forEach(function(r){if(!r)return;var id=r.classificacaoRazaoId;if(id!==ID_MOD&&id!==ID_MOI&&id!==ID_OLD)return;
+    var mm=typeof saldoColMesRazao==='function'?saldoColMesRazao(r.competencia):'';if(!mm)return;
+    if(id===ID_OLD){m.semTipo++;m.semTipoMeses[mm]=1;return;}
+    var k=id===ID_MOD?'mod':'moi',v=-(typeof saldoColNumRazao==='function'?saldoColNumRazao(r.valor):0);
+    m[k][mm]=(m[k][mm]||0)+v;m[k==='mod'?'nMod':'nMoi'][mm]=(m[k==='mod'?'nMod':'nMoi'][mm]||0)+1;});
+  ['mod','moi'].forEach(function(k){Object.keys(m[k]).forEach(function(mm){m[k][mm]=Math.round(m[k][mm]*100)/100;});});
+  cacheMapa=m;Promise.resolve().then(function(){cacheMapa=null;});
+  return m;
+}
+window.moRzMapa=moRzMapa;
+function moRzAtivo(m){return !!S.razaoRealAte&&!!m&&m<=S.razaoRealAte;}
+window.moRzAtivo=moRzAtivo;
+window.moRzReal=function(tipo,m){var r=moRzMapa();return r[tipo][m]||0;};
+function mesesAtivos(){return mesesObra().filter(moRzAtivo);}
+// parte "das pessoas" (calculada) de alimentacao e moradia num mes
+function pessoasAlimMoradia(m){var a=0,mo=0;
+  S.modData.forEach(function(fn){var q=(fn.qtdPorMes&&fn.qtdPorMes[m])||0;if(!q)return;normMod(fn);var cu=custoUnitMOD(fn);a+=q*(cu.alimAlojVal+cu.vavrVal);mo+=q*cu.moradiaVal;});
+  S.moiData.forEach(function(p){var q=(p.qtdPorMes&&p.qtdPorMes[m])||0;if(!q)return;normMoi(p);var cu=custoUnitMOI(p);a+=q*(cu.alimAlojVal+cu.vavrVal);mo+=q*cu.moradiaVal;});
+  return {alim:a,moradia:mo};}
+
+// ---------- totais: custoPorMes (Dashboard, Resumo, DRE, Coletor, Prev x Real, exportacao) ----------
+var oCPM=window.custoPorMes;
+if(typeof oCPM==='function')window.custoPorMes=function(){
+  var res=oCPM.apply(this,arguments);if(!S.razaoRealAte||!res)return res;
+  var R=moRzMapa();
+  Object.keys(res).forEach(function(m){if(!moRzAtivo(m))return;var d=res[m];
+    d.calcMOD=d.mod;d.calcMOI=d.moi;
+    d.mod=R.mod[m]||0;d.moi=R.moi[m]||0;d.baseMOD=d.mod;d.baseMOI=d.moi;d.alojMOD=0;d.alojMOI=0;d.aloj=0;d.total=d.mod+d.moi;d.realRazaoMO=true;});
+  return res;
+};
+var oMRT=window.moRealMesTipo;
+if(typeof oMRT==='function')window.moRealMesTipo=function(tipo,mes){if(moRzAtivo(mes)&&(tipo==='mod'||tipo==='moi'))return moRzMapa()[tipo][mes]||0;return oMRT.apply(this,arguments);};
+// alimentacao / moradia calculadas pelas pessoas: nos meses vigentes ja vem no Razao (beneficios classificados nas linhas de custo)
+['calcAlimentacaoPorMes','calcMoradiaPorMes'].forEach(function(n){var o=window[n];if(typeof o!=='function')return;window[n]=function(mes){if(moRzAtivo(mes))return 0;return o.apply(this,arguments);};});
+['calcTotalAlimentacaoObra','calcTotalMoradiaObra'].forEach(function(n){var o=window[n];if(typeof o!=='function')return;window[n]=function(){var t=o.apply(this,arguments);if(!S.razaoRealAte)return t;
+  mesesAtivos().forEach(function(m){var pm=pessoasAlimMoradia(m);t-=(n==='calcTotalAlimentacaoObra'?pm.alim:pm.moradia);});return t;};});
+var oPRM=window.prepararRealMensalColetor;
+if(typeof oPRM==='function')window.prepararRealMensalColetor=function(){var d=oPRM.apply(this,arguments);if(!S.razaoRealAte||!d)return d;
+  mesesAtivos().forEach(function(m){var pm=pessoasAlimMoradia(m);if(d.alim)d.alim[m]=(d.alim[m]||0)-pm.alim;if(d.moradia)d.moradia[m]=(d.moradia[m]||0)-pm.moradia;});return d;};
+
+// ---------- cards das abas ----------
+function projecaoAba(tipo){var t={base:0,aloj:0,vavr:0,alim:0,moradia:0};
+  mesesObra().forEach(function(m){if(moRzAtivo(m))return;moLista(tipo).forEach(function(x){var q=(x.qtdPorMes&&x.qtdPorMes[m])||0;if(!q)return;moNorm(tipo,x);var cu=tipo==='mod'?custoUnitMOD(x):custoUnitMOI(x);
+    t.base+=q*cu.base;t.aloj+=q*cu.alojVal;t.vavr+=q*cu.vavrVal;t.alim+=q*(cu.alimAlojVal+cu.vavrVal);t.moradia+=q*cu.moradiaVal;});});return t;}
+function realAba(tipo){var R=moRzMapa(),t=0;mesesAtivos().forEach(function(m){t+=R[tipo][m]||0;});return t;}
+var oMC=window.renderCustoModCards;
+if(typeof oMC==='function')window.renderCustoModCards=function(){var r=oMC.apply(this,arguments);if(!S.razaoRealAte)return r;
+  var el=document.getElementById('custo-mod-cards');if(!el)return r;var re=realAba('mod'),p=projecaoAba('mod'),pj=p.base+p.aloj+p.vavr;
+  el.innerHTML=card('bl','MOD Obra',fmt(re+pj),'Real do Razão até '+mlbl(S.razaoRealAte)+' '+fmt(re)+' + projeção '+fmt(pj)+' — '+mesesObra().length+' meses');return r;};
+var oRes=window.renderCustoMOResumo;
+if(typeof oRes==='function')window.renderCustoMOResumo=function(){var r=oRes.apply(this,arguments);if(!S.razaoRealAte)return r;
+  var el=document.getElementById('custo-cards');if(!el)return r;var re=realAba('moi'),p=projecaoAba('moi');
+  el.innerHTML=[card('pu','MOI Obra (Real + Projeção)',fmt(re+p.base),'Real do Razão até '+mlbl(S.razaoRealAte)+' '+fmt(re)+' + projeção '+fmt(p.base)),
+    card('or','Alimentação',fmt(p.alim),alimCobreVavr()?'contado no Custo Indireto':(alimCobreAlojado()?'alim. alojada contada no Custo Indireto':'só meses projetados (antes: no Razão)')),card('bl','Alojamento',fmt(p.moradia),'só meses projetados (antes: no Razão)'),
+    card('re','Total',fmt(re+p.base+p.alim+p.moradia),'')].join('');return r;};
+
+// ---------- celula mesclada nas abas Custo M.O.D / M.O.I ----------
+var CSS=document.createElement('style');
+CSS.textContent=".morz-cel{background:#ecfdf5!important;color:transparent!important;border-top-color:transparent!important;border-bottom-color:transparent!important}"+
+ ".morz-box{position:absolute;left:0;right:0;top:0;border-left:2px solid #16a34a;border-right:2px solid #16a34a;background:#ecfdf5;z-index:1;pointer-events:none}"+
+ ".morz-box.vazio{border-color:#d97706;background:#fffbeb}"+
+ ".morz-lbl{position:sticky;top:130px;padding:10px 4px;text-align:center;pointer-events:auto}"+
+ ".morz-v{font:800 11.5px system-ui,Segoe UI,Arial,sans-serif;color:#15803d;white-space:nowrap;letter-spacing:-.2px}.morz-box.vazio .morz-v{color:#b45309}"+
+ ".morz-s{font-size:9.5px;color:#166534;margin-top:3px;line-height:1.3}.morz-box.vazio .morz-s{color:#92400e}"+
+ ".morz-hdr{font-size:9.5px;font-weight:700;opacity:.95;letter-spacing:.2px}";
+document.head.appendChild(CSS);
+function rotulo(tipo){return tipo==='mod'?'M.O.D':'M.O.I';}
+function pintarAba(tipo){
+  var tb=document.getElementById(tipo+'mat-tbody');if(!tb)return;
+  tb.querySelectorAll('.morz-box').forEach(function(b){var c=b.parentNode;b.remove();if(c)c.style.position='';});
+  if(!S.razaoRealAte)return;
+  var tab=tb.closest('table'),R=moRzMapa(),pref=tipo+'val-',ms=mesesAtivos();if(!ms.length)return;
+  var hr=tab&&tab.tHead&&tab.tHead.rows[0];
+  ms.forEach(function(m){
+    var v=R[tipo][m]||0,n=(R[tipo==='mod'?'nMod':'nMoi'][m])||0;
+    if(hr)Array.prototype.forEach.call(hr.cells,function(th){if(th.colSpan===2&&th.textContent.trim().indexOf(mlbl(m))===0&&!th.querySelector('.morz-hdr'))th.innerHTML=mlbl(m)+"<div class='morz-hdr'>REAL DO RAZÃO</div>";});
+    var cel=Array.prototype.filter.call(tb.querySelectorAll('td[id^="'+pref+'"]'),function(c){return c.id.slice(-8)===('-'+m);});
+    cel.forEach(function(c){c.classList.add('morz-cel');c.title='Calculado desprezado: vale o total '+rotulo(tipo)+' classificado no Razão';});
+    var ft=document.getElementById(tipo+'col-tot-'+m);
+    if(ft){ft.innerHTML="<b style='color:"+(v?"#15803d":"#b45309")+"'>"+fmt(v)+"</b>";ft.style.background=v?'#ecfdf5':'#fffbeb';ft.title='Real do Razão ('+n+' lançamento(s) classificados como '+TXT['__'+tipo]+')';}
+    if(!cel.length)return;
+    var c0=cel[0],box=document.createElement('div');box.className='morz-box'+(v?'':' vazio');box.setAttribute('data-ult',cel[cel.length-1].id);
+    box.innerHTML="<div class='morz-lbl'><div class='morz-v'>"+fmt(v)+"</div><div class='morz-s'>"+(v?("total "+rotulo(tipo)+"<br>classificado<br>no Razão<br><span style='opacity:.8'>"+n+" lanç.</span>"):("&#9888; nenhuma nota<br>classificada<br>como "+rotulo(tipo)+"<br>neste mês"))+"</div></div>";
+    c0.style.position='relative';c0.appendChild(box);
+  });
+  // rodape: Total geral = real do Razao (meses vigentes) + calculado (demais meses); a coluna Total das linhas segue calculada
+  var g=document.getElementById(tipo+'mat-grand-total');
+  if(g){var re=realAba(tipo),p=projecaoAba(tipo),pj=p.base+p.aloj+p.vavr;
+    g.innerHTML=fmt(re+pj)+"<div style='font-size:10px;font-weight:600;color:#15803d'>real "+fmt(re)+" + projeção "+fmt(pj)+"</div><div style='font-size:9.5px;font-weight:600;color:#94a3b8' title='A coluna Total de cada linha soma o calculado de todos os meses (referência)'>linhas: calculado</div>";}
+  ajustarAltura(tipo);
+}
+function ajustarAltura(tipo){var tb=document.getElementById(tipo+'mat-tbody');if(!tb)return;
+  tb.querySelectorAll('.morz-box').forEach(function(b){var c0=b.parentNode,u=document.getElementById(b.getAttribute('data-ult'));if(!c0||!u)return;
+    var h=u.getBoundingClientRect().bottom-c0.getBoundingClientRect().top;b.style.height=Math.max(h,c0.offsetHeight)+'px';});}
+window.moRzPintarAbas=function(){pintarAba('mod');pintarAba('moi');};
+var ro=typeof ResizeObserver==='function'?new ResizeObserver(function(){requestAnimationFrame(function(){ajustarAltura('mod');ajustarAltura('moi');});}):null;
+function observar(tipo){var tb=document.getElementById(tipo+'mat-tbody');if(ro&&tb&&!tb._morzObs){tb._morzObs=1;ro.observe(tb);}}
+[['renderCustoMOMatrix','moi'],['renderCustoModMatrix','mod'],['atualizarMoiMatTotais','moi'],['atualizarModMatTotais','mod']].forEach(function(par){
+  var o=window[par[0]];if(typeof o!=='function')return;
+  window[par[0]]=function(){var r=o.apply(this,arguments);try{pintarAba(par[1]);observar(par[1]);}catch(e){if(window.console)console.warn('Rev83 M.O. Razão:',e);}return r;};});
+// classificacao mudou / Razao reimportado / vigencia aplicada: redesenha as abas de M.O. se estiverem abertas
+var oRRA=window.razaoRealAtualizar;
+if(typeof oRRA==='function')window.razaoRealAtualizar=function(){var r=oRRA.apply(this,arguments);cacheMapa=null;try{redesenharMO();}catch(e){}return r;};
+function redesenharMO(){var a=document.querySelector('.sec.on');if(!a)return;if(a.querySelector('#moimat-tbody')){renderCustoMOResumo(true);renderCustoMOMatrix();}if(a.querySelector('#modmat-tbody')){renderCustoModCards();renderCustoModMatrix();}}
+
+// ---------- alertas ----------
+if(typeof AL_APRES==='object'&&typeof AL_ORDEM==='object'&&AL_ORDEM.indexOf('mo')<0){
+  AL_APRES.mo={ico:'👷',nome:'M.O. sem Razão',cor:'#b45309',fundo:'#fffbeb',
+    oque:'Meses com o <b>Real do Razão aplicado</b> em que nenhuma nota foi classificada como <b>Mão de obra – M.O.D</b> ou <b>M.O.I</b> (o custo do mês ficou R$ 0 na aba), e notas de mão de obra que ainda não têm M.O.D/M.O.I escolhido.',
+    porque:'Nesses meses o custo de mão de obra deixa de ser o calculado e passa a ser só o que foi classificado no Razão: sem classificação, a M.O. some do custo da obra.',
+    fazer:'Abra a aba <b>Razão</b> e classifique os lançamentos de folha (MÃO DE OBRA | - | cargo) como Mão de obra – M.O.D ou M.O.I.'};
+  AL_ORDEM.push('mo');
+}
+var oAC=window.alertasCalcular;
+if(typeof oAC==='function')window.alertasCalcular=function(){var out=oAC.apply(this,arguments);
+  try{var cfg=typeof alCfg==='function'?alCfg():{desligados:{}};if(cfg.desligados&&cfg.desligados.mo)return out;
+    if(!S.razaoRealAte&&!(S.razaoDados||[]).length)return out;
+    var R=moRzMapa(),cp=oCPM?oCPM():{};
+    mesesAtivos().forEach(function(m){['mod','moi'].forEach(function(k){var calc=(cp[m]&&cp[m][k])||0;
+      if((R[k][m]||0)!==0||!(calc>0))return;
+      out.push({tipo:'mo',nivel:'alto',titulo:alMlbl(m)+' — Custo '+rotulo(k)+' R$ 0 (nenhuma nota classificada)',
+        texto:'O Real do Razão está aplicado até '+alMlbl(S.razaoRealAte)+', então o custo de '+rotulo(k)+' de '+alMlbl(m)+' é o total classificado no Razão como '+TXT['__'+k]+', e não há nenhuma nota. O calculado seria '+alFmt(calc)+'. Valor = calculado que ficou de fora.',
+        valor:Math.round(calc*100)/100,aba:24,achar:function(){if(typeof razaoFiltrarPendentes==='function')razaoFiltrarPendentes();return document.querySelector('#razao-body tr[data-i]');}});});});
+    if(R.semTipo){var ml=Object.keys(R.semTipoMeses).sort().map(alMlbl).join(', ');
+      out.push({tipo:'mo',nivel:Object.keys(R.semTipoMeses).some(moRzAtivo)?'alto':'medio',titulo:R.semTipo+' lançamento(s) de mão de obra sem M.O.D / M.O.I',
+        texto:'Notas classificadas como "'+TXT.__semclass+'" (encarregados, supervisores, hora extra e outros grupos que o controle não separa sozinho). Competências: '+ml+'. Elas não entram no custo de M.O. até você escolher M.O.D ou M.O.I.',valor:null,aba:24});}
+  }catch(e){if(window.console)console.warn('Alertas (M.O. Razão):',e);}
+  return out;};
 })();
 </script>
 <script type="module" id="rev80-portal-kz">
