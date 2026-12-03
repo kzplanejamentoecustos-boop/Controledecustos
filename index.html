@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev84</title>
+<title>Controle de Custos de Obra — Rev85</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1235,6 +1235,67 @@ td.col-inc{box-shadow:inset 0 0 0 9999px rgba(var(--pal-inc-rgb,47,111,94),.07)}
 #rc-tabs .rc-tab.on .r84-n{background:#1e3a5f;border-color:#1e3a5f;color:#fff}
 #rc-tabs .r84-ln{flex:0 0 56px;height:2px;background:#cbd5e1}
 #rc-tabs+.rc-sub,#rc-tabs~.rc-sub{border-radius:10px!important}
+</style>
+<style id="rev85-interruptor">
+/* ===================== Rev85: Interruptor (liga-desliga) do Padrao de controles CSD =====================
+   Modelo "bolinha maior" (skill ctc-app-standard, design-system.css secao 17 / criarInterruptor):
+   trilho 44x15 (viewBox 52x30 desenhado em 48x28), bolinha raio 11, anda 26 px em 0,16 s.
+   Desligado: trilho #bcb8b1, bolinha #f4f1ea, borda #d6d2ca | Ligado: trilho #86d3a0, bolinha #16a34a, borda #15803d.
+   So os liga-desliga viram interruptor. Continuam caixa de selecao: aceite (Privacidade), selecao de linhas e listas de filtro com "Selecionar tudo".
+   E a mesma caixa de selecao por baixo (mesmo id, mesmo checked, mesmo onchange): nenhuma funcao ou dado muda.
+   Para voltar ao visual anterior, basta apagar este bloco. */
+#drg-filtro,#ctr-distratado,#drg-f-soma,#abc-cats input[type=checkbox],#razao-cols-list input[type=checkbox],
+#alertas-painel .al-cfg-lin input[type=checkbox],.mx-ad input[type=checkbox],.em3-flag input[type=checkbox]{
+  -webkit-appearance:none!important;appearance:none!important;position:relative;flex:none;display:inline-block;vertical-align:middle;
+  width:48px!important;height:28px!important;min-width:48px;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;accent-color:auto;cursor:pointer;outline:none}
+/* trilho */
+#drg-filtro::before,#ctr-distratado::before,#drg-f-soma::before,#abc-cats input[type=checkbox]::before,#razao-cols-list input[type=checkbox]::before,
+#alertas-painel .al-cfg-lin input[type=checkbox]::before,.mx-ad input[type=checkbox]::before,.em3-flag input[type=checkbox]::before{
+  content:"";position:absolute;left:3.7px;top:7px;width:40.6px;height:14px;border-radius:7px;background:#bcb8b1;transition:background .16s ease}
+/* bolinha (com a sombra leve embaixo) */
+#drg-filtro::after,#ctr-distratado::after,#drg-f-soma::after,#abc-cats input[type=checkbox]::after,#razao-cols-list input[type=checkbox]::after,
+#alertas-painel .al-cfg-lin input[type=checkbox]::after,.mx-ad input[type=checkbox]::after,.em3-flag input[type=checkbox]::after{
+  content:"";position:absolute;left:1.85px;top:3.7px;width:20.3px;height:20.3px;box-sizing:border-box;border-radius:50%;
+  background:#f4f1ea;border:.75px solid #d6d2ca;box-shadow:0 1px 0 rgba(0,0,0,.18);transition:transform .16s ease,background .16s ease,border-color .16s ease}
+/* ligado */
+#drg-filtro:checked::before,#ctr-distratado:checked::before,#drg-f-soma:checked::before,#abc-cats input[type=checkbox]:checked::before,#razao-cols-list input[type=checkbox]:checked::before,
+#alertas-painel .al-cfg-lin input[type=checkbox]:checked::before,.mx-ad input[type=checkbox]:checked::before,.em3-flag input[type=checkbox]:checked::before{background:#86d3a0}
+#drg-filtro:checked::after,#ctr-distratado:checked::after,#drg-f-soma:checked::after,#abc-cats input[type=checkbox]:checked::after,#razao-cols-list input[type=checkbox]:checked::after,
+#alertas-painel .al-cfg-lin input[type=checkbox]:checked::after,.mx-ad input[type=checkbox]:checked::after,.em3-flag input[type=checkbox]:checked::after{
+  transform:translateX(24px);background:#16a34a;border-color:#15803d}
+/* teclado: contorno azul */
+#drg-filtro:focus-visible,#ctr-distratado:focus-visible,#drg-f-soma:focus-visible,#abc-cats input[type=checkbox]:focus-visible,#razao-cols-list input[type=checkbox]:focus-visible,
+#alertas-painel .al-cfg-lin input[type=checkbox]:focus-visible,.mx-ad input[type=checkbox]:focus-visible,.em3-flag input[type=checkbox]:focus-visible{outline:2px solid #1d4ed8!important;outline-offset:1px;border-radius:14px!important}
+/* bloqueado (ex.: Modo Visualizador) */
+#drg-filtro:disabled,#ctr-distratado:disabled,#drg-f-soma:disabled,#abc-cats input:disabled,#razao-cols-list input:disabled,.al-cfg-lin input:disabled,.mx-ad input:disabled,.em3-flag input:disabled{opacity:.5;cursor:not-allowed}
+body.modo-view #ctr-distratado,body.modo-view #drg-f-soma,body.modo-view #abc-cats input[type=checkbox],body.modo-view .mx-ad input[type=checkbox],body.modo-view .em3-flag input[type=checkbox]{background:transparent!important}
+@media (prefers-reduced-motion:reduce){
+  #drg-filtro::before,#drg-filtro::after,#ctr-distratado::before,#ctr-distratado::after,#drg-f-soma::before,#drg-f-soma::after,
+  #abc-cats input::before,#abc-cats input::after,#razao-cols-list input::before,#razao-cols-list input::after,
+  .al-cfg-lin input::before,.al-cfg-lin input::after,.mx-ad input::before,.mx-ad input::after,.em3-flag input::before,.em3-flag input::after{transition:none}}
+
+/* Linha com texto: texto a esquerda, interruptor a direita (padrao da nota) */
+.em3-flag{justify-content:space-between}
+.em3-flag input[type=checkbox]{order:2}
+.mx-ad input[type=checkbox]{order:3}.mx-ad span{order:1}.mx-ad input[type=number]{order:2}
+#alertas-painel .al-cfg-lin{justify-content:space-between}
+#alertas-painel .al-cfg-lin input[type=checkbox]{order:2}
+label:has(>#drg-filtro),label:has(>#ctr-distratado),label:has(>#drg-f-soma){display:flex;align-items:center;gap:8px}
+label:has(>#drg-filtro) #drg-filtro,label:has(>#ctr-distratado) #ctr-distratado,label:has(>#drg-f-soma) #drg-f-soma{order:2}
+label:has(>#ctr-distratado){justify-content:space-between}
+#abc-cats label{gap:6px!important;flex-direction:row-reverse}
+#razao-cols-list label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#razao-cols-list label input[type=checkbox]{order:2}
+
+/* Chaves que ja existiam no estilo iPhone (.ios-sw: Alertas > Configurar, menu Ocultar/Reexibir e menus de acoes) passam para o mesmo desenho */
+.ios-sw{width:48px!important;height:28px!important;flex:0 0 48px!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+.ios-sw::before{content:"";position:absolute;left:3.7px;top:7px;width:40.6px;height:14px;border-radius:7px;background:#bcb8b1;transition:background .16s ease}
+.ios-sw.on::before{background:#86d3a0}
+.ios-sw i{top:3.7px!important;left:1.85px!important;width:20.3px!important;height:20.3px!important;box-sizing:border-box;border-radius:50%!important;
+  background:#f4f1ea!important;border:.75px solid #d6d2ca;box-shadow:0 1px 0 rgba(0,0,0,.18)!important;transition:transform .16s ease,background .16s ease,border-color .16s ease!important}
+.ios-sw.on i{transform:translateX(24px)!important;background:#16a34a!important;border-color:#15803d}
+@media (prefers-reduced-motion:reduce){.ios-sw::before,.ios-sw i{transition:none!important}}
 </style>
 </head>
 <body>
