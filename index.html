@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev87</title>
+<title>Controle de Custos de Obra — Rev88</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev87 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev88 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -20790,6 +20790,125 @@ window.r87Vinculo={mapa:mapa,resolver:resolver,planejar:planejar}; // usado nos 
     var fn=(b.getAttribute("onclick")||"").replace(/\(.*$/,"");
     if(typeof window[fn]==="function")window[fn]();
   });
+})();
+</script>
+<style id="rev88-planejamento">
+/* ===================== Rev88: aba Planejamento mais visual e explicativa (so visual) =====================
+   Cabecalho + 3 passos, cartoes de importacao com formatos aceitos, cartao "nenhum cronograma" e indicadores.
+   Mesmos ids e funcoes de antes (#inp-crono, #inp-p6, .r87-crono-imp, #imp-crono-status, #crono-box, #ped-box).
+   Para voltar ao visual da Rev87, apague este bloco e o <script id="rev88-planejamento-js">. */
+.r88-cab{margin:2px 0 14px}
+.r88-cab h2{font-size:17px;font-weight:700;color:#0f172a;margin:0}
+.r88-cab p{font-size:12.5px;color:#64748b;margin:3px 0 0}
+/* passos */
+.r88-passos{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:14px;overflow:hidden}
+.r88-passo{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.r88-passo+.r88-passo{border-left:1px solid #f1f5f9}
+.r88-n{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:#e2e8f0;color:#475569}
+.r88-passo.ok .r88-n{background:#16a34a;color:#fff}
+.r88-passo.at .r88-n{background:#1e3a5f;color:#fff}
+.r88-passo b{display:block;font-size:13px;color:#0f172a}
+.r88-passo span{display:block;font-size:11.5px;color:#64748b;line-height:1.45;margin-top:2px}
+.r88-passo span b{display:inline;font-size:inherit}
+/* cartoes de importacao (dentro da mesma .r87-crono-imp de antes) */
+.r87-crono-imp.r88-pronto{margin-bottom:14px}
+.r87-crono-imp.r88-pronto>.box{display:none}
+.r88-imp{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.r88-tile{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.r88-tile.ms{background:#16a34a}.r88-tile.p6{background:#b45309}
+.r88-imp h3{font-size:15px;font-weight:700;color:#0f172a;margin:0 0 4px}
+.r88-imp .d{font-size:12px;color:#64748b;line-height:1.5}
+.r88-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.r88-chip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#334155}
+.r88-chip.f{background:#eef2ff;color:#3730a3;font-family:Consolas,monospace}
+.r88-btn{display:inline-flex;align-items:center;gap:7px;margin-top:14px;height:36px;padding:0 16px;border:0;border-radius:9px;background:#1e3a5f;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.r88-btn svg{color:#fdb913}
+.r88-btn:hover{background:#17304f}
+.r88-btn:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+body.modo-view .r88-btn{display:none}
+/* sem cronograma: o proprio #imp-crono-status vira o cartao */
+#imp-crono-status.r88-vazio{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 20px;background:#fff;border:1px dashed #cbd5e1;border-radius:14px;color:#475569;font-size:12.5px;margin-bottom:14px!important}
+.r88-vazio .ic{width:64px;height:64px;border-radius:16px;background:#f1f5f9;color:#1e3a5f;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.r88-vazio h4{font-size:15px;color:#0f172a;margin:0 0 4px}
+#sec2 #imp-crono-status.okbox{border-radius:12px;padding:10px 14px;font-size:12.5px}
+/* indicadores */
+.r88-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.r88-k{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;border-top:3px solid #94a3b8}
+.r88-k .l{font-size:11px;color:#64748b;font-weight:600}
+.r88-k .v{font-size:22px;font-weight:800;color:#0f172a;margin-top:2px}
+.r88-k .s{font-size:11px;color:#94a3b8}
+.r88-k.prin{background:linear-gradient(135deg,#1e3a5f,#2d5a8e);border-top-color:#1e3a5f}
+.r88-k.prin .l,.r88-k.prin .s{color:#cbd5e1}.r88-k.prin .v{color:#fff}
+.r88-k.g{border-top-color:#16a34a}.r88-k.b{border-top-color:#2563eb}.r88-k.r{border-top-color:#dc2626}
+.r88-pb{height:6px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:8px;overflow:hidden}
+.r88-pb i{display:block;height:100%;background:#fdb913}
+@media(max-width:900px){.r88-passos{grid-template-columns:1fr}.r88-passo+.r88-passo{border-left:0;border-top:1px solid #f1f5f9}.r88-kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script id="rev88-planejamento-js">
+/* Rev88: monta o visual novo da aba Planejamento e o atualiza sempre que o cronograma muda
+   (depois de renderImportStatus, inclusive o acrescimo da Rev87). Nao grava nada em S. */
+(function(){
+  var sec=document.getElementById("sec2"),caixa=sec&&sec.querySelector(".r87-crono-imp");if(!sec||!caixa)return;
+  var IC={
+    gantt:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9"/><path d="M8 12h10"/><path d="M6 18h7"/><path d="M3 3v18"/></svg>',
+    camadas:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+    upload:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h4M10 17h6"/></svg>',
+    ok:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
+  };
+  function chips(l,f){return l.map(function(x){return '<span class="r88-chip'+(f?' f':'')+'">'+x+'</span>';}).join("");}
+  function cartao(ms){
+    return '<div class="r88-imp"><div class="r88-tile '+(ms?'ms':'p6')+'">'+(ms?IC.gantt:IC.camadas)+'</div><div style="flex:1;min-width:0">'+
+      '<h3>'+(ms?'Cronograma MS Project':'Cronograma Primavera P6')+'</h3>'+
+      '<div class="d">'+(ms?'Exportação .xlsx do MS Project.':'Arquivo .xer ou .xml do P6, ou planilha .xlsx exportada do P6 (lista de atividades ou curva de avanço).')+'</div>'+
+      '<div class="r88-chips">'+(ms?chips([".xlsx"],1)+chips(["tarefas","datas","% conclusão","custo"]):chips([".xer",".xml",".xlsx"],1)+chips(["WBS","atividades","datas","% conclusão"]))+'</div>'+
+      '<button type="button" class="r88-btn" onclick="document.getElementById(\''+(ms?'inp-crono':'inp-p6')+'\').click()">'+IC.upload+'Importar arquivo</button></div></div>';
+  }
+  // cabecalho e passos antes dos cartoes; cartoes novos dentro da mesma caixa (o tutorial e a confirmacao da Rev87 continuam valendo)
+  var topo=document.createElement("div");topo.id="r88-topo";caixa.parentNode.insertBefore(topo,caixa);
+  caixa.insertAdjacentHTML("beforeend",cartao(true)+cartao(false));caixa.classList.add("r88-pronto");
+  var st=document.getElementById("imp-crono-status"),kp=document.createElement("div");kp.id="r88-kpis";
+  if(st)st.after(kp);
+
+  function resumo(){
+    var l=S.cronograma||[],folhas=l.filter(function(t,i){var p=l[i+1];return !(p&&p.nivel>t.nivel);});
+    var c={tot:l.length,conc:0,and:0,atr:0,nao:0,pct:0,folhas:folhas.length};
+    folhas.forEach(function(t){
+      var s=String(t.status||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+      if(/conclu/.test(s))c.conc++;else if(/andamento/.test(s))c.and++;else if(/atras/.test(s))c.atr++;else c.nao++;
+      var p=+t.pct||0;if(p>1)p=p/100;c.pct+=p;
+    });
+    c.pct=folhas.length?c.pct/folhas.length:0;return c;
+  }
+  function pc(n,d){return Math.round(n/(d||1)*100)+"%";}
+  function desenhar(){
+    try{
+      var tem=(S.cronograma||[]).length;
+      topo.innerHTML='<div class="r88-cab"><h2>Planejamento</h2><p>Cronograma da obra (MS Project ou Primavera P6), avanço das atividades e pedidos vinculados.</p></div>'+
+        '<div class="r88-passos">'+
+        '<div class="r88-passo '+(tem?'ok':'at')+'"><div class="r88-n">'+(tem?IC.ok:'1')+'</div><div><b>Importar o cronograma</b><span>MS Project ou Primavera P6. Um arquivo novo substitui o anterior.</span></div></div>'+
+        '<div class="r88-passo '+(tem?'at':'')+'"><div class="r88-n">2</div><div><b>Vincular as linhas de custo</b><span>Em <b>Editar item</b>, ligue cada linha (ou composição) às atividades do cronograma.</span></div></div>'+
+        '<div class="r88-passo"><div class="r88-n">3</div><div><b>Redistribuir pelo cronograma</b><span>Mantém os meses com Real do Razão e espalha o saldo conforme o cronograma.</span></div></div></div>';
+      if(st&&!tem){
+        st.className="r88-vazio";
+        st.innerHTML='<div class="ic">'+IC.cal+'</div><h4>Nenhum cronograma importado</h4><div>Escolha <b>MS Project</b> ou <b>Primavera P6</b> acima e importe o arquivo exportado do programa.<br>Depois do cronograma carregado, as tarefas, o avanço e os pedidos vinculados aparecem aqui.</div>';
+      }
+      if(!tem){kp.innerHTML="";kp.className="";return;}
+      var c=resumo(),a=Math.round(c.pct*100);
+      function k(cls,l,v,s,x){return '<div class="r88-k '+cls+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+(x||'')+'</div>';}
+      kp.className="r88-kpis";
+      kp.innerHTML=k("prin","Avanço médio",a+"%","média simples das atividades",'<div class="r88-pb"><i style="width:'+Math.min(100,a)+'%"></i></div>')+
+        k("","Atividades",c.folhas,c.tot+" linhas no cronograma")+
+        k("g","Concluídas",c.conc,pc(c.conc,c.folhas)+" das atividades")+
+        k("b","Em andamento",c.and,pc(c.and,c.folhas)+" das atividades")+
+        k("r","Atrasadas",c.atr,c.nao+" não iniciadas");
+    }catch(e){console.error("[rev88-planejamento]",e);}
+  }
+  var _ris=window.renderImportStatus;
+  if(typeof _ris==="function")window.renderImportStatus=function(){var r=_ris.apply(this,arguments);desenhar();return r;};
+  var _rc=window.renderCrono;
+  if(typeof _rc==="function")window.renderCrono=function(){var r=_rc.apply(this,arguments);desenhar();return r;};
+  desenhar();
 })();
 </script>
 </body>
