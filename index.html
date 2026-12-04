@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev86</title>
+<title>Controle de Custos de Obra — Rev87</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev86 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev87 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -1460,6 +1460,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 <input type="file" id="inp-logo"    accept="image/*"    style="display:none">
 <input type="file" id="inp-efetivo" accept=".xlsx,.xls" style="display:none">
 <input type="file" id="inp-crono"   accept=".xlsx,.xls" style="display:none">
+<input type="file" id="inp-p6"      accept=".xer,.xml,.xlsx,.xls" style="display:none"><!-- Rev87: cronograma Primavera P6 -->
 <input type="file" id="inp-mod-externo" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="modExternoArquivoEscolhido(this)">
 <input type="file" id="inp-rc-importar-medicao" accept=".xlsm,.xlsx" style="display:none" onchange="receitaImportarMedicaoArquivo(this)">
 <input type="file" id="inp-rc-resumo-bm" accept=".xlsm,.xlsx" style="display:none" onchange="receitaAtualizarResumoArquivo(this)"><!-- Rev78.5 -->
@@ -1815,11 +1816,22 @@ label:has(>#ctr-distratado){justify-content:space-between}
   <div class="drg-wrap" id="drg-tabela"></div>
 </div>
 <div class="sec wrap" id="sec2">
-  <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
-    <span style="font-size:12px;color:#64748b">Importe os arquivos na aba</span>
-    <button class="btn b-blue b-sm" onclick="setTab(7)">&#128196; Importar</button>
-    <span id="crono-hdr-status" style="font-size:11px;color:#94a3b8;margin-left:8px"></span>
+  <!-- Rev87: importacao do cronograma na propria aba Planejamento (MS Project ou Primavera P6) -->
+  <div class="r87-crono-imp">
+    <div class="box" style="border-left:4px solid #16a34a">
+      <div class="bh">
+        <div><h3>&#128197; Cronograma MS Project</h3><div style="font-size:11px;color:#64748b;margin-top:2px">Exportação .xlsx do MS Project — tarefas, datas, % conclusão, custo</div></div>
+        <button class="btn b-blue b-sm" onclick="document.getElementById('inp-crono').click()">Importar</button>
+      </div>
+    </div>
+    <div class="box" style="border-left:4px solid #b45309">
+      <div class="bh">
+        <div><h3>&#128197; Cronograma Primavera P6</h3><div style="font-size:11px;color:#64748b;margin-top:2px">Arquivo .xer ou .xml do P6, ou planilha .xlsx exportada do P6 (lista de atividades ou curva de avanço) — WBS, atividades, datas, % conclusão</div></div>
+        <button class="btn b-blue b-sm" onclick="document.getElementById('inp-p6').click()">Importar</button>
+      </div>
+    </div>
   </div>
+  <div id="imp-crono-status" class="ibox" style="font-size:12px;margin-bottom:14px">Nenhum cronograma importado</div>
   <div class="box" id="crono-box" style="display:none">
     <div class="bh"><h3 id="crono-tit">Tarefas e Pedidos Vinculados</h3></div>
     <div class="tw"><table>
@@ -2314,15 +2326,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
         <div id="imp-efetivo-status" class="ibox" style="font-size:12px">Nenhum arquivo importado</div>
       </div>
     </div>
-    <div class="box" style="border-left:4px solid #16a34a">
-      <div class="bh">
-        <div><h3>&#128197; Cronograma MS Project</h3><div style="font-size:11px;color:#64748b;margin-top:2px">Exportação .xlsx do MS Project — tarefas, datas, % conclusão, custo</div></div>
-        <button class="btn b-blue b-sm" onclick="document.getElementById('inp-crono').click()">Importar</button>
-      </div>
-      <div class="bp">
-        <div id="imp-crono-status" class="ibox" style="font-size:12px">Nenhum cronograma importado</div>
-      </div>
-    </div>
+    <!-- Rev87: cartao "Cronograma MS Project" foi para a aba Planejamento (junto com o Primavera P6) -->
     <div class="box" style="border-left:4px solid #7c3aed">
       <div class="bh">
         <div><h3>&#128722; Pedidos de Compra (Lumina)</h3><div style="font-size:11px;color:#64748b;margin-top:2px">Relatório exportado do sistema — ordens, CCO, valores, saldos. Alimenta Cronograma + Distribuição.</div></div>
@@ -4506,6 +4510,7 @@ Object.assign(AJUDA,{
   // ---------- Importar ----------
   "inp:inp-efetivo":P("Importar Efetivo de Obra","Importa a planilha do efetivo (abas MOD e MOI, uma coluna por m&ecirc;s).","Custo M.O.D, Custo M.O.I e Resumo M.O."),
   "inp:inp-crono":P("Importar Cronograma (MS Project)","Importa as tarefas com in&iacute;cio, t&eacute;rmino e %.","Aba Planejamento."),
+  "inp:inp-p6":P("Importar Cronograma (Primavera P6)","Importa as atividades do P6 (.xer, .xml ou planilha .xlsx exportada) com a WBS, in&iacute;cio, t&eacute;rmino e %. Substitui o cronograma atual.","Aba Planejamento."),
   "inp:inp-medicoes":P("Importar Medi&ccedil;&otilde;es / Faturamento","Importa o realizado por centro de custo e pedido.","Sistema de Compras (realizado dos pedidos)."),
   "inp:inp-coletor":P("Importar EAP (Coletor Total)","Importa a EAP com ITEM, DESCRI&Ccedil;&Atilde;O e Or&ccedil;ado.","Coletor Total e Prev x Real. Reimportar mant&eacute;m RAO, Real, Saldo a Contratar e anota&ccedil;&otilde;es."),
   // ---------- DRE ----------
@@ -4923,7 +4928,7 @@ function renderImportStatus(){
   var ef=document.getElementById("imp-efetivo-status");
   if(ef){if(S.modData.length||S.moiData.length){ef.className="okbox";ef.innerHTML="&#10003; MOD: <b>"+S.modData.length+"</b> funções &nbsp;|&nbsp; MOI: <b>"+S.moiData.length+"</b> colaboradores";}else{ef.className="ibox";ef.textContent="Nenhum arquivo importado";}}
   var cr=document.getElementById("imp-crono-status");
-  if(cr){if(S.cronograma.length){cr.className="okbox";cr.innerHTML="&#10003; <b>"+S.cronograma.length+"</b> tarefas importadas";}else{cr.className="ibox";cr.textContent="Nenhum cronograma importado";}}
+  if(cr){if(S.cronograma.length){var co=S.cronogramaOrigem;cr.className="okbox";cr.innerHTML="&#10003; <b>"+S.cronograma.length+"</b> tarefas importadas"+(co&&co.tipo?" &nbsp;|&nbsp; Origem: <b>"+co.tipo+"</b>"+(co.arquivo?" ("+String(co.arquivo).replace(/[<>&"]/g,"")+")":""):"");}else{cr.className="ibox";cr.textContent="Nenhum cronograma importado";}}
   var pe=document.getElementById("imp-ped-status");
   if(pe){if(S.pedidosCompra.length){pe.className="okbox";pe.innerHTML="&#10003; <b>"+S.pedidosCompra.length+"</b> pedidos &nbsp;|&nbsp; <b>"+S.ccosPed.length+"</b> CCOs";}else{pe.className="ibox";pe.textContent="Nenhum pedido importado";}}
   var me=document.getElementById("imp-med-status");
@@ -8444,7 +8449,7 @@ function renderIndiretoMatrix(categoria){
   if(!window.EQUIP_MENU_ITENS)window.EQUIP_MENU_ITENS={};
   function menuHtml(idx,itens){
     window.EQUIP_MENU_ITENS[idx]=itens;
-    return "<span onclick=\"abrirEquipMenu("+idx+",event)\" style='cursor:pointer;margin-left:6px;color:#94a3b8;font-weight:900;font-size:14px' title='Mais ações'>&#8942;</span>";
+    return "<span class='eng-gear' onclick=\"abrirEquipMenu("+idx+",event)\" style='margin:0 0 0 6px' title='Mais ações'></span>"; // Rev87: engrenagem, como no M.O.D./M.O.I.
   }
   // Monta o HTML das 2 linhas (Previsto e Real) de um item e ja acumula nos totais (totMes/totGeral = Real; totMesPrevisto/totGeralPrevisto = Previsto).
   // editavel=false forca as linhas para modo somente-leitura (usado na linha-mae da composicao, que e sempre a soma dos filhos).
@@ -8652,13 +8657,14 @@ function equipMenuGlobalEl(){
   if(!el){
     el=document.createElement("div");
     el.id="equip-menu-global";
-    el.style.cssText="display:none;position:fixed;z-index:99999;background:#fff;border:1px solid #e2e8f0;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);min-width:200px;padding:4px 0;text-align:left";
+    el.className="r87-eqm";
+    el.style.cssText="display:none;position:fixed;z-index:99999;text-align:left";
     el.addEventListener("click",function(e){e.stopPropagation();});
     document.body.appendChild(el);
   }
   return el;
 }
-function fecharEquipMenu(){var el=document.getElementById("equip-menu-global");if(el)el.style.display="none";}
+function fecharEquipMenu(){var el=document.getElementById("equip-menu-global");if(el)el.style.display="none";document.querySelectorAll(".eng-gear.on").forEach(function(g){g.classList.remove("on");});}
 function abrirEquipMenu(idx,ev){
   if(ev){ev.stopPropagation();}
   var el=equipMenuGlobalEl();
@@ -8666,9 +8672,14 @@ function abrirEquipMenu(idx,ev){
   fecharEquipMenu();
   if(reabrindoMesmoIdx)return;
   var itens=(window.EQUIP_MENU_ITENS&&window.EQUIP_MENU_ITENS[idx])||[];
-  el.innerHTML=itens.map(function(mi){
-    return "<div onclick=\""+mi.onclick+";fecharEquipMenu()\" style='padding:7px 12px;cursor:pointer;font-size:12px;white-space:nowrap;color:"+(mi.danger?"#dc2626":"#334155")+"' onmouseover=\"this.style.background='#f1f5f9'\" onmouseout=\"this.style.background=''\">"+mi.icon+" "+mi.label+"</div>";
-  }).join("");
+  // Rev87: mesmo formato do menu da engrenagem do M.O.D./M.O.I. (titulo com o nome da linha, icones e Excluir separado no fim)
+  var itRow=S.indiretoData[idx],tit=itRow?String(itRow.descricao||"Item sem nome"):"",sep=false;
+  el.innerHTML=(tit?"<div class='eqm-tit' title='"+tit.replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];})+"'>"+tit.replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];})+"</div>":"")+
+    itens.map(function(mi){
+      var h=(mi.danger&&!sep&&itens.length>1)?"<hr>":"";if(mi.danger)sep=true;
+      return h+"<button type='button' class='"+(mi.danger?"perigo":"")+"' onclick=\""+mi.onclick+";fecharEquipMenu()\"><span class='eqm-ic'>"+mi.icon+"</span>"+mi.label+"</button>";
+    }).join("");
+  if(ev&&ev.target&&ev.target.classList&&ev.target.classList.contains("eng-gear"))ev.target.classList.add("on");
   el.setAttribute("data-idx",String(idx));
   var icone=ev&&ev.target;
   if(icone){
@@ -12331,9 +12342,9 @@ document.getElementById("inp-razao-mo").onchange=function(e){
   };
   reader.readAsArrayBuffer(f);e.target.value="";
 };
-document.getElementById("inp-crono").onchange=function(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:"array",cellDates:false}),sn=wb.SheetNames[0];for(var i=0;i<wb.SheetNames.length;i++){var n=wb.SheetNames[i].toLowerCase();if(n.indexOf("task")>=0||n.indexOf("tarefa")>=0){sn=wb.SheetNames[i];break;}}var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:""}),hi=0;for(var i=0;i<Math.min(8,rows.length);i++){if(rows[i].filter(function(c){return String(c).trim().length>1;}).length>=2){hi=i;break;}}var FMP={nome:["nome","name","task name"],inicio:["inicio","start"],fim:["termino","fim","finish"],pct:["concluido","complete"],nivel:["nivel","level","outline"],duracao:["duracao","duration","dias"],custo:["custo","cost","baseline"],pedido:["pedido","pc","ordem"]},hdrs=rows[hi].map(function(h){return String(h).trim();}),hmap={};for(var h2=0;h2<hdrs.length;h2++){var h=hdrs[h2].toLowerCase(),fks=Object.keys(FMP);for(var fi=0;fi<fks.length;fi++){if(hmap[fks[fi]]===undefined){var ks=FMP[fks[fi]];for(var ki=0;ki<ks.length;ki++){if(h.indexOf(ks[ki])>=0){hmap[fks[fi]]=h2;break;}}}}}var pDate=function(v){if(!v)return null;if(typeof v==="number"){var d=XLSX.SSF.parse_date_code(v);if(d)return new Date(d.y,d.m-1,d.d);}var s=String(v).trim(),m1=s.match(/(\d{2})\/(\d{2})\/(\d{4})/);if(m1)return new Date(+m1[3],+m1[2]-1,+m1[1]);var m2=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m2)return new Date(+m2[1],+m2[2]-1,+m2[3]);return null;},ts=[];for(var ri=hi+1;ri<rows.length;ri++){var row=rows[ri],nm=hmap.nome!==undefined?String(row[hmap.nome]||"").trim():"";if(!nm)continue;var ini=hmap.inicio!==undefined?pDate(row[hmap.inicio]):null,fim=hmap.fim!==undefined?pDate(row[hmap.fim]):null,pct=parseFloat(String(hmap.pct!==undefined?row[hmap.pct]:0).replace("%","").replace(",","."))||0;if(pct>1)pct=pct/100;var nv=hmap.nivel!==undefined?parseInt(row[hmap.nivel])||1:1,dur=parseFloat(String(hmap.duracao!==undefined?row[hmap.duracao]:"").replace(/[^0-9.]/g,""))||0;if(!dur&&ini&&fim)dur=Math.round((fim-ini)/86400000);var custo=hmap.custo!==undefined?parseFloat(row[hmap.custo])||0:0,pedido=hmap.pedido!==undefined?String(row[hmap.pedido]||"").trim():"",mesIni=ini?mkM(ini.getFullYear(),ini.getMonth()+1):null,mesFim=fim?mkM(fim.getFullYear(),fim.getMonth()+1):null,st="Não Iniciado";if(pct>=1)st="Concluido";else if(pct>0)st="Em Andamento";else if(ini&&ini<=TODAY)st="Atrasado";ts.push({nome:nm,inicio:ini?ini.toLocaleDateString("pt-BR"):"-",fim:fim?fim.toLocaleDateString("pt-BR"):"-",mesIni:mesIni,mesFim:mesFim,duracao:dur,pct:pct,nivel:nv,status:st,custo:custo,pedido:pedido});}S.cronograma=ts;renderCrono();renderDRE();renderDash();renderImportStatus();}catch(ex){console.error(ex);}};reader.readAsArrayBuffer(f);e.target.value="";};
+document.getElementById("inp-crono").onchange=function(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:"array",cellDates:false}),sn=wb.SheetNames[0];for(var i=0;i<wb.SheetNames.length;i++){var n=wb.SheetNames[i].toLowerCase();if(n.indexOf("task")>=0||n.indexOf("tarefa")>=0){sn=wb.SheetNames[i];break;}}var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:""}),hi=0;for(var i=0;i<Math.min(8,rows.length);i++){if(rows[i].filter(function(c){return String(c).trim().length>1;}).length>=2){hi=i;break;}}var FMP={nome:["nome","name","task name"],inicio:["inicio","start"],fim:["termino","fim","finish"],pct:["concluido","complete"],nivel:["nivel","level","outline"],duracao:["duracao","duration","dias"],custo:["custo","cost","baseline"],pedido:["pedido","pc","ordem"]},hdrs=rows[hi].map(function(h){return String(h).trim();}),hmap={};for(var h2=0;h2<hdrs.length;h2++){var h=hdrs[h2].toLowerCase(),fks=Object.keys(FMP);for(var fi=0;fi<fks.length;fi++){if(hmap[fks[fi]]===undefined){var ks=FMP[fks[fi]];for(var ki=0;ki<ks.length;ki++){if(h.indexOf(ks[ki])>=0){hmap[fks[fi]]=h2;break;}}}}}var pDate=function(v){if(!v)return null;if(typeof v==="number"){var d=XLSX.SSF.parse_date_code(v);if(d)return new Date(d.y,d.m-1,d.d);}var s=String(v).trim(),m1=s.match(/(\d{2})\/(\d{2})\/(\d{4})/);if(m1)return new Date(+m1[3],+m1[2]-1,+m1[1]);var m2=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m2)return new Date(+m2[1],+m2[2]-1,+m2[3]);return null;},ts=[];for(var ri=hi+1;ri<rows.length;ri++){var row=rows[ri],nm=hmap.nome!==undefined?String(row[hmap.nome]||"").trim():"";if(!nm)continue;var ini=hmap.inicio!==undefined?pDate(row[hmap.inicio]):null,fim=hmap.fim!==undefined?pDate(row[hmap.fim]):null,pct=parseFloat(String(hmap.pct!==undefined?row[hmap.pct]:0).replace("%","").replace(",","."))||0;if(pct>1)pct=pct/100;var nv=hmap.nivel!==undefined?parseInt(row[hmap.nivel])||1:1,dur=parseFloat(String(hmap.duracao!==undefined?row[hmap.duracao]:"").replace(/[^0-9.]/g,""))||0;if(!dur&&ini&&fim)dur=Math.round((fim-ini)/86400000);var custo=hmap.custo!==undefined?parseFloat(row[hmap.custo])||0:0,pedido=hmap.pedido!==undefined?String(row[hmap.pedido]||"").trim():"",mesIni=ini?mkM(ini.getFullYear(),ini.getMonth()+1):null,mesFim=fim?mkM(fim.getFullYear(),fim.getMonth()+1):null,st="Não Iniciado";if(pct>=1)st="Concluido";else if(pct>0)st="Em Andamento";else if(ini&&ini<=TODAY)st="Atrasado";ts.push({nome:nm,inicio:ini?ini.toLocaleDateString("pt-BR"):"-",fim:fim?fim.toLocaleDateString("pt-BR"):"-",mesIni:mesIni,mesFim:mesFim,duracao:dur,pct:pct,nivel:nv,status:st,custo:custo,pedido:pedido});}S.cronograma=ts;S.cronogramaOrigem={tipo:"MS Project",arquivo:f.name,em:new Date().toISOString()};renderCrono();renderDRE();renderDash();renderImportStatus();}catch(ex){console.error(ex);alert("Não foi possível ler o cronograma do MS Project: "+ex.message);}};reader.readAsArrayBuffer(f);e.target.value="";};
 document.getElementById("inp-pedidos").onchange=function(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:""}),norm=function(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,"");},get=function(r){var terms=[].slice.call(arguments,1);var k=Object.keys(r).find(function(k){return terms.some(function(t){return norm(k).indexOf(t)>=0;});});return k?r[k]:"";},pd=[];for(var i=0;i<rows.length;i++){var r=rows[i];pd.push({id:i,pedido:String(get(r,"pedido","pc","numero","order")||"").trim(),descricao:String(get(r,"descricao","desc","item","material")||"").trim(),fornecedor:String(get(r,"fornecedor","supplier")||"").trim(),etapa:String(get(r,"etapa","fase","atividade","tarefa","task")||"").trim(),valor:parseFloat(String(get(r,"valor","value","custo","cost","total")||"0").replace(/[^\d.,]/g,"").replace(",","."))||0,status:String(get(r,"status","situacao")||"").trim(),data:String(get(r,"data","date","emissao")||"").trim()});}S.pedidos=pd.filter(function(p){return p.pedido||p.descricao;});renderCrono();renderDRE();renderDash();}catch(ex){console.error(ex);}};reader.readAsArrayBuffer(f);e.target.value="";};
-function montarDadosCompletos(){sincronizarAlojamentoIndireto();return {version:52,nuvemFirebase:nuvemParaExportar(),exportadoEm:new Date().toISOString(),projetoId:S.projetoId||"legado",projNome:S.projNome,projSub:S.projSub,projLocal:S.projLocal,logoB64:S.logoB64,obraIni:S.obraIni,obraFim:S.obraFim,mult:S.mult,he:S.he,aloj:S.aloj,salMOD:S.salMOD,modData:S.modData,moiData:S.moiData,indiretoData:S.indiretoData,cronograma:S.cronograma,pedidos:S.pedidos,pedidosCompra:S.pedidosCompra,distMensal:S.distMensal,medicoes:S.medicoes,escopos:S.escopos,razaoMO:S.razaoMO,coletorEAP:S.coletorEAP,receitaEAP:S.receitaEAP||[],receitaEAPPropria:!!S.receitaEAPPropria,eapMOD:S.eapMOD||"",eapMOI:S.eapMOI||"",eapSEG:S.eapSEG||"",contingenciaReplans:S.contingenciaReplans||[],eapCONTG:(typeof S.eapCONTG==="string"?S.eapCONTG:null),coletorColapso:S.coletorColapso,coletorNivelAtivo:S.coletorNivelAtivo,coletorSyncedCodes:S.coletorSyncedCodes,encargos:S.encargos,equipeEng:acEquipeParaExportar(),acCofre:S.acCofre||null,coletorSubtotais:S.coletorSubtotais,dreReceitaData:S.dreReceitaData,dreImpostoPct:S.dreImpostoPct,previstosSalvos:S.previstosSalvos||[],previstoVisualizandoId:(S.previstoVisualizandoId!==undefined?S.previstoVisualizandoId:null),historicoEngCustos:S.historicoEngCustos||[],mesCustoVigente:S.mesCustoVigente||null,classificacaoColunas:S.classificacaoColunas||[],classificacaoLinhas:S.classificacaoLinhas||[],receitaVenda:S.receitaVenda||{},receitaMedicoes:S.receitaMedicoes||[],receitaValoresMedicao:S.receitaValoresMedicao||{},receitaFaturamentoDireto:S.receitaFaturamentoDireto||{},receitaProxId:S.receitaProxId||1,avancoFisicoPct:(S.avancoFisicoPct===undefined?null:S.avancoFisicoPct),dashOrigem:S.dashOrigem||{},fdPrevisto:(S.fdPrevisto===undefined?null:S.fdPrevisto),fdConsumido:(S.fdConsumido===undefined?null:S.fdConsumido),adtValor:(S.adtValor===undefined?null:S.adtValor),adtDescontado:(S.adtDescontado===undefined?null:S.adtDescontado),obraDataInicio:S.obraDataInicio||"",obraPrazoDias:(S.obraPrazoDias===undefined?null:S.obraPrazoDias),dreGer:S.dreGer||null,classificacoes:S.classificacoes||{},unidadesMedida:S.unidadesMedida||[],abcCfg:S.abcCfg||null,abcCfgs:S.abcCfgs||null,abcModCfg:S.abcModCfg,alertasCfg:S.alertasCfg||null||null,takeInOut:S.takeInOut||[],receitaImportadoDeArquivo:!!S.receitaImportadoDeArquivo,contingenciaData:S.contingenciaData||[],razaoDados:S.razaoDados||[],razaoArquivoNome:S.razaoArquivoNome||"",razaoColunasOcultas:S.razaoColunasOcultas||[],razaoMemoria:(typeof razaoMemoriaExportar==='function'?razaoMemoriaExportar():(S.razaoMemoria||{})),saldoColunas:S.saldoColunas||{},razaoRealAte:S.razaoRealAte||"",coletorPrevistoColId:S.coletorPrevistoColId||"",coletorSaldoFormula:S.coletorSaldoFormula||null};}
+function montarDadosCompletos(){sincronizarAlojamentoIndireto();return {version:52,nuvemFirebase:nuvemParaExportar(),exportadoEm:new Date().toISOString(),projetoId:S.projetoId||"legado",projNome:S.projNome,projSub:S.projSub,projLocal:S.projLocal,logoB64:S.logoB64,obraIni:S.obraIni,obraFim:S.obraFim,mult:S.mult,he:S.he,aloj:S.aloj,salMOD:S.salMOD,modData:S.modData,moiData:S.moiData,indiretoData:S.indiretoData,cronograma:S.cronograma,cronogramaOrigem:S.cronogramaOrigem||null,pedidos:S.pedidos,pedidosCompra:S.pedidosCompra,distMensal:S.distMensal,medicoes:S.medicoes,escopos:S.escopos,razaoMO:S.razaoMO,coletorEAP:S.coletorEAP,receitaEAP:S.receitaEAP||[],receitaEAPPropria:!!S.receitaEAPPropria,eapMOD:S.eapMOD||"",eapMOI:S.eapMOI||"",eapSEG:S.eapSEG||"",contingenciaReplans:S.contingenciaReplans||[],eapCONTG:(typeof S.eapCONTG==="string"?S.eapCONTG:null),coletorColapso:S.coletorColapso,coletorNivelAtivo:S.coletorNivelAtivo,coletorSyncedCodes:S.coletorSyncedCodes,encargos:S.encargos,equipeEng:acEquipeParaExportar(),acCofre:S.acCofre||null,coletorSubtotais:S.coletorSubtotais,dreReceitaData:S.dreReceitaData,dreImpostoPct:S.dreImpostoPct,previstosSalvos:S.previstosSalvos||[],previstoVisualizandoId:(S.previstoVisualizandoId!==undefined?S.previstoVisualizandoId:null),historicoEngCustos:S.historicoEngCustos||[],mesCustoVigente:S.mesCustoVigente||null,classificacaoColunas:S.classificacaoColunas||[],classificacaoLinhas:S.classificacaoLinhas||[],receitaVenda:S.receitaVenda||{},receitaMedicoes:S.receitaMedicoes||[],receitaValoresMedicao:S.receitaValoresMedicao||{},receitaFaturamentoDireto:S.receitaFaturamentoDireto||{},receitaProxId:S.receitaProxId||1,avancoFisicoPct:(S.avancoFisicoPct===undefined?null:S.avancoFisicoPct),dashOrigem:S.dashOrigem||{},fdPrevisto:(S.fdPrevisto===undefined?null:S.fdPrevisto),fdConsumido:(S.fdConsumido===undefined?null:S.fdConsumido),adtValor:(S.adtValor===undefined?null:S.adtValor),adtDescontado:(S.adtDescontado===undefined?null:S.adtDescontado),obraDataInicio:S.obraDataInicio||"",obraPrazoDias:(S.obraPrazoDias===undefined?null:S.obraPrazoDias),dreGer:S.dreGer||null,classificacoes:S.classificacoes||{},unidadesMedida:S.unidadesMedida||[],abcCfg:S.abcCfg||null,abcCfgs:S.abcCfgs||null,abcModCfg:S.abcModCfg,alertasCfg:S.alertasCfg||null||null,takeInOut:S.takeInOut||[],receitaImportadoDeArquivo:!!S.receitaImportadoDeArquivo,contingenciaData:S.contingenciaData||[],razaoDados:S.razaoDados||[],razaoArquivoNome:S.razaoArquivoNome||"",razaoColunasOcultas:S.razaoColunasOcultas||[],razaoMemoria:(typeof razaoMemoriaExportar==='function'?razaoMemoriaExportar():(S.razaoMemoria||{})),saldoColunas:S.saldoColunas||{},razaoRealAte:S.razaoRealAte||"",coletorPrevistoColId:S.coletorPrevistoColId||"",coletorSaldoFormula:S.coletorSaldoFormula||null};}
 function salvarJSON(){if(acMigrando){acMigrando.then(salvarJSON);return;} /* Rev79: espera os acessos virarem codigo */var data=montarDadosCompletos();var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="custos_"+S.projNome.replace(/\s+/g,"_")+"_"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);registrarHistoricoEngCustos("Baixou o arquivo JSON de dados");}
 // Firestore tem um limite rigido de 1 MB por documento. Anexos de contrato (PDF/imagem em base64) podem
 // facilmente estourar isso sozinhos, entao para a NUVEM eles sao removidos (fica so o nome do arquivo, como aviso).
@@ -12595,7 +12606,7 @@ function migrarHEParaFimSemana(he){
   });
   return he;
 }
-function aplicarDadosImportados(d){S.projetoId=d.projetoId||"legado";S.dashOrigem=(d.dashOrigem&&typeof d.dashOrigem==="object")?d.dashOrigem:{}; /* Rev78.5 */if(d.nuvemFirebase&&window.firebaseAplicarDaBase)window.firebaseAplicarDaBase(d.nuvemFirebase);S.avancoFisicoPct=(d.avancoFisicoPct===undefined||d.avancoFisicoPct===null||d.avancoFisicoPct==="")?null:Number(d.avancoFisicoPct);S.fdPrevisto=(d.fdPrevisto===undefined||d.fdPrevisto===null||d.fdPrevisto==="")?null:Number(d.fdPrevisto);S.fdConsumido=(d.fdConsumido===undefined||d.fdConsumido===null||d.fdConsumido==="")?null:Number(d.fdConsumido);S.adtValor=(d.adtValor===undefined||d.adtValor===null||d.adtValor==="")?null:Number(d.adtValor);S.adtDescontado=(d.adtDescontado===undefined||d.adtDescontado===null||d.adtDescontado==="")?null:Number(d.adtDescontado);S.obraDataInicio=d.obraDataInicio||"";S.dreGer=(d.dreGer&&Array.isArray(d.dreGer.linhas))?d.dreGer:null;S.classificacoes=(d.classificacoes&&typeof d.classificacoes==="object")?d.classificacoes:{};S.unidadesMedida=Array.isArray(d.unidadesMedida)?d.unidadesMedida:[];S.abcCfg=(d.abcCfg&&typeof d.abcCfg==="object")?d.abcCfg:null;S.abcCfgs=(d.abcCfgs&&typeof d.abcCfgs==="object")?d.abcCfgs:null;S.abcModCfg=(d.abcModCfg&&typeof d.abcModCfg==="object")?d.abcModCfg:null;S.alertasCfg=(d.alertasCfg&&typeof d.alertasCfg==="object")?d.alertasCfg:undefined; /* Rev80: configuracao do Painel de alertas */S.takeInOut=Array.isArray(d.takeInOut)?d.takeInOut:[];S.obraPrazoDias=(d.obraPrazoDias===undefined||d.obraPrazoDias===null||d.obraPrazoDias==="")?null:parseInt(d.obraPrazoDias,10);if(d.projNome)S.projNome=d.projNome;if(d.projSub!==undefined)S.projSub=d.projSub;if(d.projLocal!==undefined)S.projLocal=d.projLocal;if(d.logoB64)S.logoB64=d.logoB64;S.obraIni=d.obraIni||"2024-01";S.obraFim=d.obraFim||"2035-12";/* Rev80: projeto novo abre com 12 meses; JSON antigo sem periodo mantem o padrao anterior */if(d.mult)S.mult=d.mult;if(d.he)S.he=migrarHEParaFimSemana(d.he);if(d.aloj)S.aloj=d.aloj;if(d.salMOD)S.salMOD=d.salMOD;if(d.modData)S.modData=d.modData;if(d.moiData)S.moiData=d.moiData;if(d.indiretoData)S.indiretoData=d.indiretoData;if(d.cronograma)S.cronograma=d.cronograma;if(d.pedidos)S.pedidos=d.pedidos;if(d.pedidosCompra){S.pedidosCompra=d.pedidosCompra;var ccoSet={};S.pedidosCompra.forEach(function(p){ccoSet[p.ccoInfo.full]=p.ccoInfo;});S.ccosPed=Object.values(ccoSet);buildFiltroCCOPed();if(S.pedidosCompra.length){document.getElementById("ped-compra-empty").style.display="none";document.getElementById("ped-compra-content").style.display="block";}}if(d.distPedidos)S.distPedidos=d.distPedidos;if(d.distMensal)S.distMensal=d.distMensal;if(d.medicoes)S.medicoes=d.medicoes;if(d.escopos)S.escopos=d.escopos;if(d.razaoMO)S.razaoMO=d.razaoMO;if(d.coletorEAP)S.coletorEAP=d.coletorEAP;S.receitaEAPPropria=!!d.receitaEAPPropria;S.receitaEAP=(Array.isArray(d.receitaEAP)&&(d.receitaEAP.length||S.receitaEAPPropria))?d.receitaEAP:JSON.parse(JSON.stringify(S.coletorEAP||[]));S.eapMOD=d.eapMOD||"";S.eapMOI=d.eapMOI||"";S.eapSEG=d.eapSEG||"";S.contingenciaReplans=Array.isArray(d.contingenciaReplans)?d.contingenciaReplans:[];S.eapCONTG=(typeof d.eapCONTG==="string")?d.eapCONTG:null;garantirItensEAPReceita();if(d.coletorColapso)S.coletorColapso=d.coletorColapso;if(d.coletorNivelAtivo!==undefined)S.coletorNivelAtivo=d.coletorNivelAtivo;if(d.coletorSyncedCodes)S.coletorSyncedCodes=d.coletorSyncedCodes;if(d.encargos)S.encargos=d.encargos;S.acCofre=d.acCofre||null;acVistas={};if(d.equipeEng){S.equipeEng=d.equipeEng;acMigrarEquipe();}if(d.coletorSubtotais)S.coletorSubtotais=d.coletorSubtotais;if(d.dreReceitaData)S.dreReceitaData=d.dreReceitaData;if(d.dreImpostoPct)S.dreImpostoPct=d.dreImpostoPct;if(d.previstosSalvos)S.previstosSalvos=d.previstosSalvos;if(d.previstoVisualizandoId!==undefined)S.previstoVisualizandoId=d.previstoVisualizandoId;if(d.historicoEngCustos){S.historicoEngCustos=d.historicoEngCustos;acSanitizarHistorico();}if(d.mesCustoVigente!==undefined)S.mesCustoVigente=d.mesCustoVigente;if(d.classificacaoColunas)S.classificacaoColunas=d.classificacaoColunas;if(d.classificacaoLinhas)S.classificacaoLinhas=d.classificacaoLinhas;if(d.razaoDados)S.razaoDados=d.razaoDados;if(typeof razaoMemoriaCarregar==='function')razaoMemoriaCarregar(d.razaoMemoria);else S.razaoMemoria=d.razaoMemoria||S.razaoMemoria;if(d.razaoColunas)S.razaoColunas=d.razaoColunas;if(d.razaoArquivoNome!==undefined)S.razaoArquivoNome=d.razaoArquivoNome;S.razaoColunasOcultas=Array.isArray(d.razaoColunasOcultas)?d.razaoColunasOcultas:[];S.saldoColunas=(d.saldoColunas&&typeof d.saldoColunas==="object")?d.saldoColunas:{};S.razaoRealAte=d.razaoRealAte||"";S.coletorPrevistoColId=d.coletorPrevistoColId||"";S.coletorSaldoFormula=(d.coletorSaldoFormula&&typeof d.coletorSaldoFormula==="object")?d.coletorSaldoFormula:null;
+function aplicarDadosImportados(d){S.projetoId=d.projetoId||"legado";S.dashOrigem=(d.dashOrigem&&typeof d.dashOrigem==="object")?d.dashOrigem:{}; /* Rev78.5 */if(d.nuvemFirebase&&window.firebaseAplicarDaBase)window.firebaseAplicarDaBase(d.nuvemFirebase);S.avancoFisicoPct=(d.avancoFisicoPct===undefined||d.avancoFisicoPct===null||d.avancoFisicoPct==="")?null:Number(d.avancoFisicoPct);S.fdPrevisto=(d.fdPrevisto===undefined||d.fdPrevisto===null||d.fdPrevisto==="")?null:Number(d.fdPrevisto);S.fdConsumido=(d.fdConsumido===undefined||d.fdConsumido===null||d.fdConsumido==="")?null:Number(d.fdConsumido);S.adtValor=(d.adtValor===undefined||d.adtValor===null||d.adtValor==="")?null:Number(d.adtValor);S.adtDescontado=(d.adtDescontado===undefined||d.adtDescontado===null||d.adtDescontado==="")?null:Number(d.adtDescontado);S.obraDataInicio=d.obraDataInicio||"";S.dreGer=(d.dreGer&&Array.isArray(d.dreGer.linhas))?d.dreGer:null;S.classificacoes=(d.classificacoes&&typeof d.classificacoes==="object")?d.classificacoes:{};S.unidadesMedida=Array.isArray(d.unidadesMedida)?d.unidadesMedida:[];S.abcCfg=(d.abcCfg&&typeof d.abcCfg==="object")?d.abcCfg:null;S.abcCfgs=(d.abcCfgs&&typeof d.abcCfgs==="object")?d.abcCfgs:null;S.abcModCfg=(d.abcModCfg&&typeof d.abcModCfg==="object")?d.abcModCfg:null;S.alertasCfg=(d.alertasCfg&&typeof d.alertasCfg==="object")?d.alertasCfg:undefined; /* Rev80: configuracao do Painel de alertas */S.takeInOut=Array.isArray(d.takeInOut)?d.takeInOut:[];S.obraPrazoDias=(d.obraPrazoDias===undefined||d.obraPrazoDias===null||d.obraPrazoDias==="")?null:parseInt(d.obraPrazoDias,10);if(d.projNome)S.projNome=d.projNome;if(d.projSub!==undefined)S.projSub=d.projSub;if(d.projLocal!==undefined)S.projLocal=d.projLocal;if(d.logoB64)S.logoB64=d.logoB64;S.obraIni=d.obraIni||"2024-01";S.obraFim=d.obraFim||"2035-12";/* Rev80: projeto novo abre com 12 meses; JSON antigo sem periodo mantem o padrao anterior */if(d.mult)S.mult=d.mult;if(d.he)S.he=migrarHEParaFimSemana(d.he);if(d.aloj)S.aloj=d.aloj;if(d.salMOD)S.salMOD=d.salMOD;if(d.modData)S.modData=d.modData;if(d.moiData)S.moiData=d.moiData;if(d.indiretoData)S.indiretoData=d.indiretoData;if(d.cronograma)S.cronograma=d.cronograma;S.cronogramaOrigem=d.cronogramaOrigem||null;if(d.pedidos)S.pedidos=d.pedidos;if(d.pedidosCompra){S.pedidosCompra=d.pedidosCompra;var ccoSet={};S.pedidosCompra.forEach(function(p){ccoSet[p.ccoInfo.full]=p.ccoInfo;});S.ccosPed=Object.values(ccoSet);buildFiltroCCOPed();if(S.pedidosCompra.length){document.getElementById("ped-compra-empty").style.display="none";document.getElementById("ped-compra-content").style.display="block";}}if(d.distPedidos)S.distPedidos=d.distPedidos;if(d.distMensal)S.distMensal=d.distMensal;if(d.medicoes)S.medicoes=d.medicoes;if(d.escopos)S.escopos=d.escopos;if(d.razaoMO)S.razaoMO=d.razaoMO;if(d.coletorEAP)S.coletorEAP=d.coletorEAP;S.receitaEAPPropria=!!d.receitaEAPPropria;S.receitaEAP=(Array.isArray(d.receitaEAP)&&(d.receitaEAP.length||S.receitaEAPPropria))?d.receitaEAP:JSON.parse(JSON.stringify(S.coletorEAP||[]));S.eapMOD=d.eapMOD||"";S.eapMOI=d.eapMOI||"";S.eapSEG=d.eapSEG||"";S.contingenciaReplans=Array.isArray(d.contingenciaReplans)?d.contingenciaReplans:[];S.eapCONTG=(typeof d.eapCONTG==="string")?d.eapCONTG:null;garantirItensEAPReceita();if(d.coletorColapso)S.coletorColapso=d.coletorColapso;if(d.coletorNivelAtivo!==undefined)S.coletorNivelAtivo=d.coletorNivelAtivo;if(d.coletorSyncedCodes)S.coletorSyncedCodes=d.coletorSyncedCodes;if(d.encargos)S.encargos=d.encargos;S.acCofre=d.acCofre||null;acVistas={};if(d.equipeEng){S.equipeEng=d.equipeEng;acMigrarEquipe();}if(d.coletorSubtotais)S.coletorSubtotais=d.coletorSubtotais;if(d.dreReceitaData)S.dreReceitaData=d.dreReceitaData;if(d.dreImpostoPct)S.dreImpostoPct=d.dreImpostoPct;if(d.previstosSalvos)S.previstosSalvos=d.previstosSalvos;if(d.previstoVisualizandoId!==undefined)S.previstoVisualizandoId=d.previstoVisualizandoId;if(d.historicoEngCustos){S.historicoEngCustos=d.historicoEngCustos;acSanitizarHistorico();}if(d.mesCustoVigente!==undefined)S.mesCustoVigente=d.mesCustoVigente;if(d.classificacaoColunas)S.classificacaoColunas=d.classificacaoColunas;if(d.classificacaoLinhas)S.classificacaoLinhas=d.classificacaoLinhas;if(d.razaoDados)S.razaoDados=d.razaoDados;if(typeof razaoMemoriaCarregar==='function')razaoMemoriaCarregar(d.razaoMemoria);else S.razaoMemoria=d.razaoMemoria||S.razaoMemoria;if(d.razaoColunas)S.razaoColunas=d.razaoColunas;if(d.razaoArquivoNome!==undefined)S.razaoArquivoNome=d.razaoArquivoNome;S.razaoColunasOcultas=Array.isArray(d.razaoColunasOcultas)?d.razaoColunasOcultas:[];S.saldoColunas=(d.saldoColunas&&typeof d.saldoColunas==="object")?d.saldoColunas:{};S.razaoRealAte=d.razaoRealAte||"";S.coletorPrevistoColId=d.coletorPrevistoColId||"";S.coletorSaldoFormula=(d.coletorSaldoFormula&&typeof d.coletorSaldoFormula==="object")?d.coletorSaldoFormula:null;
 // So aplica os dados de Receita da base carregada se ela ja tiver sido salva DEPOIS da correcao dos valores reais
 // da BMM (marcada por receitaImportadoDeArquivo=true). Uma base salva ANTES dessa correcao ainda tem os valores
 // antigos (do seed desatualizado) - nesse caso mantem os dados corretos que ja vem de fabrica no arquivo, em vez
@@ -14325,7 +14336,7 @@ var TOURS_A=(function(){
     {aba:7,antes:MENU_OFF,sel:"#sec7 button[onclick=\"gerarTemplate()\"]",tit:"Template (Efetivo de Obra)",txt:"Baixa a planilha modelo do efetivo, com uma coluna por m&ecirc;s da obra. Preencha no Excel e importe de volta."},
     {aba:7,sel:"#sec7 button[onclick*=\"'inp-efetivo'\"]",tit:"Importar o Efetivo",txt:"M.O.D: Fun&ccedil;&atilde;o, Sal&aacute;rio, Regime, Alojado e quantidade por m&ecirc;s. M.O.I: Nome, Cargo, Sal&aacute;rio e Regime. Alimenta Custo M.O.D, Custo M.O.I e Resumo M.O."},
     {aba:7,sel:"#imp-efetivo-status",tit:"Resultado",txt:"Depois de importar, cada cart&atilde;o mostra o que entrou (ex.: <b>&#10003; MOD: 25 fun&ccedil;&otilde;es | MOI: 40 colaboradores</b>). Sem arquivo: <b>Nenhum arquivo importado</b>."},
-    {aba:7,sel:"#sec7 button[onclick*=\"'inp-crono'\"]",tit:"Cronograma MS Project",txt:"Exporta&ccedil;&atilde;o .xlsx do MS Project com nome da tarefa, in&iacute;cio, t&eacute;rmino e % conclu&iacute;do. Vai para a aba Planejamento."},
+
     {aba:7,sel:"#sec7 button[onclick*=\"'inp-ped-compra'\"]",tit:"Pedidos de Compra (Lumina)",txt:"Relat&oacute;rio exportado do sistema de compras (ordens, CCO, valores, saldos). Alimenta o Sistema de Compras."},
     {aba:7,sel:"#sec7 button[onclick*=\"'inp-medicoes'\"]",tit:"Medi&ccedil;&otilde;es / Faturamento",txt:"Relat&oacute;rio de medi&ccedil;&otilde;es, ligado aos pedidos por <b>CCO + N&uacute;mero do Pedido</b>."},
     {aba:7,sel:"#sec7 button[onclick*=\"'inp-coletor'\"]",tit:"&#128196; Importar EAP",txt:"Planilha da EAP: <b>coluna B = Item</b>, <b>coluna D = Descri&ccedil;&atilde;o</b>, <b>coluna H = Valor or&ccedil;ado</b>. Alimenta o Coletor Total. Reimportar mant&eacute;m RAO, Real e anota&ccedil;&otilde;es."},
@@ -14607,11 +14618,11 @@ var ASSIST_A=[
  // ---------- Importar ----------
  {t:"O que dá para importar na aba Importar?",p:"o que importar aba importar planilhas excel central importacao arquivos",aba:7,tour:"importar",aj:"setTab",
   texto:"Abra <b>☰ Menu → 📌 Dados → Importar</b>. Cada cartão importa um arquivo Excel e mostra o resultado abaixo:",
-  passos:["<b>👥 Efetivo de Obra</b> (com <b>Template</b>): Custo M.O.D, Custo M.O.I e Resumo M.O.","<b>📅 Cronograma MS Project</b>: aba Planejamento.","<b>🛒 Pedidos de Compra (Lumina)</b>: Sistema de Compras.","<b>📈 Medições / Faturamento</b>: realizado dos pedidos (CCO + Número do Pedido).","<b>📊 EAP / Coletor Total</b>: Orçado do Coletor Total.","<b>📊 Razão Contábil</b>: notas fiscais para classificar."]},
+  passos:["<b>👥 Efetivo de Obra</b> (com <b>Template</b>): Custo M.O.D, Custo M.O.I e Resumo M.O.","<b>📅 Cronograma (MS Project ou Primavera P6)</b>: agora é importado na própria aba Planejamento.","<b>🛒 Pedidos de Compra (Lumina)</b>: Sistema de Compras.","<b>📈 Medições / Faturamento</b>: realizado dos pedidos (CCO + Número do Pedido).","<b>📊 EAP / Coletor Total</b>: Orçado do Coletor Total.","<b>📊 Razão Contábil</b>: notas fiscais para classificar."]},
  {t:"Como importo o efetivo (M.O.D e M.O.I)?",p:"importar efetivo moi mod planilha template funcoes colaboradores excel quantidade mes",aba:7,tour:"importar",aj:"inp:inp-efetivo",
   passos:["Em <b>Importar → 👥 Efetivo de Obra</b>, clique em <b>Template</b> para baixar o modelo (uma coluna por mês).","Preencha: M.O.D com Função, Salário, Regime, Alojado e Qtd por mês; M.O.I com Nome, Cargo, Salário e Regime.","Clique em <b>Importar</b> e escolha o arquivo.","O cartão mostra <b>✓ MOD: N funções | MOI: N colaboradores</b>."]},
- {t:"Como importo o cronograma do MS Project?",p:"importar cronograma ms project tarefas planejamento excel datas conclusao",aba:7,tour:"importar",aj:"inp:inp-crono",
-  texto:"Exporte o cronograma do MS Project para <b>.xlsx</b> com as colunas de nome da tarefa, início, término e % concluído. Em <b>Importar → 📅 Cronograma MS Project</b>, clique em <b>Importar</b>. O cartão mostra quantas tarefas entraram e elas aparecem em <b>📅 Planejamento</b>."},
+ {t:"Como importo o cronograma do MS Project?",p:"importar cronograma ms project tarefas planejamento excel datas conclusao",aba:2,aj:"inp:inp-crono",
+  texto:"Exporte o cronograma do MS Project para <b>.xlsx</b> com as colunas de nome da tarefa, início, término e % concluído. Na aba <b>📅 Planejamento</b>, no cartão <b>Cronograma MS Project</b>, clique em <b>Importar</b>. Para o <b>Primavera P6</b>, use o cartão ao lado (arquivo .xer, .xml ou .xlsx exportado do P6). A faixa verde mostra quantas tarefas entraram e de onde vieram."},
  {t:"Como importo os pedidos de compra e as medições?",p:"importar pedidos compra lumina medicoes faturamento cco ordem relatorio",aba:7,tour:"importar",aj:"inp:inp-ped-compra",
   passos:["Em <b>Importar → 🛒 Pedidos de Compra (Lumina)</b>, clique em <b>Importar</b> e escolha o relatório exportado do sistema.","O cartão mostra quantos pedidos e CCOs entraram.","Depois, em <b>📈 Medições / Faturamento</b>, importe o relatório de medições: ele é ligado aos pedidos por <b>CCO + Número do Pedido</b>."]},
  {t:"Erro \"Cabeçalho não encontrado\" ao importar a EAP",p:"cabecalho nao encontrado eap erro importar coluna b item coluna d descricao",aba:7,aj:"inp:inp-coletor",
@@ -14981,10 +14992,10 @@ var TOURS_B=(function(){
 
   // 14 -----------------------------------------------------------------
   planejamento:{t:"Aba Planejamento",passos:[
-    {aba:2,sel:'#sec2 button[onclick="setTab(7)"]',tit:"📄 Importar",
-      txt:"O Planejamento não tem digitação: ele mostra o cronograma (MS Project) e os pedidos importados na aba Importar."},
-    {aba:2,sel:'#crono-hdr-status',tit:"Quantidade de tarefas",
-      txt:"Mostra quantas tarefas do cronograma estão carregadas (vazio = nenhuma)."},
+    {aba:2,sel:'#sec2 .r87-crono-imp',tit:"📅 Importar o cronograma",
+      txt:"O cronograma é importado aqui mesmo: MS Project (.xlsx) ou Primavera P6 (.xer, .xml ou .xlsx). Um arquivo novo substitui o anterior."},
+    {aba:2,sel:'#sec2 #imp-crono-status',tit:"Cronograma carregado",
+      txt:"Mostra quantas tarefas do cronograma estão carregadas e de onde vieram (MS Project ou P6)."},
     {aba:2,sel:'#crono-box',tit:"Tarefas e Pedidos Vinculados",
       txt:"Cada tarefa com início, término, duração, % concluída e status. A tarefa ganha os pedidos com o mesmo número de pedido ou cuja Etapa aparece no nome da tarefa (linha azul-clara)."},
     {aba:2,sel:'#ped-box',tit:"Pedidos de Compra",
@@ -15199,7 +15210,7 @@ var ASSIST_B=[
 
  // ---------------- Planejamento ----------------
  {t:"O que mostra a aba Planejamento?",p:"planejamento aba cronograma tarefas pedidos vinculados ms project",aba:2,tour:"planejamento",
-  texto:"Mostra o <b>cronograma</b> importado (tarefas com início, término, duração, % e status) e os <b>pedidos de compra</b>. Os dados vêm da aba <b>Importar</b> (Cronograma MS Project e pedidos); aqui não se digita nada."},
+  texto:"Mostra o <b>cronograma</b> importado (tarefas com início, término, duração, % e status) e os <b>pedidos de compra</b>. O cronograma é importado aqui mesmo (MS Project ou Primavera P6; um novo arquivo substitui o anterior) e os pedidos vêm da aba <b>Importar</b>; não se digita nada."},
  {t:"Como os pedidos são ligados às tarefas do Planejamento?",p:"pedidos ligados tarefas vinculo planejamento etapa numero pedido",aba:2,
   texto:"Uma tarefa recebe o pedido quando o <b>número do pedido</b> é igual ao da tarefa ou quando a <b>Etapa</b> do pedido aparece no nome da tarefa. A tarefa com pedido fica azul-clara e mostra o valor somado."},
 
@@ -20099,6 +20110,668 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   document.addEventListener('input',function(e){if(e.target&&e.target.closest&&e.target.closest('#sec8'))agendar();},true);
   window.addEventListener('scroll',esconderBalao,true);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aplicar);else aplicar();
+})();
+</script>
+<style id="rev87-crono">
+.r87-crono-imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:10px}
+.r87-crono-imp>.box{margin:0}
+body.modo-view .r87-crono-imp .btn{display:none}
+</style>
+<script id="rev87-p6">
+/* ===================== Rev87: Cronograma Primavera P6 (aba Planejamento) =====================
+   Aceita os 3 formatos que o P6 exporta:
+     - .xer  (texto do P6: tabelas PROJWBS, TASK e TASKRSRC)
+     - .xml  (P6 XML / APIBusinessObjects: WBS e Activity)
+     - .xlsx (planilha exportada pelo P6: aba TASK/Activities, 1a linha com os campos ou os rotulos)
+   Monta a mesma lista de S.cronograma do MS Project: WBS como linhas de agrupamento (nivel pela profundidade)
+   e as atividades embaixo. Datas = real quando existe (act_*), senao a atual (early/start) e depois a planejada.
+   O agrupamento recebe a menor data de inicio, a maior de termino e o % ponderado pela duracao. */
+(function(){
+"use strict";
+var DIA=86400000;
+function pData(v){
+  if(v===null||v===undefined||v==="")return null;
+  if(v instanceof Date)return isNaN(v)?null:new Date(v.getFullYear(),v.getMonth(),v.getDate());
+  if(typeof v==="number"){var d=XLSX.SSF.parse_date_code(v);return d?new Date(d.y,d.m-1,d.d):null;}
+  var s=String(v).trim(),m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+  m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m){var a=+m[3];if(a<100)a+=2000;return new Date(a,+m[2]-1,+m[1]);}
+  m=s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})/);if(m){var mes={jan:0,feb:1,fev:1,mar:2,apr:3,abr:3,may:4,mai:4,jun:5,jul:6,aug:7,ago:7,sep:8,set:8,oct:9,out:9,nov:10,dec:11,dez:11}[m[2].toLowerCase()];var an=+m[3];if(an<100)an+=2000;if(mes!==undefined)return new Date(an,mes,+m[1]);}
+  return null;
+}
+function pNum(v){if(typeof v==="number")return v;var s=String(v==null?"":v).replace("%","").trim();if(!s)return 0;if(/,\d+$/.test(s))s=s.replace(/\./g,"").replace(",",".");return parseFloat(s)||0;}
+function pPct(v,dec){var n=pNum(v);if(dec)return Math.max(0,Math.min(1,n));if(n>1)n=n/100;return Math.max(0,Math.min(1,n));}
+function primeira(){for(var i=0;i<arguments.length;i++)if(arguments[i])return arguments[i];return null;}
+function status(pct,ini){if(pct>=1)return "Concluido";if(pct>0)return "Em Andamento";if(ini&&ini<=TODAY)return "Atrasado";return "Não Iniciado";}
+/* custo sempre 0: o custo das tarefas do cronograma entra no custo mensal (custoPorMes) e o custo de recursos do P6
+   nao e custo da obra controlado aqui (somaria em dobro com as linhas de custo). dur null = agrupamento (mostra "-"). */
+function linha(nome,ini,fim,pct,nivel,dur,custo,codigo){
+  if(dur!==null&&!dur&&ini&&fim)dur=Math.max(0,Math.round((fim-ini)/DIA));
+  return {nome:(codigo?codigo+" - ":"")+nome,inicio:ini?ini.toLocaleDateString("pt-BR"):"-",fim:fim?fim.toLocaleDateString("pt-BR"):"-",
+    mesIni:ini?mkM(ini.getFullYear(),ini.getMonth()+1):null,mesFim:fim?mkM(fim.getFullYear(),fim.getMonth()+1):null,
+    duracao:Math.round(dur||0),pct:pct,nivel:nivel,status:status(pct,ini),custo:0,pedido:"",origem:"P6",codigo:codigo||""};
+}
+/* arvore generica: wbs = [{id,pai,nome,codigo,seq}], atv = [{wbs,nome,codigo,ini,fim,pct,dur,custo}] -> lista na ordem da WBS */
+function montar(wbs,atv){
+  var porId={},filhos={},raizes=[];
+  wbs.forEach(function(w){porId[w.id]=w;w.atv=[];});
+  wbs.forEach(function(w){if(w.pai&&porId[w.pai]){(filhos[w.pai]=filhos[w.pai]||[]).push(w);}else raizes.push(w);});
+  var soltas=[];atv.forEach(function(a){if(a.wbs&&porId[a.wbs])porId[a.wbs].atv.push(a);else soltas.push(a);});
+  var ord=function(a,b){return (a.seq||0)-(b.seq||0)||String(a.codigo||"").localeCompare(String(b.codigo||""),"pt-BR",{numeric:true});};
+  var ordA=function(a,b){return (a.ini||0)-(b.ini||0)||String(a.codigo||"").localeCompare(String(b.codigo||""),"pt-BR",{numeric:true});};
+  var out=[];
+  function resumo(w){ // datas e % do agrupamento a partir de tudo que esta embaixo
+    var r={ini:null,fim:null,pd:0,d:0,custo:0,n:0};
+    w.atv.forEach(function(a){r.n++;if(a.ini&&(!r.ini||a.ini<r.ini))r.ini=a.ini;if(a.fim&&(!r.fim||a.fim>r.fim))r.fim=a.fim;var p=Math.max(a.dur||0,1);r.pd+=a.pct*p;r.d+=p;r.custo+=a.custo||0;});
+    (filhos[w.id]||[]).forEach(function(f){var s=resumo(f);r.n+=s.n;if(s.ini&&(!r.ini||s.ini<r.ini))r.ini=s.ini;if(s.fim&&(!r.fim||s.fim>r.fim))r.fim=s.fim;r.pd+=s.pd;r.d+=s.d;r.custo+=s.custo;});
+    w._r=r;return r;
+  }
+  function andar(w,nivel){
+    var r=w._r;if(!r.n)return; // WBS sem atividade nenhuma: nao aparece
+    out.push(linha(w.nome,r.ini,r.fim,r.d?Math.round(r.pd/r.d*1000)/1000:0,nivel,null,0,w.codigo));
+    w.atv.sort(ordA).forEach(function(a){out.push(linha(a.nome,a.ini,a.fim,a.pct,nivel+1,a.dur,a.custo,a.codigo));});
+    (filhos[w.id]||[]).sort(ord).forEach(function(f){andar(f,nivel+1);});
+  }
+  raizes.sort(ord).forEach(function(w){resumo(w);andar(w,1);});
+  soltas.sort(ordA).forEach(function(a){out.push(linha(a.nome,a.ini,a.fim,a.pct,1,a.dur,a.custo,a.codigo));});
+  return out;
+}
+/* ---------- .xer ---------- */
+function lerXER(txt){
+  var T={},cur=null;
+  txt.split(/\r?\n/).forEach(function(l){
+    if(l.indexOf("%T\t")===0){cur={campos:[],linhas:[]};T[l.slice(3).trim()]=cur;}
+    else if(l.indexOf("%F\t")===0&&cur)cur.campos=l.slice(3).split("\t");
+    else if(l.indexOf("%R\t")===0&&cur){var v=l.slice(3).split("\t"),o={};cur.campos.forEach(function(c,i){o[c]=v[i]===undefined?"":v[i];});cur.linhas.push(o);}
+  });
+  if(!T.TASK)throw new Error("o arquivo .xer não tem a tabela TASK (atividades).");
+  var hDia=8;if(T.CALENDAR&&T.CALENDAR.linhas.length){var hd=pNum(T.CALENDAR.linhas[0].day_hr_cnt);if(hd>0)hDia=hd;}
+  var custo={};if(T.TASKRSRC)T.TASKRSRC.linhas.forEach(function(r){custo[r.task_id]=(custo[r.task_id]||0)+pNum(r.target_cost);});
+  var proj={};if(T.PROJECT)T.PROJECT.linhas.forEach(function(p){proj[p.proj_id]=p.proj_short_name||"";});
+  var wbs=(T.PROJWBS?T.PROJWBS.linhas:[]).map(function(w){return {id:w.wbs_id,pai:w.parent_wbs_id,nome:w.wbs_name||w.wbs_short_name||"",codigo:w.proj_node_flag==="Y"?"":(w.wbs_short_name||""),seq:pNum(w.seq_num),projeto:w.proj_node_flag==="Y"};});
+  var atv=T.TASK.linhas.filter(function(t){return t.task_type!=="TT_LOE"&&t.task_type!=="TT_WBS";}).map(function(t){
+    var ini=pData(primeira(t.act_start_date,t.early_start_date,t.restart_date,t.target_start_date)),fim=pData(primeira(t.act_end_date,t.early_end_date,t.reend_date,t.target_end_date));
+    var pct=t.status_code==="TK_Complete"?1:pPct(t.phys_complete_pct);
+    return {wbs:t.wbs_id,nome:t.task_name||"",codigo:t.task_code||"",ini:ini,fim:fim,pct:pct,dur:pNum(t.target_drtn_hr_cnt)/hDia,custo:custo[t.task_id]||0};
+  });
+  return {lista:montar(wbs,atv),atividades:atv.length,projetos:Object.keys(proj).map(function(k){return proj[k];}).filter(Boolean)};
+}
+/* ---------- .xml (P6 XML) ---------- */
+function lerXML(txt){
+  var doc=new DOMParser().parseFromString(txt,"application/xml");
+  if(doc.getElementsByTagName("parsererror").length)throw new Error("XML inválido.");
+  function filho(el,nome){for(var c=el.firstElementChild;c;c=c.nextElementSibling)if(c.localName===nome)return c.textContent;return "";}
+  function todos(nome){return Array.prototype.slice.call(doc.getElementsByTagNameNS("*",nome));}
+  var acts=todos("Activity").filter(function(a){return filho(a,"Name")!==""||filho(a,"Id")!=="";});
+  if(!acts.length)throw new Error("o XML não tem atividades (Activity). Exporte do P6 no formato \"Primavera PM - (XML)\".");
+  var projetos=todos("Project").map(function(p){return {id:filho(p,"ObjectId"),nome:filho(p,"Name"),codigo:filho(p,"Id")};});
+  var wbs=todos("WBS").map(function(w){var pai=filho(w,"ParentObjectId"),pr=filho(w,"ProjectObjectId");return {id:"W"+filho(w,"ObjectId"),pai:pai?"W"+pai:(pr?"P"+pr:""),nome:filho(w,"Name"),codigo:filho(w,"Code"),seq:pNum(filho(w,"SequenceNumber"))};});
+  if(projetos.length>1)projetos.forEach(function(p){wbs.push({id:"P"+p.id,pai:"",nome:p.nome,codigo:p.codigo,seq:0});});
+  var hDia=8;
+  var atv=acts.filter(function(a){var t=filho(a,"Type");return t!=="Level of Effort"&&t!=="WBS Summary";}).map(function(a){
+    var w=filho(a,"WBSObjectId"),pr=filho(a,"ProjectObjectId");
+    var ini=pData(primeira(filho(a,"ActualStartDate"),filho(a,"StartDate"),filho(a,"PlannedStartDate"))),fim=pData(primeira(filho(a,"ActualFinishDate"),filho(a,"FinishDate"),filho(a,"PlannedFinishDate")));
+    var st=filho(a,"Status"),pc=primeira(filho(a,"PhysicalPercentComplete"),filho(a,"PercentComplete"),filho(a,"DurationPercentComplete"));
+    var pct=st==="Completed"?1:pPct(pc);
+    var dur=pNum(primeira(filho(a,"PlannedDuration"),filho(a,"AtCompletionDuration")))/hDia;
+    return {wbs:w?"W"+w:(projetos.length>1&&pr?"P"+pr:""),nome:filho(a,"Name"),codigo:filho(a,"Id"),ini:ini,fim:fim,pct:pct,dur:dur,custo:pNum(primeira(filho(a,"PlannedTotalCost"),filho(a,"AtCompletionTotalCost")))};
+  });
+  return {lista:montar(wbs,atv),atividades:atv.length,projetos:projetos.map(function(p){return p.codigo||p.nome;})};
+}
+/* ---------- .xlsx exportado do P6 ---------- */
+/* "Curva de avanco" do P6 (Activity Usage Spreadsheet exportada para Excel): 5 linhas por atividade/WBS
+   (BL Project, Period Actual, Cum BL, Cum Actual e Cum At Completion) e uma coluna por mes. Nao traz datas nem nivel:
+   o nivel vem do agrupamento de linhas do Excel (outline) e as datas saem dos meses com avanco no "Cum Period At
+   Completion" (real ate a data de corte + previsto restante). Cada linha guarda pesoMes = parte do avanco em cada mes
+   (soma 1) e peso = participacao no projeto; a redistribuicao usa esses pesos no lugar dos dias. */
+function ehCurvaP6(rows){for(var r=0;r<Math.min(rows.length,3);r++){if((rows[r]||[]).some(function(c){return /^spreadsheet field$/i.test(String(c).trim());}))return true;}return false;}
+function lerCurva(buf){
+  var wb=XLSX.read(buf,{type:"array",cellStyles:true}),ws=wb.Sheets[wb.SheetNames[0]];
+  var rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true,blankrows:true}),niv=ws["!rows"]||[];
+  var hr=0;while(hr<3&&!(rows[hr]||[]).some(function(c){return /^spreadsheet field$/i.test(String(c).trim());}))hr++;
+  var h=(rows[hr]||[]).map(function(c){return String(c).trim().toLowerCase();});
+  var cId=h.indexOf("activity id"),cNome=h.indexOf("activity name"),cCampo=h.indexOf("spreadsheet field"),cBud=h.findIndex(function(x){return /^budgeted|^orçad|^orcad/.test(x);});
+  if(cNome<0)cNome=h.findIndex(function(x){return /name|nome/.test(x);});
+  if(cNome<0||cCampo<0)throw new Error("planilha de curva sem as colunas Activity Name e Spreadsheet Field.");
+  var meses=[];
+  rows[hr].forEach(function(v,j){
+    if(j<=cCampo||v===""||v==null)return;var d=null;
+    if(typeof v==="number"){var p=XLSX.SSF.parse_date_code(v);if(p)d=new Date(p.y,p.m-1,1);}
+    else if(v instanceof Date)d=v;else d=pData(v);
+    if(d)meses.push({j:j,m:mkM(d.getFullYear(),d.getMonth()+1)});
+  });
+  if(!meses.length)throw new Error("não encontrei as colunas dos meses na planilha de curva.");
+  var itens=[],cur=null;
+  for(var i=hr+1;i<rows.length;i++){
+    var row=rows[i]||[],nome=String(row[cNome]||"").trim(),campo=String(row[cCampo]||"").trim().toLowerCase();if(!nome||!campo)continue;
+    var id=cId>=0?String(row[cId]||"").trim():"";
+    if(!cur||cur.nome!==nome||cur.id!==id||cur.campos[campo]){cur={nome:nome,id:id,nivel:((niv[i]&&niv[i].level)||0)+1,bud:cBud>=0?pNum(row[cBud]):0,campos:{}};itens.push(cur);}
+    cur.campos[campo]=meses.map(function(x){return pNum(row[x.j]);});
+  }
+  function serie(it,re){var k=Object.keys(it.campos).find(function(c){return re.test(c);});return k?it.campos[k]:null;}
+  var lista=[],nAtv=0,proj=[];
+  itens.forEach(function(it){
+    var ac=serie(it,/^cum period at completion/),act=serie(it,/^cum period actual/),bl=serie(it,/^bl project/),cbl=serie(it,/^cum bl/);
+    var per=[];
+    if(ac)ac.forEach(function(v,k){per.push(Math.max(0,v-(k?ac[k-1]:0)));});
+    var tot=per.reduce(function(a,b){return a+b;},0);
+    if(!tot&&bl){per=bl.map(function(v){return Math.max(0,v);});tot=per.reduce(function(a,b){return a+b;},0);}
+    var pm={},m0=null,m1=null;
+    per.forEach(function(v,k){var q=tot>0?Math.round(v/tot*1e4)/1e4:0;if(q>0){var mm=meses[k].m;pm[mm]=q;if(!m0)m0=mm;m1=mm;}});
+    var ini=m0?new Date(+m0.slice(0,4),+m0.slice(5,7)-1,1):null,fim=m1?new Date(+m1.slice(0,4),+m1.slice(5,7),0):null;
+    var fAc=ac?ac[ac.length-1]:0,fAct=act?act[act.length-1]:0,pct=fAc>0?Math.max(0,Math.min(1,fAct/fAc)):0;
+    if(it.id)nAtv++;else if(it.nivel===1&&!lista.length)proj.push(it.nome);
+    var t=linha(it.nome,ini,fim,pct,it.nivel,it.id?0:null,0,it.id);
+    if(m0){t.pesoMes=pm;t.peso=Math.round(it.bud*100)/100;} // peso = orcado da atividade (Budgeted Units), para comparar atividades entre si
+    lista.push(t);
+  });
+  if(!lista.length)throw new Error("nenhuma atividade encontrada na planilha de curva.");
+  return {lista:lista,atividades:nAtv,projetos:proj,curva:true};
+}
+function lerXLSX(buf){
+  var wb=XLSX.read(buf,{type:"array",cellDates:true}),sn=wb.SheetNames[0];
+  if(ehCurvaP6(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:true})))return lerCurva(buf);
+  wb.SheetNames.forEach(function(n){if(/^(task|activit|atividade)/i.test(n.trim()))sn=n;});
+  var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:true});
+  var CAMPOS={codigo:["task_code","activity id","id da atividade","atividade id"],nome:["task_name","activity name","nome da atividade","atividade"],
+    ini:["start_date","act_start_date","start","início","inicio"],fim:["end_date","act_end_date","finish","término","termino","fim"],
+    pct:["complete_pct","phys_complete_pct","activity % complete","physical % complete","% complete","% concluída","% concluido","% concluído"],
+    dur:["target_drtn_hr_cnt","original duration","duração original","duracao original","remain_drtn_hr_cnt"],
+    wbs:["wbs_id","wbs","wbs code","código wbs","codigo wbs"],status:["status_code","activity status","status"],custo:["target_cost","budgeted total cost","custo total orçado","total cost"]};
+  var hi=-1,mapa={};
+  for(var r=0;r<Math.min(rows.length,10)&&hi<0;r++){
+    var h=rows[r].map(function(c){return String(c).trim().toLowerCase();}),m={};
+    Object.keys(CAMPOS).forEach(function(k){for(var i=0;i<CAMPOS[k].length;i++){var j=h.indexOf(CAMPOS[k][i]);if(j>=0){m[k]=j;break;}}});
+    if(m.nome!==undefined&&(m.ini!==undefined||m.fim!==undefined)){hi=r;mapa=m;}
+  }
+  if(hi<0)throw new Error("não encontrei o cabeçalho das atividades (Activity Name / task_name e Start / Finish).");
+  var ini0=hi+1;
+  // o P6 exporta 2 linhas de cabecalho (campos + rotulos): pula a 2a
+  if(rows[ini0]&&String(rows[ini0][mapa.nome]).trim().toLowerCase().match(/^(activity name|nome da atividade|task_name)$/))ini0++;
+  var horasDur=mapa.dur!==undefined&&/hr_cnt/.test(String(rows[hi][mapa.dur]));
+  var wbsCods={},atv=[];
+  for(var i=ini0;i<rows.length;i++){
+    var row=rows[i],nome=String(row[mapa.nome]||"").trim();if(!nome)continue;
+    var st=mapa.status!==undefined?String(row[mapa.status]).toLowerCase():"";
+    var w=mapa.wbs!==undefined?String(row[mapa.wbs]||"").trim():"";
+    if(w){var ps=w.split(".");for(var k=1;k<=ps.length;k++)wbsCods[ps.slice(0,k).join(".")]=1;}
+    var pct=/complete|conclu/.test(st)&&!/not|não|nao/.test(st)?1:(mapa.pct!==undefined?pPct(row[mapa.pct]):0);
+    var dur=mapa.dur!==undefined?pNum(row[mapa.dur]):0;if(horasDur)dur=dur/8;
+    atv.push({wbs:w,nome:nome,codigo:mapa.codigo!==undefined?String(row[mapa.codigo]||"").trim():"",ini:pData(row[mapa.ini]),fim:pData(row[mapa.fim]),pct:pct,dur:dur,custo:mapa.custo!==undefined?pNum(row[mapa.custo]):0});
+  }
+  if(!atv.length)throw new Error("nenhuma atividade encontrada abaixo do cabeçalho.");
+  // WBS da planilha vem como codigo (ex.: OTF3.1.2): o pai sai tirando o ultimo trecho
+  var wbs=Object.keys(wbsCods).map(function(c){var ps=c.split(".");return {id:c,pai:ps.length>1?ps.slice(0,-1).join("."):"",nome:c,codigo:"",seq:0};});
+  wbs.forEach(function(x){x.seq=0;});
+  return {lista:montar(wbs,atv),atividades:atv.length,projetos:[]};
+}
+function texto(buf){ // .xer costuma vir em ANSI (windows-1252); XML em UTF-8
+  var u=new TextDecoder("utf-8",{fatal:false}).decode(buf);
+  if(u.indexOf("�")>=0){try{return new TextDecoder("windows-1252").decode(buf);}catch(e){}}
+  return u;
+}
+var inp=document.getElementById("inp-p6");
+if(inp)inp.addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;e.target.value="";
+  var ext=(f.name.split(".").pop()||"").toLowerCase(),rd=new FileReader();
+  rd.onload=async function(ev){
+    try{
+      var buf=new Uint8Array(ev.target.result),res;
+      if(ext==="xer")res=lerXER(texto(buf));
+      else if(ext==="xml")res=lerXML(texto(buf));
+      else res=lerXLSX(buf);
+      if(!res.lista.length)throw new Error("nenhuma atividade encontrada.");
+      if((S.cronograma||[]).length){
+        var co=S.cronogramaOrigem,ok=typeof confirmarApp==="function"?await confirmarApp("Substituir o cronograma atual ("+S.cronograma.length+" tarefas"+(co&&co.tipo?", "+co.tipo:"")+") pelo do Primavera P6 ("+res.lista.length+" linhas, "+res.atividades+" atividades)?"):confirm("Substituir o cronograma atual?");
+        if(!ok)return;
+      }
+      S.cronograma=res.lista;S.cronogramaOrigem={tipo:res.curva?"Primavera P6 (curva de avanço)":"Primavera P6",arquivo:f.name,em:new Date().toISOString(),projetos:res.projetos};
+      renderCrono();renderDRE();renderDash();renderImportStatus();
+      try{if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Cronograma Primavera P6 importado ("+f.name+"): "+res.atividades+" atividades");}catch(x){}
+      var ced=document.getElementById("crono-hdr-status");if(ced)ced.textContent="";
+      alert("Cronograma do Primavera P6 importado: "+res.atividades+" atividades ("+res.lista.length+" linhas com a WBS)"+(res.projetos.length?"\nProjeto(s): "+res.projetos.join(", "):"")+".");
+    }catch(ex){console.error("[P6]",ex);alert("Não foi possível importar o cronograma do P6: "+ex.message);}
+  };
+  rd.readAsArrayBuffer(f);
+});
+// MS Project tambem pede confirmacao antes de substituir um cronograma que ja existe
+var ms=document.getElementById("inp-crono"),caixa=document.querySelector('.r87-crono-imp');
+if(caixa&&ms)caixa.addEventListener("click",async function(e){
+  if(!(e.target.closest&&e.target.closest('button[onclick*="inp-crono"]')))return;
+  if(typeof MODO_AJUDA!=="undefined"&&MODO_AJUDA)return; // Modo Ajuda: segue a apresentacao do botao
+  if(!(S.cronograma||[]).length)return; // sem cronograma: abre o arquivo direto (onclick do botao)
+  e.preventDefault();e.stopImmediatePropagation();
+  var co=S.cronogramaOrigem,ok=typeof confirmarApp==="function"?await confirmarApp("Substituir o cronograma atual ("+S.cronograma.length+" tarefas"+(co&&co.tipo?", "+co.tipo:"")+") pelo do MS Project?"):confirm("Substituir o cronograma atual?");
+  if(ok)ms.click();
+},true);
+// A curva de avanco do P6 escolhida no botao do MS Project vai para o leitor do P6
+if(ms&&inp){
+  var msOrig=ms.onchange;
+  ms.onchange=function(e){
+    var f=ms.files&&ms.files[0];if(!f||!/\.xlsx?$/i.test(f.name)){return msOrig&&msOrig.call(ms,e);}
+    var rd=new FileReader();
+    rd.onload=function(ev){
+      var curva=false;
+      try{var wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array",sheetRows:3});curva=ehCurvaP6(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:true}));}catch(x){}
+      if(!curva)return msOrig&&msOrig.call(ms,{target:ms});
+      var dt=new DataTransfer();dt.items.add(f);ms.value="";inp.files=dt.files;inp.dispatchEvent(new Event("change",{bubbles:true}));
+    };
+    rd.readAsArrayBuffer(f);
+  };
+}
+window.cronoLerP6={xer:lerXER,xml:lerXML,xlsx:lerXLSX}; // usado nos testes
+})();
+</script>
+<style id="rev87-vinculo-css">
+.r87-vic{cursor:pointer;margin-left:4px;font-size:12px;opacity:.32;user-select:none;vertical-align:middle}
+.r87-vic:hover{opacity:1}
+.r87-vic.tem{opacity:1;background:#dcfce7;border:1px solid #86efac;border-radius:5px;padding:0 4px;color:#166534;font-size:11px;font-weight:700}
+.r87-vic.quebra{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+#equip-menu-global.r87-eqm{min-width:200px;max-width:300px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.18);padding:6px;font-family:'Segoe UI',system-ui,sans-serif}
+#equip-menu-global .eqm-tit{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px;padding:6px 10px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#equip-menu-global button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:8px;font-size:13px;color:#0f172a;cursor:pointer;white-space:nowrap}
+#equip-menu-global button:hover,#equip-menu-global button:focus{background:#f1f5f9}
+#equip-menu-global button.perigo{color:#b91c1c}
+#equip-menu-global button.perigo:hover{background:#fef2f2}
+#equip-menu-global .eqm-ic{width:18px;text-align:center;flex:none}
+#equip-menu-global hr{border:0;border-top:1px solid #f1f5f9;margin:4px 2px}
+body.modo-view .r87-vic:not(.tem){display:none}
+body.modo-view .r87-so-edicao{display:none}
+#r87-vinc-lista .r87-cr{display:flex;align-items:center;gap:6px;padding:3px 8px 3px 6px;border-bottom:1px solid #f1f5f9;font-size:12px;cursor:pointer;margin:0}
+#r87-vinc-lista .r87-cr:hover{background:#f8fafc}
+#r87-vinc-lista .r87-cr.sel{background:#ecfdf5}
+#r87-vinc-lista .r87-cr.grp{font-weight:700;color:#1e3a5f}
+#r87-vinc-lista .r87-dt{margin-left:auto;color:#64748b;font-size:11px;white-space:nowrap;font-weight:400}
+#r87-red-tab{width:100%;border-collapse:collapse}
+#r87-red-tab th{background:#1e3a5f;color:#fff;font-size:11px;padding:5px 6px;text-align:left;position:sticky;top:0}
+#r87-red-tab td{padding:4px 6px;font-size:11px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+#r87-red-tab td.n{text-align:right;font-family:monospace;white-space:nowrap}
+#r87-red-tab tr.erro td{color:#94a3b8}
+</style>
+<script id="rev87-vinculo">
+// ===================== Rev87: Vinculo das linhas de custo com as atividades do cronograma (MS Project ou P6) =====================
+// Cada linha principal (Indireto, Servico, Material, Equipamento) guarda em it.cronoVinc=[{k,nome,base}] as atividades
+// em que o custo acontece. k = chave estavel: "P6:<codigo>" no Primavera ou "MS:<pai > filho>" no MS Project; base = nome
+// sem codigo (usado se a chave mudar). "Redistribuir pelo cronograma" mantem os meses ate o corte e espalha o restante do
+// saldo (valor travado da ultima coluna de saldo colada ou, sem coluna, o total atual da linha) pelos meses seguintes,
+// na proporcao dos dias das atividades vinculadas em cada mes, com as datas do cronograma importado por ultimo.
+(function(){
+var CATS=["Indireto","Servico","Material","Equipamento"];
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function semAcento(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");}
+function crono(){return Array.isArray(S.cronograma)?S.cronograma:[];}
+function soLeitura(){return document.body.classList.contains("modo-view");}
+function codigoP6(t){if(t.codigo)return t.codigo;if(t.origem!=="P6")return "";var m=String(t.nome||"").match(/^(\S+) - /);return m?m[1]:"";}
+function nomeSemCod(t){var n=String(t.nome||"").trim(),c=codigoP6(t);if(c&&n.indexOf(c+" - ")===0)n=n.slice(c.length+3);return semAcento(n).trim();}
+function pd(s){var m=String(s||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null;}
+function dMes(m,fim){return fim?new Date(+m.slice(0,4),+m.slice(5,7),0):new Date(+m.slice(0,4),+m.slice(5,7)-1,1);}
+function eleg(it){return !!it&&CATS.indexOf(it.categoria)>=0;} // todas as linhas: comuns, composicoes, itens de composicao e automaticas
+function vincs(it){return (it&&Array.isArray(it.cronoVinc))?it.cronoVinc:[];}
+function catLabel(c){return CAT_CFG[c]?CAT_CFG[c].label:c;}
+// Indice do cronograma atual (refeito quando o cronograma e substituido)
+var _cache=null;
+function mapa(){
+  var l=crono();if(_cache&&_cache.l===l&&_cache.n===l.length)return _cache;
+  var ks=[],pai=[],porK={},porNome={},pNome=[],pIdx=[];
+  l.forEach(function(t,i){
+    var nv=Math.max(1,parseInt(t.nivel)||1);pNome.length=nv-1;pIdx.length=nv-1;
+    var p=-1;for(var j=pIdx.length-1;j>=0;j--){if(pIdx[j]!=null){p=pIdx[j];break;}}
+    pai.push(p);pNome[nv-1]=String(t.nome||"").trim();pIdx[nv-1]=i;
+    var cod=codigoP6(t),k=cod?("P6:"+cod):("MS:"+pNome.filter(function(x){return x!=null;}).join(" > "));
+    ks.push(k);if(porK[k]===undefined)porK[k]=i;
+    var nm=nomeSemCod(t);if(porNome[nm]===undefined)porNome[nm]=i;
+  });
+  _cache={l:l,n:l.length,ks:ks,pai:pai,porK:porK,porNome:porNome};return _cache;
+}
+function ehGrupo(l,i){return i+1<l.length&&(parseInt(l[i+1].nivel)||1)>(parseInt(l[i].nivel)||1);}
+// {ok:[{i,k,nome,ini,fim}], qb:[vinculos que nao existem mais no cronograma]}
+function resolver(it){
+  var m=mapa(),ok=[],qb=[],vistos={};
+  vincs(it).forEach(function(v){
+    var i=m.porK[v.k];if(i===undefined&&v.base)i=m.porNome[v.base];
+    if(i===undefined){qb.push(v);return;}
+    if(vistos[i])return;vistos[i]=1;
+    var t=m.l[i];ok.push({i:i,k:m.ks[i],nome:String(t.nome||""),ini:pd(t.inicio),fim:pd(t.fim),pesoMes:t.pesoMes||null,peso:t.peso||0});
+  });
+  return {ok:ok,qb:qb};
+}
+// Agrupamento marcado junto com atividades dele: conta os dias so uma vez (fica o agrupamento)
+function semDuplicar(ok){
+  var m=mapa(),set={};ok.forEach(function(a){set[a.i]=1;});
+  return ok.filter(function(a){var p=m.pai[a.i];while(p!=null&&p>=0){if(set[p])return false;p=m.pai[p];}return true;});
+}
+function dt(d){return d?d.toLocaleDateString("pt-BR"):"-";}
+
+// ---------- Icone na descricao da linha (ao lado do balao de observacao) ----------
+// (o vinculo fica dentro de "Editar item"; a linha da tabela nao mostra mais o icone)
+// ---------- Bloco "Vinculo com o cronograma" na janela Editar item ----------
+function blocoEdit(){
+  var b=document.getElementById("em3-crono-box");if(b)return b;
+  var ref=document.querySelector("#modal-edit-indireto .em3-flags");if(!ref)return null;
+  b=document.createElement("div");b.id="em3-crono-box";b.style.cssText="display:none;border:2px solid #bbf7d0;border-radius:10px;padding:10px 12px;background:#f0fdf4;margin:4px 0 12px";
+  ref.parentNode.insertBefore(b,ref);return b;
+}
+function atualizarBlocoEdit(idx){
+  var b=blocoEdit();if(!b)return;
+  var it=S.indiretoData[idx];if(!eleg(it)){b.style.display="none";return;}
+  var v=vincs(it),r=resolver(it),l=crono(),co=S.cronogramaOrigem||{};
+  var lista=r.ok.map(function(a){return "<li>"+esc(a.nome)+" <span style='color:#64748b'>("+dt(a.ini)+" a "+dt(a.fim)+")</span></li>";}).join("")+
+    r.qb.map(function(q){return "<li style='color:#b91c1c'>&#9888; "+esc(q.nome)+" <span>(não existe no cronograma atual)</span></li>";}).join("");
+  var txt=!l.length?"<span style='color:#64748b'>Nenhum cronograma importado (aba Planejamento).</span>":
+    !v.length?"<span style='color:#64748b'>Linha sem vínculo. Vincule às atividades em que este custo acontece para redistribuir o saldo pelo cronograma.</span>":
+    "<b>"+v.length+"</b> atividade(s) vinculada(s)"+(r.qb.length?" &middot; <b style='color:#b91c1c'>"+r.qb.length+" não encontrada(s)</b>":"")+"<ul style='margin:4px 0 0 18px;padding:0;max-height:96px;overflow:auto'>"+lista+"</ul>";
+  b.innerHTML="<div style='display:flex;gap:10px;align-items:flex-start'><div style='flex:1;min-width:0;font-size:12px;color:#166534'><p style='font-weight:700;margin:0 0 4px'>&#128197; Vínculo com o cronograma"+(co.tipo&&l.length?" <span style='font-weight:400;color:#64748b'>&middot; "+esc(co.tipo)+"</span>":"")+"</p>"+txt+"</div>"+
+    "<button type='button' class='btn b-sm' style='background:#15803d;color:#fff;border:none;white-space:nowrap' onclick='r87VincAbrir("+idx+")'>"+(v.length?(soLeitura()?"Ver atividades":"Alterar vínculo"):"Vincular atividades")+"</button></div>";
+  b.style.display="";
+}
+var _editOrig=window.abrirEditIndireto;
+window.abrirEditIndireto=function(idx){
+  var r=_editOrig.apply(this,arguments);
+  try{atualizarBlocoEdit(idx);}catch(e){console.error("[rev87-vinculo]",e);}
+  return r;
+};
+if(typeof window.novoItemIndireto==="function"){ // item novo ainda nao existe: sem bloco de vinculo
+  var _novoOrig=window.novoItemIndireto;
+  window.novoItemIndireto=function(){var b=blocoEdit();if(b)b.style.display="none";return _novoOrig.apply(this,arguments);};
+}
+function icone(idx,it){
+  var v=vincs(it);
+  if(!v.length)return "<span class='r87-vic' onclick='event.stopPropagation();r87VincAbrir("+idx+")' title='Vincular atividades do cronograma'>&#128197;</span>";
+  var r=resolver(it);
+  var tit="Vinculada ao cronograma ("+v.length+"):\n"+r.ok.map(function(a){return "- "+a.nome+" ("+dt(a.ini)+" a "+dt(a.fim)+")";}).join("\n")+
+    (r.qb.length?"\nNÃO encontradas no cronograma atual: "+r.qb.map(function(q){return q.nome;}).join(", "):"");
+  return "<span class='r87-vic tem"+(r.qb.length?" quebra":"")+"' onclick='event.stopPropagation();r87VincAbrir("+idx+")' title='"+esc(tit)+"'>&#128197; "+v.length+"</span>";
+}
+function modal(id,larg){
+  var el=document.getElementById(id);if(el)return el;
+  el=document.createElement("div");el.className="modal-bg";el.id=id;
+  el.innerHTML="<div class='modal' style='max-width:"+larg+"px;width:96vw'><div class='mh'><h3></h3><button class='mc' onclick=\"this.closest('.modal-bg').classList.remove('on')\">X</button></div><div class='mb'></div></div>";
+  el.style.zIndex="210"; // abre por cima da janela Editar item
+  document.body.appendChild(el);return el;
+}
+function fechar(id){var el=document.getElementById(id);if(el)el.classList.remove("on");}
+function redesenhar(cat){if(typeof saldoColAtualizar==="function")saldoColAtualizar(cat);else{renderIndiretoMatrix(cat);renderIndiretoCards(cat);}}
+
+// ---------- Janela de vinculo de uma linha ----------
+var _vIdx=null,_vSel={};
+window.r87VincAbrir=function(idx){
+  var it=S.indiretoData[idx];if(!eleg(it))return;normIndireto(it);
+  _vIdx=idx;_vSel={};
+  var r=resolver(it);r.ok.forEach(function(a){_vSel[a.k]=true;});
+  var so=soLeitura(),el=modal("r87-modal-vinc",780),mb=el.querySelector(".mb"),l=crono();
+  el.querySelector("h3").innerHTML="&#128197; Vincular ao cronograma";
+  var cab="<div style='font-size:12px;color:#334155;margin-bottom:8px'><b>"+esc(it.descricao||"Item sem nome")+"</b>"+(it.itemEAP?" &middot; EAP "+esc(it.itemEAP):"")+" &middot; "+esc(catLabel(it.categoria))+" &middot; total atual "+fmt(saldoColTotalAtual(it))+"</div>"+
+    (it.isComposicao?"<div style='font-size:11px;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:5px 8px;margin-bottom:8px'>Composição: na redistribuição o saldo é dividido entre os itens dela. O item que tiver vínculo próprio segue as atividades dele; os demais seguem o vínculo desta composição.</div>":"")+
+    (it.composicaoPai?"<div style='font-size:11px;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:5px 8px;margin-bottom:8px'>Item da composição <b>"+esc((compPai(it)||{}).descricao||"")+"</b>. Este vínculo tem prioridade sobre o da composição para este item.</div>":"")+
+    (it.qtdAuto?"<div style='font-size:11px;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;padding:5px 8px;margin-bottom:8px'>Linha de quantidade automática (M.O.I./M.O.D.): o vínculo fica registrado, mas a redistribuição não altera esta linha.</div>":"");
+  if(!l.length){
+    mb.innerHTML=cab+"<div class='ibox' style='font-size:12px'>Nenhum cronograma importado. Importe o MS Project ou o Primavera P6 na aba <b>Planejamento</b> e volte aqui.</div>"+
+      "<div style='margin-top:12px;text-align:right'><button class='btn b-blue' onclick=\"document.getElementById('r87-modal-vinc').classList.remove('on');setTab(2)\">Ir para o Planejamento</button></div>";
+    el.classList.add("on");return;
+  }
+  var co=S.cronogramaOrigem||{};
+  mb.innerHTML=cab+
+    (r.qb.length?"<div style='background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:6px;padding:6px 8px;font-size:11px;margin-bottom:8px'>&#9888; Vinculada a atividade(s) que não existem no cronograma atual: <b>"+r.qb.map(function(q){return esc(q.nome);}).join("; ")+"</b>."+(so?"":" Ao salvar, esses vínculos saem.")+"</div>":"")+
+    "<p style='font-size:11px;color:#64748b;margin:0 0 8px'>Marque as atividades (ou agrupamentos da EAP/WBS) em que este custo acontece. Na <b>redistribuição</b>, o saldo da linha é espalhado pelos meses na proporção dos dias dessas atividades no cronograma atualizado. Cronograma atual: <b>"+esc(co.tipo||"importado")+"</b>"+(co.arquivo?" ("+esc(co.arquivo)+")":"")+", "+l.length+" linhas.</p>"+
+    "<div style='display:flex;gap:8px;align-items:center;margin-bottom:6px'><input type='text' id='r87-vinc-busca' placeholder='Buscar atividade ou código...' style='flex:1' oninput='r87VincFiltrar()'>"+
+    "<label style='font-size:11px;color:#475569;white-space:nowrap;display:flex;align-items:center;gap:4px'><input type='checkbox' id='r87-vinc-sosel' onchange='r87VincFiltrar()'"+(r.ok.length?" checked":"")+"> só as marcadas</label></div>"+
+    "<div id='r87-vinc-lista' style='max-height:50vh;overflow:auto;border:1px solid #e2e8f0;border-radius:6px'></div>"+
+    "<div style='display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap'><span id='r87-vinc-cont' style='font-size:12px;color:#475569;flex:1'></span>"+
+    (so?"":"<button class='btn b-outline' onclick='r87VincLimpar()' title='Desmarca todas as atividades'>Desmarcar tudo</button>")+
+    "<button class='btn b-outline' onclick=\"document.getElementById('r87-modal-vinc').classList.remove('on')\">"+(so?"Fechar":"Cancelar")+"</button>"+
+    (so?"":"<button class='btn b-blue' onclick='r87VincSalvar()'>Salvar vínculo</button>")+"</div>";
+  r87VincFiltrar();el.classList.add("on");
+  setTimeout(function(){var b=document.getElementById("r87-vinc-busca");if(b)b.focus();},60);
+};
+window.r87VincFiltrar=function(){
+  var m=mapa(),l=m.l,bq=document.getElementById("r87-vinc-busca"),q=semAcento(bq?bq.value:"").trim(),so=document.getElementById("r87-vinc-sosel"),soSel=so&&so.checked;
+  var dis=soLeitura()?" disabled":"",h="",n=0,MAX=800;
+  for(var i=0;i<l.length;i++){
+    var t=l[i],sel=!!_vSel[m.ks[i]];
+    if(soSel&&!sel)continue;
+    if(q&&semAcento(t.nome).indexOf(q)<0)continue;
+    if(++n>MAX)continue;
+    var nv=Math.max(1,parseInt(t.nivel)||1),grp=ehGrupo(l,i);
+    h+="<label class='r87-cr"+(grp?" grp":"")+(sel?" sel":"")+"' style='padding-left:"+(6+(nv-1)*14)+"px'><input type='checkbox'"+(sel?" checked":"")+dis+" onchange='r87VincMarcar("+i+",this)'>"+
+      (grp?"&#128193; ":"")+esc(t.nome)+"<span class='r87-dt'>"+esc(t.inicio)+" a "+esc(t.fim)+"</span></label>";
+  }
+  if(n>MAX)h+="<div style='padding:6px 8px;font-size:11px;color:#64748b'>+"+(n-MAX)+" linha(s) não exibidas. Refine a busca.</div>";
+  if(!n)h="<div style='padding:10px;font-size:12px;color:#94a3b8'>"+(soSel?"Nenhuma atividade marcada ainda. Desmarque \"só as marcadas\" para ver o cronograma.":"Nenhuma atividade encontrada.")+"</div>";
+  var lista=document.getElementById("r87-vinc-lista");if(lista)lista.innerHTML=h;
+  contar();
+};
+function contar(){var c=Object.keys(_vSel).length,e=document.getElementById("r87-vinc-cont");if(e)e.textContent=c+" atividade(s) marcada(s)";}
+window.r87VincMarcar=function(i,cb){
+  var k=mapa().ks[i];if(cb.checked)_vSel[k]=true;else delete _vSel[k];
+  var lb=cb.closest("label");if(lb)lb.classList.toggle("sel",cb.checked);contar();
+};
+window.r87VincLimpar=function(){_vSel={};var so=document.getElementById("r87-vinc-sosel");if(so)so.checked=false;r87VincFiltrar();};
+window.r87VincSalvar=function(){
+  if(soLeitura())return;
+  var it=S.indiretoData[_vIdx];if(!it)return;
+  var m=mapa(),novo=[];
+  m.l.forEach(function(t,i){if(_vSel[m.ks[i]])novo.push({k:m.ks[i],nome:String(t.nome||""),base:nomeSemCod(t)});});
+  var antes=vincs(it).length;
+  if(novo.length)it.cronoVinc=novo;else delete it.cronoVinc;
+  if(antes||novo.length)registrarHistoricoEngCustos((novo.length?"Vinculou ao cronograma ("+novo.length+" atividade(s))":"Removeu o vínculo com o cronograma")+" a linha \""+(it.descricao||"")+"\" em "+catLabel(it.categoria));
+  fechar("r87-modal-vinc");redesenhar(it.categoria);renderImportStatus();
+  var me=document.getElementById("modal-edit-indireto");if(me&&me.classList.contains("on")&&String(document.getElementById("em3-idx").value)===String(_vIdx))atualizarBlocoEdit(_vIdx);
+};
+
+// ---------- Redistribuicao pelo cronograma ----------
+function ultimaColuna(cat){
+  var c=saldoColLista(cat).filter(function(x){return x.coladoEm&&x.valores;});
+  c.sort(function(a,b){return a.coladoEm<b.coladoEm?-1:a.coladoEm>b.coladoEm?1:0;});
+  return c[c.length-1]||null;
+}
+function mesAnterior(){var t=getToday(),a=new Date(t.getFullYear(),t.getMonth()-1,1);return mkM(a.getFullYear(),a.getMonth()+1);}
+// Corte = ultimo mes com Real do Razao lancado (o Razao e o real; depois dele vale a estimativa do cronograma).
+// Sem Razao lancado: todos os meses da obra seguem o cronograma (corte = mes anterior ao inicio da obra).
+function mesAntesObra(){var m=mesesObra()[0]||mesAnterior(),d=new Date(+m.slice(0,4),+m.slice(5,7)-2,1);return mkM(d.getFullYear(),d.getMonth()+1);}
+function corteSugerido(cats){return S.razaoRealAte||mesAntesObra();}
+// Espalha "valor" pelos meses depois do corte, na proporcao dos dias das atividades em cada mes
+function espalhar(ok,valor,corte){
+  var futM=mesesObra().filter(function(m){return m>corte;});
+  if(!futM.length)return {erro:"não há meses da obra depois do corte"};
+  var peso={},W=0,ini0=dMes(futM[0]),ult=futM[futM.length-1],fimObra=dMes(ult,true);
+  var lst=semDuplicar(ok),curva=lst.some(function(a){return a.pesoMes;}),comOrc=lst.some(function(a){return a.pesoMes&&a.peso>0;});
+  lst.forEach(function(a){
+    if(curva){ // curva de avanco do P6: usa o avanco de cada mes (real + previsto), pesado pela participacao da atividade
+      if(!a.pesoMes)return;var f=comOrc?(a.peso||0):1; // sem orcado em nenhuma: atividades com o mesmo peso
+      Object.keys(a.pesoMes).forEach(function(m){if(m<=corte)return;var mm=m>ult?ult:(m<futM[0]?futM[0]:m),w=a.pesoMes[m]*f;if(w>0){peso[mm]=(peso[mm]||0)+w;W+=w;}});
+      return;
+    }
+    if(!a.ini||!a.fim||a.fim<ini0)return; // sem datas ou terminou ate o corte
+    if(a.ini>fimObra){peso[ult]=(peso[ult]||0)+1;W+=1;return;} // depois do fim da obra: vai para o ultimo mes
+    var x=a.ini<ini0?ini0:a.ini,y=a.fim>fimObra?fimObra:a.fim;
+    futM.forEach(function(m){
+      var ms=dMes(m),me=dMes(m,true),a2=x>ms?x:ms,b2=y<me?y:me;if(b2<a2)return;
+      var d=Math.round((b2-a2)/864e5)+1;peso[m]=(peso[m]||0)+d;W+=d;
+    });
+  });
+  if(!W)return {erro:curva?"as atividades vinculadas não têm avanço depois de "+mlbl(corte):"as atividades vinculadas terminam até "+mlbl(corte)};
+  var novo={},soma=0,usa=futM.filter(function(m){return peso[m];});
+  usa.forEach(function(m,i){var val=(i===usa.length-1)?Math.round((valor-soma)*100)/100:Math.round(valor*peso[m]/W*100)/100;soma=Math.round((soma+val)*100)/100;novo[m]=val;});
+  return {novo:novo};
+}
+function valMes(it,m){return (it.qtdPorMes[m]||0)*it.valorUnit;}
+function compPai(it){return it&&it.composicaoPai?S.indiretoData.find(function(x){return x.isComposicao&&x.compId===it.composicaoPai;}):null;}
+function compFilhos(comp){return S.indiretoData.filter(function(x){return x.composicaoPai&&x.composicaoPai===comp.compId;});}
+// Plano de uma linha vinculada. p.alvos=[{it,novo}] = linhas cujos meses futuros mudam (a propria linha ou,
+// numa composicao, os itens de dentro dela; a linha da composicao e sempre a soma dos itens).
+function planejar(it,corte){
+  normIndireto(it);
+  var col=ultimaColuna(it.categoria),r=resolver(it),meses=mesesObra(),p={it:it,ok:r.ok,qb:r.qb,alvos:[]};
+  var v=(col&&col.valores&&!it.composicaoPai)?col.valores[it.id]:null;
+  p.base=v?saldoColTravado(v):saldoColTotalAtual(it);
+  p.fonte=v?("travado em \""+col.nome+"\""):"total atual da linha";
+  var fixo=0,fut=0;meses.forEach(function(m){var x=valMes(it,m);if(m<=corte)fixo+=x;else fut+=x;});
+  p.fixo=fixo;p.futAtual=fut;p.resto=Math.round((p.base-fixo)*100)/100;
+  if(it.qtdAuto){p.erro="quantidade automática (vem da M.O.I./M.O.D.)";return p;}
+  if(!r.ok.length){p.erro=r.qb.length?"atividades vinculadas não estão no cronograma atual":"sem vínculo";return p;}
+  if(p.resto<0){p.erro="o já lançado até "+mlbl(corte)+" passa o saldo em "+fmt(-p.resto);return p;}
+  if(it.isComposicao){
+    // O saldo da composicao e dividido entre os itens dela na proporcao do futuro atual de cada um (sem futuro: pelo total;
+    // tudo zerado: em partes iguais). Cada item segue o proprio vinculo ou, sem vinculo, o da composicao.
+    var fil=compFilhos(it);p.filhos=fil.length;
+    if(!fil.length){p.erro="composição sem itens";return p;}
+    var sem=fil.filter(function(f){normIndireto(f);return !(f.valorUnit>0);});
+    if(sem.length){p.erro="item da composição sem valor unitário: "+(sem[0].descricao||"");return p;}
+    var pesos=fil.map(function(f){var t=0;meses.forEach(function(m){if(m>corte)t+=valMes(f,m);});return t;}),Wt=pesos.reduce(function(a,b){return a+b;},0);
+    if(!Wt){pesos=fil.map(function(f){return saldoColTotalAtual(f);});Wt=pesos.reduce(function(a,b){return a+b;},0);}
+    if(!Wt){pesos=fil.map(function(){return 1;});Wt=fil.length;}
+    var soma=0,erro="";
+    fil.forEach(function(f,i){
+      var parte=(i===fil.length-1)?Math.round((p.resto-soma)*100)/100:Math.round(p.resto*pesos[i]/Wt*100)/100;soma=Math.round((soma+parte)*100)/100;
+      var rf=resolver(f),e=rf.ok.length?espalhar(rf.ok,parte,corte):null;
+      if(!e||e.erro)e=espalhar(r.ok,parte,corte); // item sem vinculo proprio (ou ja terminado): segue a composicao
+      if(e.erro){if(!erro)erro=e.erro;return;}
+      p.alvos.push({it:f,novo:e.novo});
+    });
+    if(erro){p.erro=erro;p.alvos=[];return p;}
+  }else{
+    if(!(it.valorUnit>0)){p.erro="linha sem valor unitário";return p;}
+    var e=espalhar(r.ok,p.resto,corte);if(e.erro){p.erro=e.erro;return p;}
+    p.alvos.push({it:it,novo:e.novo});
+  }
+  // soma por mes (o que a linha passa a ter depois do corte) e se algo muda
+  var tot={},mud=false;
+  p.alvos.forEach(function(a){
+    Object.keys(a.novo).forEach(function(m){tot[m]=Math.round(((tot[m]||0)+a.novo[m])*100)/100;});
+    meses.forEach(function(m){if(m<=corte)return;var x=Math.round(valMes(a.it,m)*100)/100,y=a.novo[m]||0;if(Math.abs(x-y)>=0.01)mud=true;});
+  });
+  var ms=Object.keys(tot).sort();p.novo=tot;p.mIni=ms[0];p.mFim=ms[ms.length-1];p.muda=mud;
+  return p;
+}
+var _rPlano=[],_rCorte="",_rDesfazer=null;
+window.r87RedistAbrir=function(cat){
+  var el=modal("r87-modal-red",1100),mb=el.querySelector(".mb");
+  el.querySelector("h3").innerHTML="&#128197; Redistribuir pelo cronograma";
+  var cats=CATS.filter(function(c){return CAT_CFG[c];});
+  if(!crono().length){
+    mb.innerHTML="<div class='ibox' style='font-size:12px'>Nenhum cronograma importado. Importe o MS Project ou o Primavera P6 na aba <b>Planejamento</b>, vincule as linhas de custo às atividades (&#8942; &rarr; Editar item &rarr; Vínculo com o cronograma) e volte aqui.</div>"+
+      "<div style='margin-top:12px;text-align:right'><button class='btn b-blue' onclick=\"document.getElementById('r87-modal-red').classList.remove('on');setTab(2)\">Ir para o Planejamento</button></div>";
+    el.classList.add("on");return;
+  }
+  var co=S.cronogramaOrigem||{},sel=cat?[cat]:cats;
+  mb.innerHTML="<p style='font-size:11px;color:#64748b;margin:0 0 8px'>O <b>Razão é o real</b>: os meses até o último lançamento do Razão ficam como estão"+(S.razaoRealAte?" (até <b>"+mlbl(S.razaoRealAte)+"</b>)":" (ainda não há Razão lançado, então todos os meses da obra seguem o cronograma)")+". Depois dele, o restante do saldo de cada linha vinculada (valor travado da última coluna de saldo colada ou, sem coluna, o total atual) é espalhado pelos meses conforme a estimativa do cronograma (avanço mensal da curva do P6 ou dias das atividades), com as datas do cronograma atual: <b>"+esc(co.tipo||"importado")+"</b>"+(co.arquivo?" ("+esc(co.arquivo)+")":"")+(co.em?" de "+new Date(co.em).toLocaleDateString("pt-BR"):"")+".</p>"+
+    "<div style='display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px'>"+
+    "<div class='fg' style='margin:0'><label>Categoria</label><select id='r87-red-cat' onchange='r87RedistCorte();r87RedistCalc()'><option value=''>Todas</option>"+cats.map(function(c){return "<option value='"+c+"'"+(c===cat?" selected":"")+">"+esc(catLabel(c))+"</option>";}).join("")+"</select></div>"+
+    "<div class='fg' style='margin:0'><label>Real do Razão até (mantido)</label><input type='month' id='r87-red-corte' value='"+corteSugerido(sel)+"' onchange='r87RedistCalc()'></div>"+
+    "<div id='r87-red-resumo' style='font-size:12px;color:#334155;flex:1;min-width:220px'></div></div>"+
+    "<div style='max-height:52vh;overflow:auto;border:1px solid #e2e8f0;border-radius:6px'><table id='r87-red-tab'></table></div>"+
+    "<div style='display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap'><span style='flex:1;font-size:11px;color:#64748b'>Passe o mouse em <b>Novo futuro</b> para ver os valores de cada mês.</span>"+
+    "<button class='btn b-outline r87-so-edicao' id='r87-red-desf' style='display:none' onclick='r87RedistDesfazer()'>&#8630; Desfazer a última</button>"+
+    "<button class='btn b-outline' onclick=\"document.getElementById('r87-modal-red').classList.remove('on')\">Fechar</button>"+
+    "<button class='btn b-blue r87-so-edicao' onclick='r87RedistAplicar()'>Aplicar nas linhas marcadas</button></div>";
+  r87RedistCalc();el.classList.add("on");
+};
+window.r87RedistCorte=function(){var c=document.getElementById("r87-red-cat").value,cats=c?[c]:CATS.filter(function(x){return CAT_CFG[x];});document.getElementById("r87-red-corte").value=corteSugerido(cats);};
+window.r87RedistCalc=function(){
+  var cat=document.getElementById("r87-red-cat").value,inp=document.getElementById("r87-red-corte"),corte=inp.value||corteSugerido([]),aviso="";
+  if(S.razaoRealAte&&corte<S.razaoRealAte){corte=S.razaoRealAte;inp.value=corte;aviso=" (o Real do Razão vai até "+mlbl(corte)+")";}
+  _rCorte=corte;_rPlano=[];
+  // item de composicao com vinculo proprio entra sozinho so se a composicao nao estiver vinculada (senao ja vai no plano dela)
+  S.indiretoData.forEach(function(it){
+    if(!eleg(it)||!vincs(it).length||(cat&&it.categoria!==cat))return;
+    var pai=compPai(it);if(pai&&vincs(pai).length)return;
+    _rPlano.push(planejar(it,corte));
+  });
+  var h="<tr><th style='width:22px'><input type='checkbox' id='r87-red-todos' checked onchange='r87RedistTodos(this.checked)'></th>"+(cat?"":"<th>Categoria</th>")+"<th>Linha</th><th>Atividades</th><th style='text-align:right'>Saldo da linha</th><th style='text-align:right'>Até "+esc(mlbl(corte))+"</th><th style='text-align:right'>Futuro atual</th><th style='text-align:right'>Novo futuro</th><th>Meses</th><th>Situação</th></tr>";
+  var ok=0,av=0;
+  _rPlano.forEach(function(p,i){
+    var it=p.it,pode=!p.erro&&p.muda;if(pode)ok++;else if(p.erro)av++;
+    var atv=p.ok.map(function(a){return a.nome+" ("+dt(a.ini)+" a "+dt(a.fim)+")";}).join("\n")+(p.qb.length?"\nNão encontradas: "+p.qb.map(function(q){return q.nome;}).join(", "):"");
+    var det=p.novo?Object.keys(p.novo).map(function(m){return mlbl(m)+": "+fmt(p.novo[m]);}).join("\n"):"";
+    h+="<tr class='"+(p.erro?"erro":"")+"'><td><input type='checkbox' class='r87-red-cb' data-i='"+i+"'"+(pode?" checked":"")+(pode?"":" disabled")+"></td>"+
+      (cat?"":"<td>"+esc(catLabel(it.categoria))+"</td>")+
+      "<td>"+(it.itemEAP?"<span style='color:#64748b'>"+esc(it.itemEAP)+"</span> ":"")+"<b>"+esc(it.descricao||"")+"</b>"+
+      (it.isComposicao?" <span style='background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:4px;padding:0 4px;font-size:10px' title='"+esc(p.alvos.map(function(a){return a.it.descricao+": "+fmt(Object.keys(a.novo).reduce(function(s,m){return s+a.novo[m];},0));}).join("\n"))+"'>composição"+(p.filhos?" &middot; "+p.filhos+" itens":"")+"</span>":"")+
+      (it.composicaoPai?"<div style='color:#c2410c'>&#8627; item da composição "+esc((compPai(it)||{}).descricao||"")+"</div>":"")+
+      (it.fornecedor?"<div style='color:#94a3b8'>"+esc(it.fornecedor)+"</div>":"")+"</td>"+
+      "<td title='"+esc(atv)+"'>"+p.ok.length+(p.qb.length?" <span style='color:#b91c1c'>+"+p.qb.length+" &#9888;</span>":"")+"</td>"+
+      "<td class='n' title='"+esc(p.fonte)+"'>"+fmt(p.base)+"</td><td class='n'>"+fmt(p.fixo)+"</td><td class='n'>"+fmt(p.futAtual)+"</td>"+
+      "<td class='n' title='"+esc(det)+"' style='font-weight:700;color:"+(p.erro?"#94a3b8":"#0f766e")+"'>"+(p.erro?"-":fmt(p.resto))+"</td>"+
+      "<td style='white-space:nowrap'>"+(p.novo?esc(mlbl(p.mIni))+(p.mFim!==p.mIni?" a "+esc(mlbl(p.mFim)):"")+" ("+Object.keys(p.novo).length+")":"-")+"</td>"+
+      "<td>"+(p.erro?"<span style='color:#b45309'>&#9888; "+esc(p.erro)+"</span>":p.muda?"<span style='color:#0f766e'>pronta</span>":"<span style='color:#64748b'>já está conforme o cronograma</span>")+"</td></tr>";
+  });
+  if(!_rPlano.length)h+="<tr><td colspan='10' style='padding:14px;color:#64748b;font-size:12px'>Nenhuma linha vinculada ao cronograma"+(cat?" em "+esc(catLabel(cat)):"")+". Para vincular, use &#8942; &rarr; Editar item &rarr; Vínculo com o cronograma na linha.</td></tr>";
+  document.getElementById("r87-red-tab").innerHTML=h;
+  document.getElementById("r87-red-resumo").innerHTML="<b>"+_rPlano.length+"</b> linha(s) vinculada(s) &middot; <b style='color:#0f766e'>"+ok+"</b> para redistribuir"+(av?" &middot; <b style='color:#b45309'>"+av+"</b> com aviso":"")+esc(aviso);
+  var d=document.getElementById("r87-red-desf");if(d)d.style.display=_rDesfazer?"":"none";
+};
+window.r87RedistTodos=function(v){document.querySelectorAll(".r87-red-cb:not([disabled])").forEach(function(c){c.checked=v;});};
+window.r87RedistAplicar=async function(){
+  if(soLeitura())return;
+  var sel=[];document.querySelectorAll(".r87-red-cb:checked").forEach(function(c){var p=_rPlano[+c.getAttribute("data-i")];if(p&&!p.erro&&p.novo)sel.push(p);});
+  if(!sel.length){alert("Nenhuma linha marcada para redistribuir.");return;}
+  var corte=_rCorte;
+  if(!await confirmarApp("Redistribuir "+sel.length+" linha(s) pelo cronograma?\nOs meses depois de "+mlbl(corte)+" dessas linhas serão substituídos pela nova distribuição."))return;
+  var desf={corte:corte,itens:[]},cats={},comps={},guardado={};
+  function guardar(x){if(guardado[x.id])return;guardado[x.id]=1;desf.itens.push({id:x.id,q:JSON.parse(JSON.stringify(x.qtdPorMes||{}))});}
+  sel.forEach(function(p){
+    cats[p.it.categoria]=1;if(p.it.isComposicao){guardar(p.it);comps[p.it.compId]=1;}
+    p.alvos.forEach(function(a){
+      var it=a.it;normIndireto(it);guardar(it);
+      mesesObra().forEach(function(m){if(m>corte&&!razaoRealMesAplicado(it,m))delete it.qtdPorMes[m];});
+      Object.keys(a.novo).forEach(function(m){if(a.novo[m]>0&&!razaoRealMesAplicado(it,m))it.qtdPorMes[m]=a.novo[m]/it.valorUnit;});
+      if(it.composicaoPai){var pai=compPai(it);if(pai){guardar(pai);comps[it.composicaoPai]=1;}}
+    });
+  });
+  Object.keys(comps).forEach(function(c){recalcularComposicaoMacro(c);}); // a linha da composicao volta a ser a soma dos itens
+  _rDesfazer=desf;
+  if(typeof syncIndiretoNoColetor==="function")syncIndiretoNoColetor();
+  Object.keys(cats).forEach(redesenhar);
+  var co=S.cronogramaOrigem||{};
+  registrarHistoricoEngCustos("Redistribuiu pelo cronograma"+(co.tipo?" ("+co.tipo+(co.arquivo?" - "+co.arquivo:"")+")":"")+" "+sel.length+" linha(s) de "+Object.keys(cats).map(catLabel).join(", ")+", mantendo os meses até "+mlbl(corte));
+  r87RedistCalc();
+  alert(sel.length+" linha(s) redistribuída(s) pelo cronograma.");
+};
+window.r87RedistDesfazer=async function(){
+  if(soLeitura()||!_rDesfazer)return;
+  if(!await confirmarApp("Desfazer a última redistribuição ("+_rDesfazer.itens.length+" linha(s))? Os meses voltam aos valores de antes."))return;
+  var cats={};
+  _rDesfazer.itens.forEach(function(x){var it=S.indiretoData.find(function(y){return y.id===x.id;});if(!it)return;it.qtdPorMes=x.q;cats[it.categoria]=1;});
+  _rDesfazer=null;
+  if(typeof syncIndiretoNoColetor==="function")syncIndiretoNoColetor();
+  Object.keys(cats).forEach(redesenhar);
+  registrarHistoricoEngCustos("Desfez a última redistribuição pelo cronograma");
+  r87RedistCalc();
+};
+
+// ---------- Botao nas abas de custo (ao lado de "Nova Coluna de Saldo") ----------
+document.querySelectorAll('button[onclick^="saldoColAbrirNova("]').forEach(function(b){
+  var cat=(b.getAttribute("onclick").match(/'(\w+)'/)||[])[1];if(!cat)return;
+  var n=document.createElement("button");n.className="btn b-sm r87-btn-red";n.style.cssText="background:#0f766e;color:#fff;border:none";
+  n.title="Espalha o saldo das linhas vinculadas ao cronograma pelos meses, conforme as datas do cronograma importado";
+  n.setAttribute("onclick","r87RedistAbrir('"+cat+"')");n.innerHTML="&#128197; Redistribuir pelo cronograma";
+  b.parentNode.insertBefore(n,b.nextSibling);
+});
+
+// ---------- Planejamento: resumo dos vinculos + aviso depois de importar um cronograma novo ----------
+function contagem(){var n=0,q=0;(S.indiretoData||[]).forEach(function(it){if(!eleg(it)||!vincs(it).length)return;n++;if(resolver(it).qb.length)q++;});return {n:n,q:q};}
+var _importando=false;
+["inp-crono","inp-p6"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("change",function(){if(this.files&&this.files.length)_importando=(S.cronogramaOrigem&&S.cronogramaOrigem.em)||"-";},true);});
+var _risOrig=window.renderImportStatus;
+window.renderImportStatus=function(){
+  var r=_risOrig.apply(this,arguments);
+  try{
+    var cr=document.getElementById("imp-crono-status");
+    if(cr&&crono().length){
+      var c=contagem();
+      cr.innerHTML+=" &nbsp;|&nbsp; &#128197; <b>"+c.n+"</b> linha(s) de custo vinculada(s)"+(c.q?" &middot; <span style='color:#b91c1c'><b>"+c.q+"</b> com atividade não encontrada</span>":"")+
+        (c.n?" <button class='btn b-sm' style='margin-left:6px;background:#0f766e;color:#fff;border:none;padding:2px 8px' onclick=\"r87RedistAbrir('')\">&#128197; Redistribuir</button>":"");
+    }
+    if(_importando!==false&&S.cronogramaOrigem&&S.cronogramaOrigem.em&&S.cronogramaOrigem.em!==_importando){
+      _importando=false;var c2=contagem();
+      if(c2.n&&!soLeitura())setTimeout(async function(){
+        if(await confirmarApp("O cronograma foi atualizado e "+c2.n+" linha(s) de custo estão vinculadas a atividades"+(c2.q?" ("+c2.q+" com atividade que não existe mais)":"")+".\nAbrir a redistribuição pelo cronograma agora?"))r87RedistAbrir("");
+      },400);
+    }
+  }catch(e){console.error("[rev87-vinculo]",e);}
+  return r;
+};
+try{renderImportStatus();}catch(e){}
+window.r87Vinculo={mapa:mapa,resolver:resolver,planejar:planejar}; // usado nos testes
 })();
 </script>
 <script id="rev86-entrada-js">
