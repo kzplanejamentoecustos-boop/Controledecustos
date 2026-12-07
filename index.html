@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev90</title>
+<title>Controle de Custos de Obra — Rev91</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev90 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev91 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -21116,6 +21116,199 @@ function desenharLista(){
 var _filtrar=window.r87VincFiltrar;
 window.r87VincFiltrar=function(){var r=_filtrar.apply(this,arguments);try{desenharLista();}catch(e){console.error("[rev90-vinculo]",e);}return r;};
 }catch(e){console.error("[rev90-vinculo]",e);}
+})();
+</script>
+<style id="rev91-planejamento">
+/* Rev91 - Planejamento: com cronograma importado, os cartoes de importacao somem e entra uma barra com
+   "Importar nova versao" (MS Project ou Primavera P6, substitui o atual) e "Excluir" (apaga o cronograma e mantem
+   os vinculos das linhas de custo). Abaixo dos indicadores, abas "Lista" (tabela de antes) e "Gantt" (grupos recolhiveis).
+   Para voltar, apague este bloco e o <script id="rev91-planejamento-js">. */
+#sec2.r91-tem .r87-crono-imp,#sec2.r91-tem #imp-crono-status{display:none!important}
+#r91-barra{display:none;align-items:center;gap:14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+#sec2.r91-tem #r91-barra{display:flex}
+#r91-barra .tile{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+#r91-barra .tile.ms{background:#16a34a}#r91-barra .tile.p6{background:#b45309}
+#r91-barra .tx{flex:1;min-width:0}
+#r91-barra .tx b{display:block;font-size:14px;color:#0f172a}
+#r91-barra .tx span{display:block;font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#r91-barra .tx .ok{color:#15803d;font-weight:600}
+.r91-bt{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.r91-bt.pri{background:#1e3a5f;color:#fff;border:0}.r91-bt.pri svg{color:#fdb913}.r91-bt.pri:hover{background:#17304f}
+.r91-bt.exc{background:#fff;color:#b91c1c;border:1px solid #fecaca}.r91-bt.exc:hover{background:#fef2f2}
+.r91-bt:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+.r91-nova{position:relative}
+.r91-menu{position:absolute;right:0;top:42px;z-index:30;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.16);padding:6px;min-width:270px;display:none}
+.r91-menu.on{display:block}
+.r91-menu button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:8px;font-size:13px;color:#0f172a;cursor:pointer}
+.r91-menu button:hover,.r91-menu button:focus-visible{background:#f1f5f9}
+.r91-menu .mi{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.r91-menu small{display:block;font-size:11px;color:#64748b}
+.r91-menu .nota{font-size:11px;color:#64748b;padding:6px 10px 4px;border-top:1px solid #f1f5f9;margin-top:4px}
+body.modo-view #r91-barra .r91-nova,body.modo-view #r91-barra .r91-bt.exc{display:none}
+/* abas */
+#r91-abas{display:none;gap:4px;background:#e2e8f0;border-radius:10px;padding:3px;width:max-content;margin:0 0 12px}
+#sec2.r91-tem #r91-abas{display:flex}
+#r91-abas button{all:unset;display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;color:#475569;cursor:pointer}
+#r91-abas button.on{background:#fff;color:#1e3a5f;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+#r91-abas button:focus-visible{outline:2px solid #1d4ed8}
+#sec2.r91-aba-gantt #crono-box,#sec2.r91-aba-gantt #ped-box{display:none!important}
+#r91-gantt{display:none}
+#sec2.r91-tem.r91-aba-gantt #r91-gantt{display:block}
+/* gantt */
+#r91-gantt .bh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#r91-gantt .bh h3{flex:1}
+.r91-gb{all:unset;font-size:12px;font-weight:600;color:#1e3a5f;border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;cursor:pointer;background:#fff}
+.r91-gb:hover{background:#f1f5f9}
+.r91-gcont{font-size:11.5px;color:#64748b}
+.r91-gs{overflow:auto;max-height:68vh;border:1px solid #e2e8f0;border-radius:10px;background:#fff;position:relative}
+.r91-gw{position:relative}
+.r91-hd{position:sticky;top:0;z-index:4;display:flex;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.r91-hd .c0{position:sticky;left:0;z-index:5;background:#f8fafc;border-right:1px solid #e2e8f0;font-size:11px;font-weight:700;color:#475569;display:flex;align-items:flex-end;padding:0 12px 6px;box-sizing:border-box}
+.r91-hd .tl{position:relative}
+.r91-hd .an,.r91-hd .ms{position:absolute;font-size:10.5px;color:#64748b;white-space:nowrap;overflow:hidden;box-sizing:border-box;padding-left:5px;border-left:1px solid #e2e8f0}
+.r91-hd .an{top:0;height:20px;line-height:20px;font-weight:700;color:#1e3a5f}
+.r91-hd .ms{top:20px;height:20px;line-height:20px;text-transform:capitalize}
+.r91-lin{position:absolute;top:40px;bottom:0;width:1px;background:#f1f5f9;z-index:0}
+.r91-r{display:flex;height:30px;position:relative;z-index:1}
+.r91-r:hover .r91-n,.r91-r:hover{background-color:#f8fafc}
+.r91-n{position:sticky;left:0;z-index:2;background:#fff;border-right:1px solid #e2e8f0;display:flex;align-items:center;gap:6px;font-size:12px;color:#0f172a;box-sizing:border-box;padding-right:10px;white-space:nowrap;overflow:hidden}
+.r91-n .nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.r91-n .cod{font:500 10.5px/1 Consolas,monospace;color:#64748b;flex:none}
+.r91-r.g .r91-n .nm{font-weight:600;color:#1e3a5f}
+.r91-ch{all:unset;width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:#64748b;cursor:pointer;transition:transform .15s}
+.r91-ch:hover{background:#e2e8f0;color:#1e3a5f}
+.r91-ch.ab{transform:rotate(90deg)}
+.r91-ch:focus-visible{outline:2px solid #1d4ed8}
+.r91-esp{width:18px;flex:none}
+.r91-t{position:relative}
+.r91-bar{position:absolute;top:8px;height:14px;border-radius:4px;background:#5b8ac2;min-width:3px}
+.r91-r.g .r91-bar{top:11px;height:8px;border-radius:2px;background:#1e3a5f}
+.r91-r.g .r91-bar:before,.r91-r.g .r91-bar:after{content:"";position:absolute;bottom:-4px;border:4px solid transparent;border-top-color:#1e3a5f}
+.r91-r.g .r91-bar:before{left:-4px}.r91-r.g .r91-bar:after{right:-4px}
+.r91-mk{position:absolute;top:9px;width:12px;height:12px;background:#1e3a5f;transform:rotate(45deg);margin-left:-6px}
+.r91-vz{padding:20px;font-size:12.5px;color:#64748b;text-align:center}
+@media(max-width:900px){#r91-barra{flex-wrap:wrap}#r91-barra .tx span{white-space:normal}}
+</style>
+<script id="rev91-planejamento-js">
+(function(){
+try{
+var sec=document.getElementById("sec2"),st=document.getElementById("imp-crono-status"),cb=document.getElementById("crono-box");if(!sec||!st||!cb)return;
+var IC={
+  up:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  lixo:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  ms:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9"/><path d="M8 12h10"/><path d="M6 18h7"/><path d="M3 3v18"/></svg>',
+  p6:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+  lista:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  gantt:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h8M8 12h10M6 18h6"/></svg>',
+  ch:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+};
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function crono(){return Array.isArray(S.cronograma)?S.cronograma:[];}
+function niv(t){return Math.max(1,parseInt(t&&t.nivel)||1);}
+function pd(s){var m=String(s||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null;}
+function vinculadas(){return (S.indiretoData||[]).filter(function(it){return it&&Array.isArray(it.cronoVinc)&&it.cronoVinc.length;}).length;}
+function ehP6(){var co=S.cronogramaOrigem||{};return /primavera|p6/i.test(co.tipo||"");}
+
+// ---------- barra do cronograma (no lugar dos cartoes de importacao) ----------
+var barra=document.createElement("div");barra.id="r91-barra";st.parentNode.insertBefore(barra,st);
+var abas=document.createElement("div");abas.id="r91-abas";abas.setAttribute("role","tablist");
+abas.innerHTML='<button type="button" role="tab" data-a="lista" class="on">'+IC.lista+'Lista</button><button type="button" role="tab" data-a="gantt">'+IC.gantt+'Gantt</button>';
+cb.parentNode.insertBefore(abas,cb);
+var gbox=document.createElement("div");gbox.className="box";gbox.id="r91-gantt";
+gbox.innerHTML='<div class="bh"><h3>Gráfico de Gantt</h3><span class="r91-gcont"></span><button type="button" class="r91-gb" data-g="abrir">Expandir tudo</button><button type="button" class="r91-gb" data-g="fechar">Recolher tudo</button></div><div class="r91-gs"></div>';
+cb.parentNode.insertBefore(gbox,cb);
+var ABA="lista";
+abas.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;ABA=b.dataset.a;aplicarAba();});
+function aplicarAba(){
+  abas.querySelectorAll("button").forEach(function(x){var on=x.dataset.a===ABA;x.classList.toggle("on",on);x.setAttribute("aria-selected",on);});
+  sec.classList.toggle("r91-aba-gantt",ABA==="gantt");if(ABA==="gantt")gantt();
+}
+function desenharBarra(){
+  var l=crono(),tem=l.length,co=S.cronogramaOrigem||{};
+  sec.classList.toggle("r91-tem",!!tem);
+  if(!tem){cb.style.display="none";var tb=document.getElementById("tb-crono");if(tb)tb.innerHTML="";return;}
+  var p6=ehP6(),em=co.em?new Date(co.em):null,nv=vinculadas();
+  barra.innerHTML='<div class="tile '+(p6?'p6':'ms')+'">'+(p6?IC.p6:IC.ms)+'</div>'+
+    '<div class="tx"><b>'+esc(co.tipo||"Cronograma importado")+'</b><span title="'+esc(co.arquivo||"")+'"><span class="ok" style="display:inline">'+l.length+' linhas</span>'+(co.arquivo?' &middot; '+esc(co.arquivo):'')+(em&&!isNaN(em)?' &middot; importado em '+em.toLocaleDateString("pt-BR"):'')+' &middot; '+nv+' linha(s) de custo vinculada(s)</span></div>'+
+    '<div class="r91-nova"><button type="button" class="r91-bt pri" aria-haspopup="true" aria-expanded="false" data-b="nova">'+IC.up+'Importar nova versão</button>'+
+      '<div class="r91-menu" role="menu"><button type="button" role="menuitem" data-b="ms"><span class="mi" style="background:#16a34a">'+IC.ms+'</span><span>MS Project<small>planilha .xlsx</small></span></button>'+
+      '<button type="button" role="menuitem" data-b="p6"><span class="mi" style="background:#b45309">'+IC.p6+'</span><span>Primavera P6<small>.xer, .xml ou .xlsx</small></span></button>'+
+      '<div class="nota">O arquivo novo substitui o atual. Os vínculos das linhas de custo continuam valendo para as atividades com o mesmo código.</div></div></div>'+
+    '<button type="button" class="r91-bt exc" data-b="exc">'+IC.lixo+'Excluir</button>';
+}
+function fecharMenu(){var m=barra.querySelector(".r91-menu"),b=barra.querySelector('[data-b="nova"]');if(m)m.classList.remove("on");if(b)b.setAttribute("aria-expanded","false");}
+barra.addEventListener("click",async function(e){
+  var b=e.target.closest("button[data-b]");if(!b)return;var a=b.dataset.b;
+  if(a==="nova"){var m=barra.querySelector(".r91-menu"),on=!m.classList.contains("on");m.classList.toggle("on",on);b.setAttribute("aria-expanded",on);return;}
+  fecharMenu();
+  if(a==="p6"){document.getElementById("inp-p6").click();return;} // o P6 ja pede confirmacao antes de substituir
+  if(a==="ms"){
+    var co=S.cronogramaOrigem||{},ok=await confirmarApp("Substituir o cronograma atual ("+crono().length+" tarefas"+(co.tipo?", "+co.tipo:"")+") pelo do MS Project?");
+    if(ok)document.getElementById("inp-crono").click();return;
+  }
+  if(a==="exc"){
+    var co2=S.cronogramaOrigem||{},nv=vinculadas();
+    var ok2=await confirmarApp("Excluir o cronograma importado ("+crono().length+" linhas"+(co2.tipo?", "+co2.tipo:"")+(co2.arquivo?", "+co2.arquivo:"")+")?\n\n"+
+      (nv?"Os vínculos de "+nv+" linha(s) de custo ficam guardados e voltam a valer quando você importar outro cronograma com as mesmas atividades.":"Nenhuma linha de custo está vinculada."));
+    if(!ok2)return;
+    var arq=co2.arquivo||co2.tipo||"";
+    S.cronograma=[];S.cronogramaOrigem=null;ABA="lista";aplicarAba();
+    renderCrono();renderDRE();renderDash();renderImportStatus();
+    try{registrarHistoricoEngCustos("Excluiu o cronograma importado"+(arq?" ("+arq+")":""));}catch(x){}
+  }
+});
+document.addEventListener("click",function(e){if(!e.target.closest(".r91-nova"))fecharMenu();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")fecharMenu();});
+
+// ---------- Gantt ----------
+var ABERTOS={},REF=null,PXD=2,LEFT=420,ROWH=30;
+function gantt(){
+  var cx=gbox.querySelector(".r91-gs"),l=crono();if(ABA!=="gantt"||!l.length){cx.innerHTML="";return;}
+  if(REF!==l){REF=l;ABERTOS={};}
+  var mn=Infinity,mx=-Infinity;l.forEach(function(t){var a=pd(t.inicio),b=pd(t.fim);if(a&&+a<mn)mn=+a;if(b&&+b>mx)mx=+b;if(a&&+a>mx)mx=+a;});
+  if(mn===Infinity){cx.innerHTML='<div class="r91-vz">O cronograma importado não tem datas para desenhar o Gantt.</div>';return;}
+  var d0=new Date(new Date(mn).getFullYear(),new Date(mn).getMonth(),1),d1=new Date(new Date(mx).getFullYear(),new Date(mx).getMonth()+1,1);
+  var DIA=864e5,W=Math.round((d1-d0)/DIA*PXD);function x(d){return Math.round((d-d0)/DIA*PXD);}
+  // cabecalho: anos e meses
+  var hdA="",hdM="",lin="",MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  for(var m=new Date(d0);m<d1;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
+    var n=new Date(m.getFullYear(),m.getMonth()+1,1),a=x(m),w=x(n)-a;
+    hdM+='<span class="ms" style="left:'+a+'px;width:'+w+'px">'+MES[m.getMonth()]+'</span>';lin+='<span class="r91-lin" style="left:'+(LEFT+a)+'px"></span>';
+    if(m.getMonth()===0||+m===+d0){var fa=new Date(m.getFullYear()+1,0,1);if(fa>d1)fa=d1;hdA+='<span class="an" style="left:'+a+'px;width:'+(x(fa)-a)+'px">'+m.getFullYear()+'</span>';}
+  }
+  // linhas visiveis (grupos fechados escondem os filhos)
+  var h="",vis=0,fechadoAte=0;
+  for(var i=0;i<l.length;i++){
+    var t=l[i],nv=niv(t);
+    if(fechadoAte&&nv>fechadoAte)continue;fechadoAte=0;
+    var g=i+1<l.length&&niv(l[i+1])>nv,ab=!!ABERTOS[i];if(g&&!ab)fechadoAte=nv;
+    var nome=String(t.nome||""),cod="",mm=/^(\S+) - (.*)$/.exec(nome);if(mm&&/\d/.test(mm[1])){cod=mm[1];nome=mm[2];}
+    var a1=pd(t.inicio),b1=pd(t.fim),bar="";
+    var tip=esc(String(t.nome||"")+" ("+(t.inicio||"-")+" a "+(t.fim||"-")+")"+(t.status?" · "+t.status:""));
+    if(a1&&b1&&+b1>+a1)bar='<span class="r91-bar" style="left:'+x(a1)+'px;width:'+Math.max(3,x(new Date(+b1+DIA))-x(a1))+'px" title="'+tip+'"></span>';
+    else if(a1||b1)bar='<span class="r91-mk" style="left:'+x(a1||b1)+'px" title="'+tip+'"></span>';
+    h+='<div class="r91-r'+(g?' g':'')+'"><div class="r91-n" style="width:'+LEFT+'px;padding-left:'+(10+(nv-1)*16)+'px" title="'+esc(t.nome)+'">'+
+      (g?'<button type="button" class="r91-ch'+(ab?' ab':'')+'" data-i="'+i+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Recolher':'Expandir')+' '+esc(t.nome)+'">'+IC.ch+'</button>':'<span class="r91-esp"></span>')+
+      (cod?'<span class="cod">'+esc(cod)+'</span>':'')+'<span class="nm">'+esc(nome)+'</span></div><div class="r91-t" style="width:'+W+'px">'+bar+'</div></div>';
+    vis++;
+  }
+  var top=cx.scrollTop,left=cx.scrollLeft;
+  cx.innerHTML='<div class="r91-gw" style="width:'+(LEFT+W)+'px">'+lin+'<div class="r91-hd" style="height:40px"><div class="c0" style="width:'+LEFT+'px">Atividade</div><div class="tl" style="width:'+W+'px">'+hdA+hdM+'</div></div>'+h+'</div>';
+  cx.scrollTop=top;cx.scrollLeft=left;
+  gbox.querySelector(".r91-gcont").textContent=vis+" de "+l.length+" linhas";
+}
+gbox.addEventListener("click",function(e){
+  var c=e.target.closest(".r91-ch");if(c){var i=+c.dataset.i;if(ABERTOS[i])delete ABERTOS[i];else ABERTOS[i]=1;gantt();return;}
+  var g=e.target.closest("[data-g]");if(!g)return;var l=crono();ABERTOS={};
+  if(g.dataset.g==="abrir")l.forEach(function(t,i){if(i+1<l.length&&niv(l[i+1])>niv(t))ABERTOS[i]=1;});
+  gantt();
+});
+
+function tudo(){try{desenharBarra();if(!crono().length&&ABA!=="lista"){ABA="lista";}aplicarAba();}catch(e){console.error("[rev91-planejamento]",e);}}
+var _ris=window.renderImportStatus;if(typeof _ris==="function")window.renderImportStatus=function(){var r=_ris.apply(this,arguments);tudo();return r;};
+var _rc=window.renderCrono;if(typeof _rc==="function")window.renderCrono=function(){var r=_rc.apply(this,arguments);tudo();return r;};
+tudo();
+}catch(e){console.error("[rev91-planejamento]",e);}
 })();
 </script>
 </body>
