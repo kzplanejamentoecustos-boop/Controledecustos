@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev92</title>
+<title>Controle de Custos de Obra — Rev93</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev92 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev93 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -20221,7 +20221,7 @@ function lerXML(txt){
 /* "Curva de avanco" do P6 (Activity Usage Spreadsheet exportada para Excel): 5 linhas por atividade/WBS
    (BL Project, Period Actual, Cum BL, Cum Actual e Cum At Completion) e uma coluna por mes. Nao traz datas nem nivel:
    o nivel vem do agrupamento de linhas do Excel (outline) e as datas saem dos meses com avanco no "Cum Period At
-   Completion" (real ate a data de corte + previsto restante). Cada linha guarda pesoMes = parte do avanco em cada mes
+   Completion" (real ate a data de corte + previsto restante). Rev93: tambem aceita a curva so com "Period Actual" e "Remaining" (por periodo). Cada linha guarda pesoMes = parte do avanco em cada mes
    (soma 1) e peso = participacao no projeto; a redistribuicao usa esses pesos no lugar dos dias. */
 function ehCurvaP6(rows){for(var r=0;r<Math.min(rows.length,3);r++){if((rows[r]||[]).some(function(c){return /^spreadsheet field$/i.test(String(c).trim());}))return true;}return false;}
 function lerCurva(buf){
@@ -20251,6 +20251,10 @@ function lerCurva(buf){
   var lista=[],nAtv=0,proj=[];
   itens.forEach(function(it){
     var ac=serie(it,/^cum period at completion/),act=serie(it,/^cum period actual/),bl=serie(it,/^bl project/),cbl=serie(it,/^cum bl/);
+    // Rev93: curva exportada com campos por periodo (Period Actual + Remaining, sem os acumulados): monta os acumulados
+    var pAct=serie(it,/^period actual/),rem=serie(it,/^remaining/);
+    if(!ac&&(pAct||rem)){var sa=0;ac=meses.map(function(x,k){sa+=(pAct?pAct[k]:0)+(rem?rem[k]:0);return sa;});}
+    if(!act&&pAct){var sb=0;act=pAct.map(function(v){sb+=v;return sb;});}
     var per=[];
     if(ac)ac.forEach(function(v,k){per.push(Math.max(0,v-(k?ac[k-1]:0)));});
     var tot=per.reduce(function(a,b){return a+b;},0);
@@ -21215,7 +21219,7 @@ var abas=document.createElement("div");abas.id="r91-abas";abas.setAttribute("rol
 abas.innerHTML='<button type="button" role="tab" data-a="lista" class="on">'+IC.lista+'Lista</button><button type="button" role="tab" data-a="gantt">'+IC.gantt+'Gantt</button>';
 cb.parentNode.insertBefore(abas,cb);
 var gbox=document.createElement("div");gbox.className="box";gbox.id="r91-gantt";
-gbox.innerHTML='<div class="bh"><h3>Gráfico de Gantt</h3><span class="r91-gcont"></span><button type="button" class="r91-gb" data-g="abrir">Expandir tudo</button><button type="button" class="r91-gb" data-g="fechar">Recolher tudo</button></div><div class="r91-gs"></div>';
+gbox.innerHTML='<div class="bh"><h3>Gráfico de Gantt</h3><span class="r91-gcont"></span><span class="r93-zoom" role="group" aria-label="Zoom"><button type="button" data-z="0.6">Ano</button><button type="button" data-z="2" class="on">Mês</button><button type="button" data-z="7">Semana</button></span><button type="button" class="r91-gb" data-g="abrir">Expandir tudo</button><button type="button" class="r91-gb" data-g="fechar">Recolher tudo</button></div><div class="r91-gs"></div>';
 cb.parentNode.insertBefore(gbox,cb);
 var ABA="lista";
 abas.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;ABA=b.dataset.a;aplicarAba();});
@@ -21262,42 +21266,76 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")fecharMenu()
 
 // ---------- Gantt ----------
 var ABERTOS={},REF=null,PXD=2,LEFT=420,ROWH=30;
+// Rev93: Gantt no estilo MS Project / Primavera P6 - abre com todas as atividades expandidas ao importar; tabela com
+// ID, Nome, Duracao, Inicio, Termino e % (com grade); faixas da WBS por nivel; barra da atividade com a parte realizada
+// em azul e o restante em verde (vermelho se atrasada); barra de resumo preta com pontas; marcos em losango; linha de
+// Hoje; zoom (Ano/Mes/Semana); legenda. So desenha as linhas que aparecem na tela (leve com milhares de atividades).
+var COLS=280,IDW=86,RH=24,GV=[],GD=null,GPEND=0;
+function pctTxt(p){p=+p||0;if(p>1)p=p/100;var v=p*100;return (v>0&&v<100&&Math.round(v)===100?"99":(v>0&&v<1?"<1":Math.round(v)))+"%";}
+function durTxt(t,a,b,g){var d=+t.duracao||0;if((g||!d)&&a&&b)d=Math.round((b-a)/864e5)+1;return d?d+"d":"-";}
 function gantt(){
-  var cx=gbox.querySelector(".r91-gs"),l=crono();if(ABA!=="gantt"||!l.length){cx.innerHTML="";return;}
-  if(REF!==l){REF=l;ABERTOS={};}
+  var cx=gbox.querySelector(".r91-gs"),l=crono();if(ABA!=="gantt"||!l.length){cx.innerHTML="";GD=null;return;}
+  if(REF!==l){REF=l;ABERTOS={};l.forEach(function(t,i){if(i+1<l.length&&niv(l[i+1])>niv(t))ABERTOS[i]=1;});} // novo cronograma: tudo aberto
   var mn=Infinity,mx=-Infinity;l.forEach(function(t){var a=pd(t.inicio),b=pd(t.fim);if(a&&+a<mn)mn=+a;if(b&&+b>mx)mx=+b;if(a&&+a>mx)mx=+a;});
-  if(mn===Infinity){cx.innerHTML='<div class="r91-vz">O cronograma importado não tem datas para desenhar o Gantt.</div>';return;}
+  if(mn===Infinity){cx.innerHTML='<div class="r91-vz">O cronograma importado não tem datas para desenhar o Gantt.</div>';GD=null;return;}
   var d0=new Date(new Date(mn).getFullYear(),new Date(mn).getMonth(),1),d1=new Date(new Date(mx).getFullYear(),new Date(mx).getMonth()+1,1);
   var DIA=864e5,W=Math.round((d1-d0)/DIA*PXD);function x(d){return Math.round((d-d0)/DIA*PXD);}
-  // cabecalho: anos e meses
-  var hdA="",hdM="",lin="",MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  var hdA="",hdM="",lin="",MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"],SEM=PXD>=5;
+  if(SEM){ // zoom Semana: 1a linha = mes/ano, 2a linha = dia de cada segunda-feira
+    var sg=new Date(d0);sg.setDate(sg.getDate()+((8-sg.getDay())%7));
+    for(;sg<d1;sg=new Date(sg.getFullYear(),sg.getMonth(),sg.getDate()+7)){var xs=x(sg);hdM+='<span class="ms r93-sm" style="left:'+xs+'px;width:'+Math.round(7*PXD)+'px">'+("0"+sg.getDate()).slice(-2)+'</span>';lin+='<span class="r91-lin r93-ls" style="left:'+(LEFT+COLS+xs)+'px"></span>';}
+  }
   for(var m=new Date(d0);m<d1;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
     var n=new Date(m.getFullYear(),m.getMonth()+1,1),a=x(m),w=x(n)-a;
-    hdM+='<span class="ms" style="left:'+a+'px;width:'+w+'px">'+MES[m.getMonth()]+'</span>';lin+='<span class="r91-lin" style="left:'+(LEFT+a)+'px"></span>';
+    if(SEM){hdA+='<span class="an" style="left:'+a+'px;width:'+w+'px">'+MES[m.getMonth()]+"/"+m.getFullYear()+'</span>';lin+='<span class="r91-lin" style="left:'+(LEFT+COLS+a)+'px"></span>';continue;}
+    hdM+='<span class="ms" style="left:'+a+'px;width:'+w+'px">'+(w>=22?MES[m.getMonth()]:"")+'</span>';lin+='<span class="r91-lin" style="left:'+(LEFT+COLS+a)+'px"></span>';
     if(m.getMonth()===0||+m===+d0){var fa=new Date(m.getFullYear()+1,0,1);if(fa>d1)fa=d1;hdA+='<span class="an" style="left:'+a+'px;width:'+(x(fa)-a)+'px">'+m.getFullYear()+'</span>';}
   }
-  // linhas visiveis (grupos fechados escondem os filhos)
-  var h="",vis=0,fechadoAte=0;
-  for(var i=0;i<l.length;i++){
-    var t=l[i],nv=niv(t);
-    if(fechadoAte&&nv>fechadoAte)continue;fechadoAte=0;
-    var g=i+1<l.length&&niv(l[i+1])>nv,ab=!!ABERTOS[i];if(g&&!ab)fechadoAte=nv;
-    var nome=String(t.nome||""),cod="",mm=/^(\S+) - (.*)$/.exec(nome);if(mm&&/\d/.test(mm[1])){cod=mm[1];nome=mm[2];}
-    var a1=pd(t.inicio),b1=pd(t.fim),bar="";
-    var tip=esc(String(t.nome||"")+" ("+(t.inicio||"-")+" a "+(t.fim||"-")+")"+(t.status?" · "+t.status:""));
-    if(a1&&b1&&+b1>+a1)bar='<span class="r91-bar" style="left:'+x(a1)+'px;width:'+Math.max(3,x(new Date(+b1+DIA))-x(a1))+'px" title="'+tip+'"></span>';
-    else if(a1||b1)bar='<span class="r91-mk" style="left:'+x(a1||b1)+'px" title="'+tip+'"></span>';
-    h+='<div class="r91-r'+(g?' g':'')+'"><div class="r91-n" style="width:'+LEFT+'px;padding-left:'+(10+(nv-1)*16)+'px" title="'+esc(t.nome)+'">'+
-      (g?'<button type="button" class="r91-ch'+(ab?' ab':'')+'" data-i="'+i+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Recolher':'Expandir')+' '+esc(t.nome)+'">'+IC.ch+'</button>':'<span class="r91-esp"></span>')+
-      (cod?'<span class="cod">'+esc(cod)+'</span>':'')+'<span class="nm">'+esc(nome)+'</span></div><div class="r91-t" style="width:'+W+'px">'+bar+'</div></div>';
-    vis++;
-  }
+  var hoje=getToday(),hx=(hoje>=d0&&hoje<d1)?x(new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())):-1;
+  if(hx>=0){lin+='<span class="r93-hoje" style="left:'+(LEFT+COLS+hx)+'px"></span>';hdM+='<span class="r93-hj" style="left:'+hx+'px">Hoje</span>';}
+  GV=[];var fechadoAte=0; // linhas visiveis (grupos fechados escondem os filhos)
+  for(var i=0;i<l.length;i++){var nv=niv(l[i]);if(fechadoAte&&nv>fechadoAte)continue;fechadoAte=0;var g=i+1<l.length&&niv(l[i+1])>nv;if(g&&!ABERTOS[i])fechadoAte=nv;GV.push({i:i,g:g});}
+  GD={x:x,DIA:DIA,W:W,hx:hx,hoje:hoje};
   var top=cx.scrollTop,left=cx.scrollLeft;
-  cx.innerHTML='<div class="r91-gw" style="width:'+(LEFT+W)+'px">'+lin+'<div class="r91-hd" style="height:40px"><div class="c0" style="width:'+LEFT+'px">Atividade</div><div class="tl" style="width:'+W+'px">'+hdA+hdM+'</div></div>'+h+'</div>';
+  cx.innerHTML='<div class="r91-gw r93-pp" style="width:'+(LEFT+COLS+W)+'px">'+lin+
+    '<div class="r91-hd" style="height:40px"><div class="c0" style="width:'+LEFT+'px"><span class="r93-id">ID</span><span>Nome da atividade</span></div>'+
+    '<div class="r93-cols"><span class="du">Duração</span><span>Início</span><span>Término</span><span class="p">% concl.</span></div>'+
+    '<div class="tl" style="width:'+W+'px">'+hdA+hdM+'</div></div>'+
+    '<div class="r93-corpo" style="height:'+(GV.length*RH)+'px"></div></div>';
   cx.scrollTop=top;cx.scrollLeft=left;
-  gbox.querySelector(".r91-gcont").textContent=vis+" de "+l.length+" linhas";
+  if(!cx._r93){cx._r93=1;cx.addEventListener("scroll",function(){if(GPEND)return;GPEND=requestAnimationFrame(function(){GPEND=0;pintarGantt();});});}
+  pintarGantt();
+  gbox.querySelector(".r91-gcont").textContent=GV.length+" de "+l.length+" linhas";
+  if(!gbox.querySelector(".r93-leg"))gbox.insertAdjacentHTML("beforeend",'<div class="r93-leg"><span><i class="lb" style="background:#1d4ed8"></i>Realizado</span><span><i class="lb" style="background:#22c55e"></i>Restante</span><span><i class="lb" style="background:#ef4444"></i>Restante atrasado</span><span><i class="lr"></i>Resumo (WBS)</span><span><i class="lm"></i>Marco</span><span><i class="lh"></i>Hoje</span></div>');
+}
+function pintarGantt(){
+  var cx=gbox.querySelector(".r91-gs"),corpo=cx.querySelector(".r93-corpo"),l=crono();if(!corpo||!GD)return;
+  var x=GD.x,DIA=GD.DIA,W=GD.W,ini=Math.max(0,Math.floor((cx.scrollTop-40)/RH)-20),fim=Math.min(GV.length,Math.ceil((cx.scrollTop+cx.clientHeight)/RH)+20),h="";
+  for(var k=ini;k<fim;k++){
+    var i=GV[k].i,tem=GV[k].g,t=l[i],nv=niv(t),ab=!!ABERTOS[i],g=tem||(t.origem==="P6"&&!t.codigo); // P6: linha sem codigo = WBS (resumo)
+    var nome=String(t.nome||""),cod="",mm=/^(\S+) - (.*)$/.exec(nome);if(mm&&/\d/.test(mm[1])){cod=mm[1];nome=mm[2];}
+    var a1=pd(t.inicio),b1=pd(t.fim),bar="",p=+t.pct||0;if(p>1)p=p/100;p=Math.max(0,Math.min(1,p));
+    var tip=esc((cod?cod+" - ":"")+nome+"\n"+(t.inicio||"-")+" a "+(t.fim||"-")+" · "+pctTxt(p)+(t.status?" · "+t.status:""));
+    if(a1&&b1&&+b1>+a1){
+      var bl=x(a1),bw=Math.max(3,x(new Date(+b1+DIA))-bl);
+      if(g)bar='<span class="r93-rs" style="left:'+bl+'px;width:'+bw+'px" title="'+tip+'"></span>';
+      else{var resto=t.status==="Atrasado"||(p<1&&b1<GD.hoje)?"#ef4444":"#22c55e";
+        bar='<span class="r93-ba" style="left:'+bl+'px;width:'+bw+'px;background:'+resto+'" title="'+tip+'"><i style="width:'+(p*100)+'%"></i></span>'+
+          (bw<W-60?'<span class="r93-bt" style="left:'+(bl+bw+5)+'px">'+pctTxt(p)+'</span>':'');}
+    }else if(a1||b1)bar='<span class="r93-mk'+(p>=1?' ok':'')+'" style="left:'+x(a1||b1)+'px" title="'+tip+'"></span>'+'<span class="r93-bt" style="left:'+(x(a1||b1)+9)+'px">'+esc(a1?t.inicio:t.fim)+'</span>';
+    var pad=tem?8+(nv-1)*12:8+(nv-1)*12+18;
+    h+='<div class="r91-r r93-row'+(g?' g n'+Math.min(nv,5):'')+'" style="top:'+(k*RH)+'px">'+
+      '<div class="r91-n" style="width:'+LEFT+'px" title="'+esc(t.nome)+'"><span class="r93-id">'+esc(cod)+'</span>'+
+      '<span class="r93-nm" style="padding-left:'+pad+'px">'+
+      (tem?'<button type="button" class="r91-ch'+(ab?' ab':'')+'" data-i="'+i+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Recolher':'Expandir')+' '+esc(t.nome)+'">'+IC.ch+'</button>':'')+
+      '<span class="nm">'+esc(nome)+'</span></span></div>'+
+      '<div class="r93-cols"><span class="du">'+durTxt(t,a1,b1,g)+'</span><span>'+esc(t.inicio||"-")+'</span><span>'+esc(t.fim||"-")+'</span><span class="p">'+pctTxt(p)+'</span></div>'+
+      '<div class="r91-t" style="width:'+W+'px">'+bar+'</div></div>';
+  }
+  corpo.innerHTML=h;
 }
 gbox.addEventListener("click",function(e){
+  var z=e.target.closest("[data-z]");if(z){PXD=+z.dataset.z;gbox.querySelectorAll("[data-z]").forEach(function(b){b.classList.toggle("on",b===z);});var cz=gbox.querySelector(".r91-gs");gantt();cz.scrollLeft=GD&&GD.hx>=0?Math.max(0,GD.hx-(cz.clientWidth-LEFT-COLS)/2):0;return;}
   var c=e.target.closest(".r91-ch");if(c){var i=+c.dataset.i;if(ABERTOS[i])delete ABERTOS[i];else ABERTOS[i]=1;gantt();return;}
   var g=e.target.closest("[data-g]");if(!g)return;var l=crono();ABERTOS={};
   if(g.dataset.g==="abrir")l.forEach(function(t,i){if(i+1<l.length&&niv(l[i+1])>niv(t))ABERTOS[i]=1;});
@@ -21335,7 +21373,7 @@ body.modo-view #r91-barra .r92-passo{display:none}
 #crono-box .bh h3{flex:1}
 #crono-box .bh #r91-abas,#r91-gantt .bh #r91-abas{margin:0;padding:2px}
 #crono-box .bh #r91-abas button,#r91-gantt .bh #r91-abas button{padding:5px 13px;font-size:12.5px}
-#sec2.r91-tem #crono-box .tw,#sec2.r91-tem .r91-gs{max-height:max(320px,calc(100vh - 300px))}
+#sec2.r91-tem #crono-box .tw{max-height:max(320px,calc(100vh - 300px))}#sec2.r91-tem .r91-gs{max-height:max(320px,calc(100vh - 330px))}
 @media(max-width:1200px){#r91-barra .r92-meio{flex-wrap:wrap;gap:8px 12px}#r91-barra .r92-sep{display:none}}
 @media(max-width:900px){#r91-barra .r92-meio{width:100%}}
 </style>
@@ -21382,5 +21420,64 @@ tudo();
 }catch(e){console.error("[rev92-planejamento]",e);}
 })();
 </script>
+<style id="rev93-gantt">
+/* Rev93: Gantt no estilo MS Project / Primavera P6 (tabela com grade, faixas da WBS, barras realizado/restante,
+   resumo preto com pontas, marcos em losango, Hoje, zoom e legenda). Visual apenas. */
+.r93-pp{font-family:Segoe UI,system-ui,sans-serif}
+.r93-pp .r91-hd{border-bottom:1px solid #cbd5e1;background:#eef2f7}
+.r93-pp .r91-hd .c0{display:flex;align-items:flex-end;padding:0;background:#eef2f7;border-right:1px solid #cbd5e1}
+.r93-pp .r91-hd .c0>span{padding:0 8px 6px;box-sizing:border-box;font-size:11px;font-weight:700;color:#334155}
+.r93-pp .r91-hd .c0 .r93-id{width:86px;flex:none;border-right:1px solid #cbd5e1;align-self:stretch;display:flex;align-items:flex-end}
+.r93-pp .r91-hd .tl{background:#eef2f7}
+.r93-pp .r91-hd .an{border-left:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;color:#1e293b}
+.r93-pp .r91-hd .ms{border-left:1px solid #cbd5e1;color:#334155;text-align:center;padding-left:0}
+.r93-pp .r91-hd .ms.r93-sm{text-align:left;padding-left:3px}
+.r93-pp .r93-cols{position:sticky;left:420px;z-index:2;display:flex;flex:none;width:280px;background:#fff;border-right:1px solid #94a3b8;box-sizing:border-box;font-size:11.5px;color:#1e293b;align-items:stretch}
+.r93-pp .r93-cols span{width:78px;padding:0 6px;box-sizing:border-box;white-space:nowrap;border-left:1px solid #e2e8f0;display:flex;align-items:center}
+.r93-pp .r93-cols span.du{width:58px;justify-content:flex-end}
+.r93-pp .r93-cols span.p{width:66px;justify-content:flex-end}
+.r93-pp .r91-hd .r93-cols{background:#eef2f7;font-weight:700;color:#334155;font-size:11px;z-index:5}
+.r93-pp .r91-hd .r93-cols span{align-items:flex-end;padding-bottom:6px;border-left-color:#cbd5e1}
+.r93-corpo{position:relative}
+.r93-row{position:absolute;left:0;right:0;height:24px;display:flex;border-bottom:1px solid #eef0f3;box-sizing:border-box;background:#fff}
+.r93-row .r91-n{padding:0!important;gap:0;font-size:11.5px;border-right:0;align-items:stretch}
+.r93-row .r93-id{width:86px;flex:none;padding:0 6px;box-sizing:border-box;border-right:1px solid #e2e8f0;font:500 11px/24px Consolas,monospace;color:#334155;overflow:hidden;text-overflow:ellipsis}
+.r93-row .r93-nm{flex:1;min-width:0;display:flex;align-items:center;gap:3px;box-sizing:border-box;padding-right:8px}
+.r93-row .r91-ch{width:16px;height:16px}
+.r93-row:hover,.r93-row:hover .r91-n,.r93-row:hover .r93-cols{background-color:#e0ecff!important}
+/* faixas da WBS (como no P6): cor por nivel em toda a linha */
+.r93-row.g{font-weight:700}
+.r93-row.g .r93-nm .nm{color:#0f172a;font-weight:700}
+.r93-row.g.n1,.r93-row.g.n1 .r91-n,.r93-row.g.n1 .r93-cols{background:#c9d7ea}
+.r93-row.g.n2,.r93-row.g.n2 .r91-n,.r93-row.g.n2 .r93-cols{background:#d9e4f1}
+.r93-row.g.n3,.r93-row.g.n3 .r91-n,.r93-row.g.n3 .r93-cols{background:#e5edf6}
+.r93-row.g.n4,.r93-row.g.n4 .r91-n,.r93-row.g.n4 .r93-cols{background:#eef3f9}
+.r93-row.g.n5,.r93-row.g.n5 .r91-n,.r93-row.g.n5 .r93-cols{background:#f4f7fb}
+.r93-row .r91-t{position:relative}
+/* barra da atividade: realizado (azul) + restante (verde / vermelho atrasado) */
+.r93-ba{position:absolute;top:6px;height:11px;border-radius:1px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.18);overflow:hidden;min-width:3px}
+.r93-ba i{display:block;height:100%;background:#1d4ed8}
+/* barra de resumo (WBS): preta com pontas, como no Project/P6 */
+.r93-rs{position:absolute;top:8px;height:6px;background:#111827;min-width:3px}
+.r93-rs:before,.r93-rs:after{content:"";position:absolute;top:4px;border:5px solid transparent;border-top:6px solid #111827}
+.r93-rs:before{left:-5px}.r93-rs:after{right:-5px}
+.r93-mk{position:absolute;top:6px;width:10px;height:10px;background:#111827;transform:rotate(45deg);margin-left:-5px}
+.r93-mk.ok{background:#1d4ed8}
+.r93-bt{position:absolute;top:5px;font-size:10.5px;color:#475569;white-space:nowrap;line-height:14px}
+.r93-hoje{position:absolute;top:20px;bottom:0;width:0;border-left:2px dashed #f97316;z-index:3;pointer-events:none}
+.r91-hd .r93-hj{position:absolute;top:3px;transform:translateX(-50%);background:#f97316;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;line-height:14px;z-index:2}
+.r93-pp .r91-lin{background:#eef0f3;z-index:1}
+.r91-lin.r93-ls{background:#f6f7f9}
+.r93-zoom{display:inline-flex;gap:2px;background:#e2e8f0;border-radius:8px;padding:2px}
+.r93-zoom button{all:unset;font-size:12px;font-weight:600;color:#475569;padding:4px 10px;border-radius:6px;cursor:pointer}
+.r93-zoom button.on{background:#fff;color:#1e3a5f;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.r93-zoom button:focus-visible{outline:2px solid #1d4ed8}
+.r93-leg{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 4px 0;font-size:11.5px;color:#475569}
+.r93-leg span{display:inline-flex;align-items:center;gap:6px}
+.r93-leg .lb{width:22px;height:10px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(15,23,42,.18)}
+.r93-leg .lr{width:22px;height:5px;background:#111827;display:inline-block;position:relative}
+.r93-leg .lm{width:9px;height:9px;background:#111827;transform:rotate(45deg);display:inline-block;margin:0 3px}
+.r93-leg .lh{width:0;height:12px;border-left:2px dashed #f97316;display:inline-block;margin:0 4px}
+</style>
 </body>
 </html>
