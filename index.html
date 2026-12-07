@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev91</title>
+<title>Controle de Custos de Obra — Rev92</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev91 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev92 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -21309,6 +21309,77 @@ var _ris=window.renderImportStatus;if(typeof _ris==="function")window.renderImpo
 var _rc=window.renderCrono;if(typeof _rc==="function")window.renderCrono=function(){var r=_rc.apply(this,arguments);tudo();return r;};
 tudo();
 }catch(e){console.error("[rev91-planejamento]",e);}
+})();
+</script>
+<style id="rev92-planejamento">
+/* Rev92 - Planejamento mais limpo (opcao A "faixa unica"): com cronograma importado, o cabecalho com os 3 passos
+   e os 5 cartoes de indicadores saem; avanco e contagens entram na propria barra do arquivo, com uma linha de
+   "proximo passo". Lista/Gantt sobem para o cabecalho da tabela e a tabela ocupa o resto da tela.
+   Sem cronograma, a tela de importacao continua igual. So visual: nao grava nada em S.
+   Para voltar ao visual da Rev91, apague este bloco e o <script id="rev92-planejamento-js">. */
+#sec2.r91-tem #r88-topo,#sec2.r91-tem #r88-kpis{display:none!important}
+#sec2.r91-tem #r91-barra{padding:10px 14px;gap:14px}
+#r91-barra .r92-meio{display:flex;align-items:center;gap:14px;flex:none}
+#r91-barra .r92-av{display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;white-space:nowrap}
+#r91-barra .r92-av b{font-size:15px;color:#1e3a5f}
+#r91-barra .r92-av .bar{width:90px;height:6px;border-radius:4px;background:#e2e8f0;overflow:hidden}
+#r91-barra .r92-av .bar i{display:block;height:100%;background:#1e3a5f}
+#r91-barra .r92-sep{width:1px;align-self:stretch;background:#e2e8f0}
+#r91-barra .r92-c{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#475569;white-space:nowrap}
+#r91-barra .r92-c i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#r91-barra .r92-c b{color:#0f172a;font-size:13px}
+#r91-barra .tx .r92-passo{display:block;font-size:11.5px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#r91-barra .tx .r92-passo em{font-style:normal;color:#1d4ed8;font-weight:600}
+body.modo-view #r91-barra .r92-passo{display:none}
+#crono-box .bh,#r91-gantt .bh{display:flex;align-items:center;gap:8px}
+#crono-box .bh h3{flex:1}
+#crono-box .bh #r91-abas,#r91-gantt .bh #r91-abas{margin:0;padding:2px}
+#crono-box .bh #r91-abas button,#r91-gantt .bh #r91-abas button{padding:5px 13px;font-size:12.5px}
+#sec2.r91-tem #crono-box .tw,#sec2.r91-tem .r91-gs{max-height:max(320px,calc(100vh - 300px))}
+@media(max-width:1200px){#r91-barra .r92-meio{flex-wrap:wrap;gap:8px 12px}#r91-barra .r92-sep{display:none}}
+@media(max-width:900px){#r91-barra .r92-meio{width:100%}}
+</style>
+<script id="rev92-planejamento-js">
+(function(){
+try{
+var sec=document.getElementById("sec2"),cb=document.getElementById("crono-box"),gb=document.getElementById("r91-gantt"),abas=document.getElementById("r91-abas");
+if(!sec||!cb||!abas)return;
+function resumo(){ // mesma conta dos cartoes da Rev88 (so as atividades, sem as linhas de agrupamento)
+  var l=Array.isArray(S.cronograma)?S.cronograma:[],c={tot:l.length,folhas:0,conc:0,and:0,atr:0,nao:0,pct:0};
+  l.forEach(function(t,i){var p=l[i+1];if(p&&p.nivel>t.nivel)return;c.folhas++;
+    var s=String(t.status||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+    if(/conclu/.test(s))c.conc++;else if(/andamento/.test(s))c.and++;else if(/atras/.test(s))c.atr++;else c.nao++;
+    var x=+t.pct||0;if(x>1)x=x/100;c.pct+=x;});
+  c.av=c.folhas?Math.round(c.pct/c.folhas*100):0;return c;
+}
+function vinculadas(){return (S.indiretoData||[]).filter(function(it){return it&&Array.isArray(it.cronoVinc)&&it.cronoVinc.length;}).length;}
+function chip(cor,n,t,tip){return '<span class="r92-c"'+(tip?' title="'+tip+'"':'')+'><i style="background:'+cor+'"></i><b>'+n+'</b> '+t+'</span>';}
+function faixa(){
+  var barra=document.getElementById("r91-barra");if(!barra||!sec.classList.contains("r91-tem"))return;
+  var c=resumo(),nv=vinculadas(),co=S.cronogramaOrigem||{},em=co.em?new Date(co.em):null;
+  var tx=barra.querySelector(".tx"),sp=tx&&tx.querySelector(":scope>span");
+  if(sp){ // a data da importacao passa para a dica (passar o mouse)
+    sp.innerHTML=sp.innerHTML.replace(/ · importado em [^·<]*?(?= ·|$)/,"");
+    if(em&&!isNaN(em))sp.title=(co.arquivo||"")+" — importado em "+em.toLocaleDateString("pt-BR");
+  }
+  if(tx&&!tx.querySelector(".r92-passo")){
+    var passo=nv?'Próximo passo: <em>redistribuir pelo cronograma</em> (mantém os meses com Real do Razão)':'Próximo passo: <em>vincular as linhas de custo</em> às atividades (em Editar item)';
+    tx.insertAdjacentHTML("beforeend",'<span class="r92-passo" title="1. Importar o cronograma  ›  2. Vincular as linhas de custo (Editar item)  ›  3. Redistribuir pelo cronograma">'+passo+'</span>');
+  }
+  var meio=barra.querySelector(".r92-meio");if(!meio){meio=document.createElement("div");meio.className="r92-meio";barra.insertBefore(meio,barra.querySelector(".r91-nova"));}
+  meio.innerHTML='<span class="r92-av" title="Avanço médio: média simples das atividades">Avanço <b>'+c.av+'%</b><span class="bar"><i style="width:'+Math.min(100,c.av)+'%"></i></span></span><span class="r92-sep"></span>'+
+    chip("#64748b",c.folhas,"atividades",c.tot+" linhas no cronograma")+chip("#16a34a",c.conc,"concluídas")+chip("#2563eb",c.and,"em andamento")+chip("#dc2626",c.atr,"atrasadas",c.nao+" não iniciadas");
+}
+function posAbas(){ // Lista/Gantt no cabecalho da caixa visivel
+  var alvo=sec.classList.contains("r91-aba-gantt")&&gb?gb.querySelector(".bh"):cb.querySelector(".bh");
+  if(alvo&&abas.parentNode!==alvo)alvo.appendChild(abas);
+}
+function tudo(){try{faixa();posAbas();}catch(e){console.error("[rev92-planejamento]",e);}}
+abas.addEventListener("click",function(){setTimeout(posAbas,0);});
+var _ris=window.renderImportStatus;if(typeof _ris==="function")window.renderImportStatus=function(){var r=_ris.apply(this,arguments);tudo();return r;};
+var _rc=window.renderCrono;if(typeof _rc==="function")window.renderCrono=function(){var r=_rc.apply(this,arguments);tudo();return r;};
+tudo();
+}catch(e){console.error("[rev92-planejamento]",e);}
 })();
 </script>
 </body>
