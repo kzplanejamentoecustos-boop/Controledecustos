@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev93</title>
+<title>Controle de Custos de Obra — Rev94</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev93 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev94 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -21479,5 +21479,136 @@ tudo();
 .r93-leg .lm{width:9px;height:9px;background:#111827;transform:rotate(45deg);display:inline-block;margin:0 3px}
 .r93-leg .lh{width:0;height:12px;border-left:2px dashed #f97316;display:inline-block;margin:0 4px}
 </style>
+<style id="rev94-botoes">
+/* Rev94 - Botoes no modelo "Solido corporativo" (opcao B, estilo IBM Carbon): botoes cheios e retos, cor por funcao
+   (azul-marinho = principal, cinza = comum, verde-azulado = cronograma, verde = Excel, vermelho = excluir, ambar = atencao,
+   contorno = acao menos importante) e icones desenhados no lugar dos emojis. So visual: mesmos botoes, textos e cliques.
+   A funcao de cada botao e marcada pelo <script id="rev94-botoes-js"> (classes r94-*). Para voltar, apague os dois blocos. */
+body:not(#r94a):not(#r94b) .btn.r94,body:not(#r94a):not(#r94b) #hdr .btn.r94,body:not(#r94a):not(#r94b) .ctl-btn.r94{
+  align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 14px!important;border-radius:4px!important;
+  font:600 12.5px "Segoe UI",system-ui,-apple-system,sans-serif!important;letter-spacing:0!important;line-height:1.2!important;
+  border:1px solid transparent!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;filter:none!important;
+  transform:none!important;transition:background-color .12s,color .12s,border-color .12s!important;white-space:nowrap;box-sizing:border-box}
+/* display sem prioridade: botao escondido (display:none no proprio botao, modo leitura etc.) continua escondido */
+:where(.btn.r94,.ctl-btn.r94){display:inline-flex}
+body:not(#r94a):not(#r94b) .btn.r94.b-sm{min-height:28px;padding:0 10px!important;font-size:12px!important}
+body:not(#r94a):not(#r94b) .btn.r94::before,body:not(#r94a):not(#r94b) .btn.r94::after,body:not(#r94a):not(#r94b) .ctl-btn.r94::before,body:not(#r94a):not(#r94b) .ctl-btn.r94::after{content:none!important;display:none!important}
+body:not(#r94a):not(#r94b) .btn.r94:hover,body:not(#r94a):not(#r94b) .btn.r94:active{transform:none!important;filter:none!important}
+body:not(#r94a):not(#r94b) .btn.r94:focus-visible,body:not(#r94a):not(#r94b) .ctl-btn.r94:focus-visible{outline:2px solid #fff!important;outline-offset:-4px!important;box-shadow:0 0 0 2px #1d4ed8!important}
+.r94 .r94i{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.r94.b-sm .r94i{width:14px;height:14px}
+/* cores por funcao (vencem as cores escritas direto no botao) */
+body:not(#r94a):not(#r94b) .btn.r94-sec{background:#475569!important;color:#fff!important}
+body:not(#r94a):not(#r94b) .btn.r94-sec:hover{background:#334155!important}
+body:not(#r94a):not(#r94b) .btn.r94-pri{background:#1e3a5f!important;color:#fff!important}
+body:not(#r94a):not(#r94b) .btn.r94-pri:hover{background:#0f2744!important}
+body:not(#r94a):not(#r94b) .btn.r94-pri .r94i{color:#fdb913}
+body:not(#r94a):not(#r94b) .btn.r94-xls{background:#15803d!important;color:#fff!important}
+body:not(#r94a):not(#r94b) .btn.r94-xls:hover{background:#166534!important}
+body:not(#r94a):not(#r94b) .btn.r94-cro{background:#0f766e!important;color:#fff!important}
+body:not(#r94a):not(#r94b) .btn.r94-cro:hover{background:#115e59!important}
+body:not(#r94a):not(#r94b) .btn.r94-dan{background:#dc2626!important;color:#fff!important}
+body:not(#r94a):not(#r94b) .btn.r94-dan:hover{background:#b91c1c!important}
+body:not(#r94a):not(#r94b) .btn.r94-dter{background:#fff!important;color:#b91c1c!important;border-color:#dc2626!important}
+body:not(#r94a):not(#r94b) .btn.r94-dter:hover{background:#fef2f2!important}
+body:not(#r94a):not(#r94b) .btn.r94-ave{background:#b45309!important;color:#fff!important}
+body:not(#r94a):not(#r94b) .btn.r94-ave:hover{background:#92400e!important}
+body:not(#r94a):not(#r94b) .btn.r94-esp{background:#6d28d9!important;color:#fff!important}
+body:not(#r94a):not(#r94b) .btn.r94-esp:hover{background:#5b21b6!important}
+body:not(#r94a):not(#r94b) .btn.r94-ter{background:#fff!important;color:#1e3a5f!important;border-color:#1e3a5f!important}
+body:not(#r94a):not(#r94b) .btn.r94-ter:hover{background:#eef2f7!important}
+body:not(#r94a):not(#r94b) .btn.r94:disabled,body:not(#r94a):not(#r94b) .btn.r94[disabled]{background:#cbd5e1!important;color:#94a3b8!important;border-color:transparent!important;cursor:not-allowed;opacity:1!important}
+/* cabecalho (fundo azul-marinho): botoes cheios translucidos */
+body:not(#r94a):not(#r94b) #hdr .btn.r94,body:not(#r94a):not(#r94b) .ctl-btn.r94,body:not(#r94a):not(#r94b) :is(.modal,#av-modal) .mh .btn.r94{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:transparent!important;min-height:30px}
+body:not(#r94a):not(#r94b) #hdr .btn.r94:hover,body:not(#r94a):not(#r94b) .ctl-btn.r94:hover,body:not(#r94a):not(#r94b) :is(.modal,#av-modal) .mh .btn.r94:hover{background:rgba(255,255,255,.24)!important}
+body:not(#r94a):not(#r94b) #hdr .btn.r94 .r94i,body:not(#r94a):not(#r94b) .ctl-btn.r94 .r94i{color:#fff}
+/* botoes das revisoes novas (Planejamento e Gantt) no mesmo modelo */
+.r91-bt{border-radius:4px!important;height:32px!important;font-size:12.5px!important}
+.r91-bt.exc{background:#dc2626!important;color:#fff!important;border-color:transparent!important}
+.r91-bt.exc:hover{background:#b91c1c!important}
+.r91-bt.exc svg{color:#fff}
+.r91-gb{border-radius:4px!important;border-color:#1e3a5f!important;color:#1e3a5f!important;padding:6px 12px!important}
+.r91-gb:hover{background:#eef2f7!important}
+.r88-btn{border-radius:4px!important}
+#r91-abas,#r91-abas button,.r93-zoom,.r93-zoom button{border-radius:4px!important}
+</style>
+<script id="rev94-botoes-js">
+/* Rev94: marca a funcao de cada botao (.btn, cabecalho e Menu) pela classe, pela cor escrita no botao e pelo texto,
+   e troca o emoji do inicio do texto por um icone desenhado. Botoes criados depois (janelas, tabelas) tambem sao
+   tratados. Nao muda texto, clique nem permissao. */
+(function(){
+try{
+var P={mais:'<path d="M12 5v14M5 12h14"/>',salvar:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',olho:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ ajuda:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',lixo:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ cadeado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',aberto:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',nuvem:'<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>',
+ baixar:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',subir:'<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+ copiar:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',lapis:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ xls:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l4 5M13 13l-4 5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ voltar:'<path d="M19 12H5M11 6l-6 6 6 6"/>',seta:'<path d="M6 9l6 6 6-6"/>',barras:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',desfazer:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+ alerta:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h.01"/>',balanca:'<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',pasta:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ limpar:'<path d="M14 4l6 6M4 20l7-7M9 11l4 4-3 5H5l-1-1z"/>',pino:'<path d="M12 17v5M8 3h8l-1 6 3 3H6l3-3z"/>',engrenagem:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ trocar:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',imagem:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',etiqueta:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+ video:'<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',sino:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ imprimir:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',buscar:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',ok:'<path d="M5 12l5 5 9-10"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14-5L4 8M4 13a8 8 0 0 0 14 5l2-2"/><path d="M4 3v5h5M20 21v-5h-5"/>',pessoas:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.7"/>',
+ caixa:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',play:'<path d="M7 4l13 8-13 8z"/>',grafico:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',predio:'<path d="M4 21V5l8-3v19M12 9h8v12M8 8h.01M8 12h.01M8 16h.01M16 13h.01M16 17h.01M2 21h20"/>',
+ recibo:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',estrela:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
+var E={"➕":"mais","💾":"salvar","👁":"olho","👀":"olho","❓":"ajuda","❔":"ajuda","✕":"x","✖":"x","❌":"x","📄":"doc","📃":"doc","📑":"doc","🔗":"link","🗑":"lixo","☰":"menu","🔒":"cadeado","🔐":"cadeado","🔓":"aberto",
+ "☁":"nuvem","📥":"baixar","⬇":"baixar","📤":"subir","⬆":"subir","📋":"copiar","✎":"lapis","✏":"lapis","📝":"lapis","🖊":"lapis","📅":"cal","📆":"cal","🗓":"cal","←":"voltar","⬅":"voltar","▼":"seta","▾":"seta","📊":"barras",
+ "↺":"desfazer","↶":"desfazer","↩":"desfazer","⚠":"alerta","⚖":"balanca","📁":"pasta","📂":"pasta","🗂":"pasta","🧹":"limpar","📌":"pino","📍":"pino","⚙":"engrenagem","🔧":"engrenagem","🛠":"engrenagem","⇄":"trocar","🔀":"trocar","🖼":"imagem",
+ "🏷":"etiqueta","🎬":"video","🎥":"video","💬":"chat","🔔":"sino","🖨":"imprimir","🔍":"buscar","🔎":"buscar","✔":"ok","✓":"ok","✅":"ok","☑":"ok","🔄":"sync","↻":"sync","🔃":"sync","👥":"pessoas","👤":"pessoas","📦":"caixa",
+ "▶":"play","📈":"grafico","📉":"grafico","🧮":"calc","🏗":"predio","🏢":"predio","🧾":"recibo","⭐":"estrela","★":"estrela","ℹ":"info","💡":"info","📎":"link"};
+var NOME={mais:"Adicionar",salvar:"Salvar",olho:"Mostrar",ajuda:"Ajuda",x:"Fechar",lixo:"Excluir",lapis:"Editar",engrenagem:"Opções",copiar:"Copiar",cadeado:"Travar",link:"Vínculo"};
+var RX=/^(\s*)((?:\p{Extended_Pictographic}|[←-⇿⌀-⏿■-◿☀-➿⬀-⯿ℹ])(?:️|︎|‍\p{Extended_Pictographic})*)\s*/u;
+function svg(k){return '<svg class="r94i" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';}
+function corDe(b){var s=(b.getAttribute("style")||"").replace(/\s/g,"").toLowerCase(),m=s.match(/(?:^|;)background(?:-color)?:([^;!]+)/);return m?m[1]:"";}
+function funcao(b){
+  var c=b.classList,t=(b.textContent||"").toLowerCase(),bg=corDe(b);
+  if(/^\s*novo item/.test(t))return "pri"; // como no modelo escolhido: Novo item e a acao principal da barra da aba
+  if(/^\s*nova coluna de saldo/.test(t))return "sec";
+  if(/^\s*ocultar\s*\/\s*reexibir/.test(t))return "ter";
+  if(/excel|\.xlsx/.test(t)||c.contains("b-green")||/#15803d|#16a34a|#059669|#166534|rgb\(21,128,61\)|rgb\(22,163,74\)/.test(bg))return "xls";
+  if(c.contains("b-red")||/#dc2626|#b91c1c|#ef4444|#991b1b|rgb\(220,38,38\)|rgb\(185,28,28\)/.test(bg))return "dan";
+  if(/#fee2e2|#fef2f2|#fecaca/.test(bg))return "dter";
+  if(/#0f766e|#0d9488|#115e59|rgb\(15,118,110\)/.test(bg))return "cro";
+  if(/#f59e0b|#ea580c|#b45309|#d97706|#c2410c/.test(bg)||c.contains("b-orange"))return "ave";
+  if(/#7c3aed|#6d28d9/.test(bg)||c.contains("b-purple"))return "esp";
+  if(c.contains("b-blue")||c.contains("b-pri")||/#1e3a5f|#1e40af|#0369a1|#1d4ed8|#2563eb|#17304f/.test(bg))return "pri";
+  if(c.contains("b-outline")||/^(#fff|#ffffff|white|#f8fafc|#f0fdf4|#e2e8f0|#f1f5f9|transparent)$/.test(bg))return "ter";
+  return "sec";
+}
+function iconizar(b){
+  var w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,null),n,tem=false;
+  while((n=w.nextNode())){
+    if(!n.nodeValue.trim())continue;
+    var m=RX.exec(n.nodeValue);
+    if(m){var k=E[m[2].replace(/[️︎]/g,"")]||E[m[2]];n.nodeValue=n.nodeValue.slice(m[0].length);
+      if(k){var tmp=document.createElement("span");tmp.innerHTML=svg(k);n.parentNode.insertBefore(tmp.firstChild,n);tem=k;}}
+    break;
+  }
+  // seta no fim ("Ocultar/Reexibir ▾")
+  var txt=[].slice.call(b.childNodes).filter(function(x){return x.nodeType===3&&x.nodeValue.trim();}),u=txt[txt.length-1];
+  if(u&&/\s*[▾▼]\s*$/.test(u.nodeValue)){u.nodeValue=u.nodeValue.replace(/\s*[▾▼]\s*$/,"");b.insertAdjacentHTML("beforeend",svg("seta"));}
+  if(!b.textContent.trim()&&tem&&!b.getAttribute("aria-label"))b.setAttribute("aria-label",b.getAttribute("title")||NOME[tem]||"");
+}
+function tratar(b){
+  if(b.dataset.r94)return;b.dataset.r94="1";
+  try{iconizar(b);}catch(e){}
+  [].slice.call(b.classList).forEach(function(c){if(/^r94-/.test(c))b.classList.remove(c);});
+  b.classList.add("r94","r94-"+funcao(b));
+}
+var SEL=".btn,#hdr button,.ctl-btn";
+function varrer(){document.querySelectorAll(SEL).forEach(function(b){if(!b.closest("#ctl-dropdown,#landing-screen"))tratar(b);});} // tela de entrada segue o modelo padrao CTC
+var pend=0;
+new MutationObserver(function(ms){
+  for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.nodeType===1&&t.dataset&&t.dataset.r94&&t.matches(SEL)){delete t.dataset.r94;}else if(t.nodeType===3&&t.parentElement){var p=t.parentElement.closest("[data-r94]");if(p)delete p.dataset.r94;}}
+  if(!pend)pend=setTimeout(function(){pend=0;varrer();},40); // setTimeout (e nao requestAnimationFrame): tambem roda com a aba em segundo plano
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+varrer();
+}catch(e){console.error("[rev94-botoes]",e);}
+})();
+</script>
 </body>
 </html>
