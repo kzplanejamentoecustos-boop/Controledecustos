@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev97</title>
+<title>Controle de Custos de Obra — Rev98</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev97 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev98 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -20594,16 +20594,18 @@ function mesAnterior(){var t=getToday(),a=new Date(t.getFullYear(),t.getMonth()-
 // Sem Razao lancado: todos os meses da obra seguem o cronograma (corte = mes anterior ao inicio da obra).
 function mesAntesObra(){var m=mesesObra()[0]||mesAnterior(),d=new Date(+m.slice(0,4),+m.slice(5,7)-2,1);return mkM(d.getFullYear(),d.getMonth()+1);}
 function corteSugerido(cats){return S.razaoRealAte||mesAntesObra();}
+// Rev98: mes travado como projecao firme (bloco rev98-firme); a redistribuicao nao mexe nele
+function trav(it,m){return !!(it&&window.r98Trav&&window.r98Trav(it,m));}
 // Espalha "valor" pelos meses depois do corte, na proporcao dos dias das atividades em cada mes
-function espalhar(ok,valor,corte){
-  var futM=mesesObra().filter(function(m){return m>corte;});
-  if(!futM.length)return {erro:"não há meses da obra depois do corte"};
+function espalhar(ok,valor,corte,itT){
+  var futM=mesesObra().filter(function(m){return m>corte&&!trav(itT,m);});
+  if(!futM.length)return {erro:itT&&mesesObra().some(function(m){return m>corte;})?"todos os meses depois de "+mlbl(corte)+" estão travados como projeção firme":"não há meses da obra depois do corte"};
   var peso={},W=0,ini0=dMes(futM[0]),ult=futM[futM.length-1],fimObra=dMes(ult,true);
   var lst=semDuplicar(ok),curva=lst.some(function(a){return a.pesoMes;}),comOrc=lst.some(function(a){return a.pesoMes&&a.peso>0;});
   lst.forEach(function(a){
     if(curva){ // curva de avanco do P6: usa o avanco de cada mes (real + previsto), pesado pela participacao da atividade
       if(!a.pesoMes)return;var f=comOrc?(a.peso||0):1; // sem orcado em nenhuma: atividades com o mesmo peso
-      Object.keys(a.pesoMes).forEach(function(m){if(m<=corte)return;var mm=m>ult?ult:(m<futM[0]?futM[0]:m),w=a.pesoMes[m]*f;if(w>0){peso[mm]=(peso[mm]||0)+w;W+=w;}});
+      Object.keys(a.pesoMes).forEach(function(m){if(m<=corte)return;var mm=m>ult?ult:(m<futM[0]?futM[0]:m),w=a.pesoMes[m]*f;if(trav(itT,m))return;if(w>0){peso[mm]=(peso[mm]||0)+w;W+=w;}});
       return;
     }
     if(!a.ini||!a.fim||a.fim<ini0)return; // sem datas ou terminou ate o corte
@@ -20630,11 +20632,15 @@ function planejar(it,corte){
   var v=(col&&col.valores&&!it.composicaoPai)?col.valores[it.id]:null;
   p.base=v?saldoColTravado(v):saldoColTotalAtual(it);
   p.fonte=v?("travado em \""+col.nome+"\""):"total atual da linha";
-  var fixo=0,fut=0;meses.forEach(function(m){var x=valMes(it,m);if(m<=corte)fixo+=x;else fut+=x;});
-  p.fixo=fixo;p.futAtual=fut;p.resto=Math.round((p.base-fixo)*100)/100;
+  var fixo=0,fut=0,firme=0,mF={};
+  var travIt=function(x){meses.forEach(function(m){if(m>corte&&trav(x,m)){firme+=valMes(x,m);mF[m]=1;}});};
+  if(it.isComposicao)compFilhos(it).forEach(function(f){normIndireto(f);travIt(f);});else travIt(it);
+  meses.forEach(function(m){var x=valMes(it,m);if(m<=corte)fixo+=x;else if(!mF[m]||it.isComposicao)fut+=x;});
+  if(it.isComposicao)fut-=firme;
+  p.fixo=fixo;p.firme=Math.round(firme*100)/100;p.mFirme=Object.keys(mF).sort();p.futAtual=fut;p.resto=Math.round((p.base-fixo-firme)*100)/100;
   if(it.qtdAuto){p.erro="quantidade automática (vem da M.O.I./M.O.D.)";return p;}
   if(!r.ok.length){p.erro=r.qb.length?"atividades vinculadas não estão no cronograma atual":"sem vínculo";return p;}
-  if(p.resto<0){p.erro="o já lançado até "+mlbl(corte)+" passa o saldo em "+fmt(-p.resto);return p;}
+  if(p.resto<0){p.erro="o já lançado até "+mlbl(corte)+(p.firme?" mais a projeção firme":"")+" passa"+(p.firme?"m":"")+" o saldo em "+fmt(-p.resto);return p;}
   if(it.isComposicao){
     // O saldo da composicao e dividido entre os itens dela na proporcao do futuro atual de cada um (sem futuro: pelo total;
     // tudo zerado: em partes iguais). Cada item segue o proprio vinculo ou, sem vinculo, o da composicao.
@@ -20642,28 +20648,28 @@ function planejar(it,corte){
     if(!fil.length){p.erro="composição sem itens";return p;}
     var sem=fil.filter(function(f){normIndireto(f);return !(f.valorUnit>0);});
     if(sem.length){p.erro="item da composição sem valor unitário: "+(sem[0].descricao||"");return p;}
-    var pesos=fil.map(function(f){var t=0;meses.forEach(function(m){if(m>corte)t+=valMes(f,m);});return t;}),Wt=pesos.reduce(function(a,b){return a+b;},0);
+    var pesos=fil.map(function(f){var t=0;meses.forEach(function(m){if(m>corte&&!trav(f,m))t+=valMes(f,m);});return t;}),Wt=pesos.reduce(function(a,b){return a+b;},0);
     if(!Wt){pesos=fil.map(function(f){return saldoColTotalAtual(f);});Wt=pesos.reduce(function(a,b){return a+b;},0);}
     if(!Wt){pesos=fil.map(function(){return 1;});Wt=fil.length;}
     var soma=0,erro="";
     fil.forEach(function(f,i){
       var parte=(i===fil.length-1)?Math.round((p.resto-soma)*100)/100:Math.round(p.resto*pesos[i]/Wt*100)/100;soma=Math.round((soma+parte)*100)/100;
-      var rf=resolver(f),e=rf.ok.length?espalhar(rf.ok,parte,corte):null;
-      if(!e||e.erro)e=espalhar(r.ok,parte,corte); // item sem vinculo proprio (ou ja terminado): segue a composicao
+      var rf=resolver(f),e=rf.ok.length?espalhar(rf.ok,parte,corte,f):null;
+      if(!e||e.erro)e=espalhar(r.ok,parte,corte,f); // item sem vinculo proprio (ou ja terminado): segue a composicao
       if(e.erro){if(!erro)erro=e.erro;return;}
       p.alvos.push({it:f,novo:e.novo});
     });
     if(erro){p.erro=erro;p.alvos=[];return p;}
   }else{
     if(!(it.valorUnit>0)){p.erro="linha sem valor unitário";return p;}
-    var e=espalhar(r.ok,p.resto,corte);if(e.erro){p.erro=e.erro;return p;}
+    var e=espalhar(r.ok,p.resto,corte,it);if(e.erro){p.erro=e.erro;return p;}
     p.alvos.push({it:it,novo:e.novo});
   }
   // soma por mes (o que a linha passa a ter depois do corte) e se algo muda
   var tot={},mud=false;
   p.alvos.forEach(function(a){
     Object.keys(a.novo).forEach(function(m){tot[m]=Math.round(((tot[m]||0)+a.novo[m])*100)/100;});
-    meses.forEach(function(m){if(m<=corte)return;var x=Math.round(valMes(a.it,m)*100)/100,y=a.novo[m]||0;if(Math.abs(x-y)>=0.01)mud=true;});
+    meses.forEach(function(m){if(m<=corte||trav(a.it,m))return;var x=Math.round(valMes(a.it,m)*100)/100,y=a.novo[m]||0;if(Math.abs(x-y)>=0.01)mud=true;});
   });
   var ms=Object.keys(tot).sort();p.novo=tot;p.mIni=ms[0];p.mFim=ms[ms.length-1];p.muda=mud;
   return p;
@@ -20702,7 +20708,7 @@ window.r87RedistCalc=function(){
     var pai=compPai(it);if(pai&&vincs(pai).length)return;
     _rPlano.push(planejar(it,corte));
   });
-  var h="<tr><th style='width:22px'><input type='checkbox' id='r87-red-todos' checked onchange='r87RedistTodos(this.checked)'></th>"+(cat?"":"<th>Categoria</th>")+"<th>Linha</th><th>Atividades</th><th style='text-align:right'>Saldo da linha</th><th style='text-align:right'>Até "+esc(mlbl(corte))+"</th><th style='text-align:right'>Futuro atual</th><th style='text-align:right'>Novo futuro</th><th>Meses</th><th>Situação</th></tr>";
+  var h="<tr><th style='width:22px'><input type='checkbox' id='r87-red-todos' checked onchange='r87RedistTodos(this.checked)'></th>"+(cat?"":"<th>Categoria</th>")+"<th>Linha</th><th>Atividades</th><th style='text-align:right'>Saldo da linha</th><th style='text-align:right'>Até "+esc(mlbl(corte))+"</th><th style='text-align:right' title='Meses travados como projeção firme: ficam como estão e saem do saldo a redistribuir'>Projeção firme</th><th style='text-align:right'>Futuro atual</th><th style='text-align:right'>Novo futuro</th><th>Meses</th><th>Situação</th></tr>";
   var ok=0,av=0;
   _rPlano.forEach(function(p,i){
     var it=p.it,pode=!p.erro&&p.muda;if(pode)ok++;else if(p.erro)av++;
@@ -20715,12 +20721,12 @@ window.r87RedistCalc=function(){
       (it.composicaoPai?"<div style='color:#c2410c'>&#8627; item da composição "+esc((compPai(it)||{}).descricao||"")+"</div>":"")+
       (it.fornecedor?"<div style='color:#94a3b8'>"+esc(it.fornecedor)+"</div>":"")+"</td>"+
       "<td title='"+esc(atv)+"'>"+p.ok.length+(p.qb.length?" <span style='color:#b91c1c'>+"+p.qb.length+" &#9888;</span>":"")+"</td>"+
-      "<td class='n' title='"+esc(p.fonte)+"'>"+fmt(p.base)+"</td><td class='n'>"+fmt(p.fixo)+"</td><td class='n'>"+fmt(p.futAtual)+"</td>"+
+      "<td class='n' title='"+esc(p.fonte)+"'>"+fmt(p.base)+"</td><td class='n'>"+fmt(p.fixo)+"</td><td class='n'"+(p.firme?" style='background:#fff4dc;color:#92400e;font-weight:700'":"")+">"+(p.firme?fmt(p.firme):"-")+"</td><td class='n'>"+fmt(p.futAtual)+"</td>"+
       "<td class='n' title='"+esc(det)+"' style='font-weight:700;color:"+(p.erro?"#94a3b8":"#0f766e")+"'>"+(p.erro?"-":fmt(p.resto))+"</td>"+
       "<td style='white-space:nowrap'>"+(p.novo?esc(mlbl(p.mIni))+(p.mFim!==p.mIni?" a "+esc(mlbl(p.mFim)):"")+" ("+Object.keys(p.novo).length+")":"-")+"</td>"+
-      "<td>"+(p.erro?"<span style='color:#b45309'>&#9888; "+esc(p.erro)+"</span>":p.muda?"<span style='color:#0f766e'>pronta</span>":"<span style='color:#64748b'>já está conforme o cronograma</span>")+"</td></tr>";
+      "<td>"+(p.erro?"<span style='color:#b45309'>&#9888; "+esc(p.erro)+"</span>":p.muda?"<span style='color:#0f766e'>pronta</span>":"<span style='color:#64748b'>já está conforme o cronograma</span>")+(p.mFirme&&p.mFirme.length?" <span class='r98-red' title='Projeção firme: a redistribuição não altera'>"+(window.r98CadP||"")+esc(p.mFirme.map(mlbl).join(", "))+" mantido"+(p.mFirme.length>1?"s":"")+"</span>":"")+"</td></tr>";
   });
-  if(!_rPlano.length)h+="<tr><td colspan='10' style='padding:14px;color:#64748b;font-size:12px'>Nenhuma linha vinculada ao cronograma"+(cat?" em "+esc(catLabel(cat)):"")+". Para vincular, use &#8942; &rarr; Editar item &rarr; Vínculo com o cronograma na linha.</td></tr>";
+  if(!_rPlano.length)h+="<tr><td colspan='11' style='padding:14px;color:#64748b;font-size:12px'>Nenhuma linha vinculada ao cronograma"+(cat?" em "+esc(catLabel(cat)):"")+". Para vincular, use &#8942; &rarr; Editar item &rarr; Vínculo com o cronograma na linha.</td></tr>";
   document.getElementById("r87-red-tab").innerHTML=h;
   document.getElementById("r87-red-resumo").innerHTML="<b>"+_rPlano.length+"</b> linha(s) vinculada(s) &middot; <b style='color:#0f766e'>"+ok+"</b> para redistribuir"+(av?" &middot; <b style='color:#b45309'>"+av+"</b> com aviso":"")+esc(aviso);
   var d=document.getElementById("r87-red-desf");if(d)d.style.display=_rDesfazer?"":"none";
@@ -20738,8 +20744,8 @@ window.r87RedistAplicar=async function(){
     cats[p.it.categoria]=1;if(p.it.isComposicao){guardar(p.it);comps[p.it.compId]=1;}
     p.alvos.forEach(function(a){
       var it=a.it;normIndireto(it);guardar(it);
-      mesesObra().forEach(function(m){if(m>corte&&!razaoRealMesAplicado(it,m))delete it.qtdPorMes[m];});
-      Object.keys(a.novo).forEach(function(m){if(a.novo[m]>0&&!razaoRealMesAplicado(it,m))it.qtdPorMes[m]=a.novo[m]/it.valorUnit;});
+      mesesObra().forEach(function(m){if(m>corte&&!razaoRealMesAplicado(it,m)&&!trav(it,m))delete it.qtdPorMes[m];});
+      Object.keys(a.novo).forEach(function(m){if(a.novo[m]>0&&!razaoRealMesAplicado(it,m)&&!trav(it,m))it.qtdPorMes[m]=a.novo[m]/it.valorUnit;});
       if(it.composicaoPai){var pai=compPai(it);if(pai){guardar(pai);comps[it.composicaoPai]=1;}}
     });
   });
@@ -21632,5 +21638,154 @@ varrer();
 }catch(e){console.error("[rev94-botoes]",e);}
 })();
 </script>
+<style id="rev98-firme-css">
+/* Rev98: Projecao firme por mes (cadeado na celula do mes; a redistribuicao pelo cronograma nao altera o mes travado) */
+td.r98-c{position:relative;padding-right:22px!important}
+.r98-bt{all:unset;box-sizing:border-box;position:absolute;top:50%;right:3px;transform:translateY(-50%);z-index:3;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#64748b;border:1px solid #cbd5e1;box-shadow:0 1px 3px rgba(15,23,42,.18);cursor:pointer;opacity:0;transition:opacity .12s}
+tr:hover .r98-bt,.r98-bt:focus-visible{opacity:1}
+.r98-bt:hover{color:#b45309;border-color:#f59e0b}
+.r98-bt:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
+td.r98-f{background:#fff4dc!important}
+td.r98-f input{background:#fffaf0!important;border-color:#f2b552!important;color:#92400e!important;font-weight:700!important}
+td.r98-f .r98-bt{opacity:1;background:#f59e0b;color:#fff;border-color:#f59e0b}
+body.modo-view .r98-bt:not(.on){display:none}
+body.modo-view .r98-bt.on{cursor:default}
+.r98-pop{position:fixed;z-index:9000;width:320px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 18px 44px rgba(15,23,42,.22);padding:14px 16px;font-family:inherit;color:#0f172a}
+.r98-pop:before{content:"";position:absolute;top:-7px;left:var(--sx,40px);width:12px;height:12px;background:#fff;border-left:1px solid #e2e8f0;border-top:1px solid #e2e8f0;transform:rotate(45deg)}
+.r98-pop.cima:before{top:auto;bottom:-7px;border:0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
+.r98-pop h4{margin:0;font-size:14px;display:flex;align-items:center;gap:8px}
+.r98-pop h4 i{width:24px;height:24px;border-radius:7px;background:#fff4dc;color:#b45309;display:inline-flex;align-items:center;justify-content:center}
+.r98-pop .sub{font-size:11.5px;color:#64748b;margin:3px 0 12px}
+.r98-pop .lin{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-bottom:10px}
+.r98-pop label{display:block;font-size:11px;font-weight:600;color:#475569;margin-bottom:3px}
+.r98-pop input[type=text]{width:100%;box-sizing:border-box;height:32px;border:1px solid #cbd5e1;border-radius:8px;padding:0 9px;font:inherit;font-size:12.5px}
+.r98-sw{display:flex;align-items:flex-start;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px;margin-bottom:10px;cursor:pointer;user-select:none}
+.r98-sw.on{background:#fff7e6;border-color:#f5c26b}
+.r98-sw b{display:block;font-size:12.5px}.r98-sw span{display:block;font-size:11px;color:#64748b;line-height:1.4}
+.r98-tr{width:34px;height:14px;border-radius:99px;background:#cbd5e1;position:relative;flex:none;margin-top:3px}
+.r98-tr:after{content:"";position:absolute;top:-3px;left:-2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.35);transition:left .15s}
+.r98-sw.on .r98-tr{background:#16a34a}.r98-sw.on .r98-tr:after{left:16px}
+.r98-nota{font-size:11px;color:#64748b;line-height:1.45;margin:8px 0 12px}
+.r98-quem{font-size:11px;color:#92400e;margin:-4px 0 10px}
+.r98-acoes{display:flex;gap:8px;justify-content:flex-end}
+.r98-acoes button{height:32px;padding:0 14px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.r98-acoes .c{background:#fff;border:1px solid #cbd5e1;color:#334155}.r98-acoes .s{background:#1e3a5f;border:0;color:#fff}
+.r98-leg{display:inline-flex;gap:14px;align-items:center;font-size:11.5px;color:#475569;margin-left:14px;font-weight:400;vertical-align:middle}
+.r98-leg span{display:inline-flex;align-items:center;gap:5px}.r98-leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.r98-red{display:inline-flex;align-items:center;gap:4px;background:#fff4dc;color:#92400e;border:1px solid #f5c26b;border-radius:99px;padding:0 7px;font-size:10.5px;font-weight:600;margin-left:6px;white-space:nowrap}
+</style>
+<script id="rev98-firme-js">
+// Rev98: Projecao firme por mes. it.firme = { "AAAA-MM": {origem, por, em} }.
+// - O mes travado fica como esta na redistribuicao pelo cronograma (sai do saldo a redistribuir).
+// - Quando o Real do Razao chega ate aquele mes, o real substitui a projecao e a trava sai sozinha.
+// Para remover: apague este bloco e o rev98-firme-css (os ganchos trav() da redistribuicao passam a devolver false).
+(function(){
+  var CAD='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  var CAD_AB='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+  window.r98CadP='<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function fechado(m){return !!S.razaoRealAte&&m<=S.razaoRealAte;}
+  function catLabel(c){return (typeof CAT_CFG!=="undefined"&&CAT_CFG[c]&&CAT_CFG[c].label)||c;}
+  function ro(){return document.body.classList.contains("modo-view");}
+  window.r98Trav=function(it,m){return !!(it&&it.firme&&it.firme[m]&&!fechado(m));};
+  // O Real do Razao chegou ate o mes: a trava sai (o valor do mes passa a ser o real)
+  function limpar(cat){
+    (S.indiretoData||[]).forEach(function(it){
+      if(!it.firme||(cat&&it.categoria!==cat))return;
+      var sai=Object.keys(it.firme).filter(fechado).sort();
+      if(!sai.length)return;
+      sai.forEach(function(m){delete it.firme[m];});
+      if(!Object.keys(it.firme).length)delete it.firme;
+      registrarHistoricoEngCustos("Real do Razão substituiu a projeção firme de "+sai.map(mlbl).join(", ")+" na linha \""+(it.descricao||"")+"\" em "+catLabel(it.categoria));
+    });
+  }
+  window.r98Limpar=limpar;
+  function marcar(cat){
+    document.querySelectorAll('input[id^="indi-v-"]').forEach(function(inp){
+      var p=/^indi-v-(\d+)-(\d{4}-\d{2})$/.exec(inp.id);if(!p)return;
+      var idx=+p[1],m=p[2],it=S.indiretoData[idx];
+      if(!it||it.categoria!==cat||it.qtdAuto||it.isComposicao||fechado(m)||inp.readOnly||inp.disabled)return;
+      var tdv=inp.closest("td");if(!tdv)return;
+      var q=document.getElementById("indi-q-"+idx+"-"+m),tdq=q&&q.closest("td"),f=window.r98Trav(it,m)?it.firme[m]:null;
+      [tdq,tdv].forEach(function(td){if(td)td.classList.toggle("r98-f",!!f);});
+      tdv.classList.add("r98-c");
+      var b=tdv.querySelector(".r98-bt");
+      if(!b){b=document.createElement("button");b.type="button";b.className="r98-bt";b.setAttribute("onclick","r98Abrir("+idx+",'"+m+"',this)");tdv.appendChild(b);}
+      b.classList.toggle("on",!!f);b.innerHTML=f?CAD:CAD_AB;
+      var t=f?"Projeção firme"+(f.origem?" · "+f.origem:"")+" · travada por "+(f.por||"-")+" em "+(f.em||"-")+". A redistribuição não altera este mês."+(ro()?"":" Clique para editar ou destravar."):"Travar como projeção firme";
+      b.title=t;b.setAttribute("aria-label",t);
+    });
+    var h=[].find.call(document.querySelectorAll("h3"),function(x){return x.offsetParent&&/Planilha Detalhada/.test(x.textContent);});
+    if(h&&!h.querySelector(".r98-leg"))h.insertAdjacentHTML("beforeend","<span class='r98-leg'><span><i style='background:#dcfce7;border:1px solid #86efac'></i>Real (Razão)</span><span><i style='background:#fff4dc;border:1px solid #f5c26b'></i>Projeção firme</span><span><i style='background:#fff;border:1px solid #cbd5e1'></i>Estimativa (cronograma)</span></span>");
+  }
+  window.r98Marcar=marcar;
+  var _orig=window.renderIndiretoMatrix;
+  if(typeof _orig==="function"){
+    window.renderIndiretoMatrix=function(cat){
+      try{limpar(cat);}catch(e){console.error(e);}
+      var r=_orig.apply(this,arguments);
+      try{marcar(cat);}catch(e){console.error(e);}
+      return r;
+    };
+  }
+  window.r98Fechar=function(){var p=document.getElementById("r98-pop");if(p)p.remove();document.removeEventListener("mousedown",fora,true);window.removeEventListener("scroll",window.r98Fechar,true);};
+  function fora(e){var p=document.getElementById("r98-pop");if(p&&!p.contains(e.target)&&!(e.target.closest&&e.target.closest(".r98-bt")))window.r98Fechar();}
+  window.r98Abrir=function(idx,m,el){
+    window.r98Fechar();
+    var it=S.indiretoData[idx];if(!it)return;normIndireto(it);
+    var f=window.r98Trav(it,m)?it.firme[m]:null;
+    if(ro())return; // somente leitura: so ve o cadeado e a dica
+    var q=it.qtdPorMes[m]||0,v=q*it.valorUnit;
+    var d=document.createElement("div");d.className="r98-pop";d.id="r98-pop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Projeção firme");
+    d.innerHTML="<h4><i>"+CAD+"</i>Projeção firme</h4><div class='sub'>"+esc2(it.descricao||"")+" &middot; "+esc2(mlbl(m))+"</div>"+
+      "<div class='lin'><div><label for='r98-q'>Qtd"+(it.unidade?" ("+esc2(it.unidade)+")":"")+"</label><input type='text' inputmode='decimal' id='r98-q' value='"+(q?fmtQtdBR(q):"")+"'></div>"+
+      "<div><label for='r98-v'>Valor (R$)</label><input type='text' inputmode='decimal' id='r98-v' value='"+(v?fmtNumBR(v):"")+"'></div></div>"+
+      "<div class='r98-sw on' id='r98-sw' role='switch' tabindex='0' aria-checked='true'><span class='r98-tr'></span><div><b>Travar este mês</b><span>A redistribuição pelo cronograma não altera este valor.</span></div></div>"+
+      (f?"<div class='r98-quem'>Travada por "+esc2(f.por||"-")+" em "+esc2(f.em||"-")+". Desligue para destravar.</div>":"")+
+      "<div><label for='r98-o'>Origem (opcional)</label><input type='text' id='r98-o' maxlength='80' placeholder='Ex.: BM 05 Nautica' value='"+esc2((f&&f.origem)||"")+"'></div>"+
+      "<p class='r98-nota'>Quando o Real do Razão deste mês for aplicado, ele substitui a projeção e a trava sai sozinha.</p>"+
+      "<div class='r98-acoes'><button type='button' class='c' onclick='r98Fechar()'>Cancelar</button><button type='button' class='s' onclick=\"r98Salvar("+idx+",'"+m+"')\">Salvar</button></div>";
+    document.body.appendChild(d);
+    var sw=d.querySelector("#r98-sw"),tg=function(){sw.classList.toggle("on");sw.setAttribute("aria-checked",sw.classList.contains("on")?"true":"false");};
+    sw.onclick=tg;sw.onkeydown=function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();tg();}};
+    d.onkeydown=function(e){if(e.key==="Escape")window.r98Fechar();else if(e.key==="Enter"&&e.target.tagName==="INPUT")window.r98Salvar(idx,m);};
+    d.querySelector("#r98-q").oninput=function(){var n=parseValorIndiretoBR(this.value)||0;d.querySelector("#r98-v").value=n>0&&it.valorUnit>0?fmtNumBR(n*it.valorUnit):"";};
+    d.querySelector("#r98-v").oninput=function(){var n=parseValorIndiretoBR(this.value)||0;d.querySelector("#r98-q").value=n>0&&it.valorUnit>0?fmtQtdBR(n/it.valorUnit):"";};
+    var r=el.getBoundingClientRect(),w=320,hh=d.offsetHeight,left=Math.max(8,Math.min(innerWidth-w-8,r.left-160)),top=r.bottom+10;
+    if(top+hh>innerHeight-8&&r.top-hh-10>8){top=r.top-hh-10;d.classList.add("cima");}
+    d.style.top=top+"px";d.style.left=left+"px";d.style.setProperty("--sx",Math.max(12,Math.min(w-24,r.left-left+3))+"px");
+    setTimeout(function(){document.addEventListener("mousedown",fora,true);window.addEventListener("scroll",window.r98Fechar,true);},0);
+    var iv=d.querySelector("#r98-v");iv.focus();iv.select();
+  };
+  window.r98Salvar=function(idx,m){
+    if(ro())return;
+    var d=document.getElementById("r98-pop");if(!d)return;
+    var it=S.indiretoData[idx];if(!it)return;normIndireto(it);
+    if(fechado(m)||it.qtdAuto){window.r98Fechar();return;}
+    var on=d.querySelector("#r98-sw").classList.contains("on"),origem=d.querySelector("#r98-o").value.trim();
+    var vTxt=d.querySelector("#r98-v").value,vNovo=Math.round((parseValorIndiretoBR(vTxt)||0)*100)/100,vAnt=Math.round(((it.qtdPorMes[m]||0)*it.valorUnit)*100)/100;
+    var antes=window.r98Trav(it,m)?it.firme[m]:null;
+    window.r98Fechar();
+    if(Math.abs(vNovo-vAnt)>=0.01){
+      if(!(it.valorUnit>0)&&vNovo>0){alert("A linha está sem valor unitário: informe o valor unitário em Editar item antes de lançar a projeção.");return;}
+      updIndiretoMatValor(idx,m,vTxt);
+    }
+    var desc="\""+(it.descricao||"")+"\" em "+catLabel(it.categoria)+" ("+mlbl(m)+": "+fmt(vNovo)+")";
+    if(on){
+      it.firme=it.firme||{};
+      var mudouOrig=!antes||(antes.origem||"")!==origem;
+      it.firme[m]={origem:origem,por:antes?antes.por:usuarioAtualLabel(),em:antes?antes.em:new Date().toLocaleDateString("pt-BR")};
+      if(!antes)registrarHistoricoEngCustos("Travou como projeção firme a linha "+desc+(origem?" - origem: "+origem:""));
+      else if(mudouOrig||Math.abs(vNovo-vAnt)>=0.01)registrarHistoricoEngCustos("Alterou a projeção firme da linha "+desc+(origem?" - origem: "+origem:""));
+    }else if(antes){
+      delete it.firme[m];if(!Object.keys(it.firme).length)delete it.firme;
+      registrarHistoricoEngCustos("Destravou a projeção firme da linha "+desc);
+    }
+    if(typeof syncIndiretoNoColetor==="function")syncIndiretoNoColetor();
+    renderIndiretoMatrix(it.categoria);
+  };
+})();
+</script>
+
 </body>
 </html>
