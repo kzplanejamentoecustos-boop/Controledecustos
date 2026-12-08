@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev95</title>
+<title>Controle de Custos de Obra — Rev96</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev95 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev96 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8240,7 +8240,19 @@ function saldoColTravado(v){return v?(v.total!==undefined?v.total:v.valor)||0:0;
 function saldoColQtdTravada(v){return v?(v.qtdTotal!==undefined?v.qtdTotal:v.qtd)||0:0;}
 // Rev95: clicar numa celula de valor da coluna de saldo mostra o valor com todas as casas decimais; novo clique volta ao normal
 function saldoColFmtCompleto(v){v=Number((Number(v)||0).toPrecision(15));return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:6});}
-function saldoColAlternar(el){var v=Number(el.getAttribute("data-v"));if(isNaN(v))return;var on=el.getAttribute("data-full")!=="1";if(on&&el.getAttribute("data-orig")===null)el.setAttribute("data-orig",el.textContent);el.setAttribute("data-full",on?"1":"0");el.textContent=on?saldoColFmtCompleto(v):el.getAttribute("data-orig");el.style.outline=on?"1px dashed currentColor":"";}
+function saldoColAlternar(el){var v=Number(el.getAttribute("data-v"));if(isNaN(v))return;var on=el.getAttribute("data-full")!=="1";if(on&&el.getAttribute("data-orig")===null)el.setAttribute("data-orig",el.textContent);el.setAttribute("data-full",on?"1":"0");el.textContent=on?saldoColFmtCompleto(v):el.getAttribute("data-orig");el.style.outline=on?"1px dashed currentColor":"";saldoColCopiar(v,el);}
+// Rev96: o clique tambem copia o valor exato no formato numerico pt-BR (ex.: 2059868,187346), que o Excel cola como numero
+function saldoColCopiar(v,el){
+  var txt=Number((Number(v)||0).toPrecision(15)).toLocaleString("pt-BR",{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:6});
+  var ok=function(){saldoColAvisoCopia(el,"Copiado: "+txt);};
+  var alt=function(){try{var ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(ta);ta.select();var r=document.execCommand("copy");ta.remove();r?ok():saldoColAvisoCopia(el,"Não foi possível copiar");}catch(x){saldoColAvisoCopia(el,"Não foi possível copiar");}};
+  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(ok,alt);else alt();}catch(x){alt();}
+}
+function saldoColAvisoCopia(el,msg){
+  var r=el.getBoundingClientRect(),d=document.createElement("div");d.textContent=msg;
+  d.style.cssText="position:fixed;z-index:99999;left:"+Math.max(4,r.right-220)+"px;top:"+Math.max(4,r.top-26)+"px;width:216px;text-align:right;pointer-events:none;font:600 11px monospace;color:#fff;background:#0f766e;padding:3px 8px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:opacity .4s";
+  document.body.appendChild(d);setTimeout(function(){d.style.opacity="0";},1300);setTimeout(function(){d.remove();},1800);
+}
 function saldoColClique(v){return " data-v='"+v+"' onclick='saldoColAlternar(this)'";}
 function saldoColCabecalho(cat){
   var cols=saldoColLista(cat);if(!cols.length)return {th1:"",th2:""};
@@ -8266,11 +8278,11 @@ function saldoColCelulas(cat,it,ehPrevisto,bg){
     var trav=saldoColTravado(v),atual=saldoColTotalAtual(it),dif=Math.round((trav-atual)*100)/100;
     var tit="Travado em "+(c.coladoEm?new Date(c.coladoEm).toLocaleDateString("pt-BR"):"-")+": "+fmt(trav)+" | Total atual da linha: "+fmt(atual)+" | A distribuir: "+fmt(dif);
     h+="<td class='mono tr' title='"+tit+"' style='border-left:2px solid #cbd5e1;background:#f8fafc;color:#1e3a5f;font-size:11px;text-align:center'>"+(saldoColQtdTravada(v)?fmtQtdBR(saldoColQtdTravada(v))+unidadeTxt(it):"-")+"</td>";
-    h+="<td class='mono tr' title='"+tit+" (clique para ver todas as casas decimais)'"+(trav?saldoColClique(trav):"")+" style='cursor:pointer;background:#f8fafc;color:#1e3a5f;font-weight:700;font-size:11px'>"+(trav?fmt(trav):"-")+"</td>";
+    h+="<td class='mono tr' title='"+tit+" (clique para ver todas as casas decimais e copiar)'"+(trav?saldoColClique(trav):"")+" style='cursor:pointer;background:#f8fafc;color:#1e3a5f;font-weight:700;font-size:11px'>"+(trav?fmt(trav):"-")+"</td>";
     // Rev95: residuo menor que 1 centavo (ex.: 0,004) nao some mais como "-": aparece como "< R$ 0,01" em ambar,
     // pois o grupo e o rodape somam a diferenca exata e varios residuos juntos formam centavos (ex.: R$ 0,02 no grupo)
     var difBruto=trav-atual,zero=Math.abs(difBruto)<0.000001,residuo=!zero&&Math.abs(dif)<0.01;
-    h+="<td class='mono tr' title='"+tit+(residuo?" (resíduo menor que 1 centavo)":"")+" (clique para ver todas as casas decimais)'"+(zero?"":saldoColClique(difBruto))+" style='"+(zero?"":"cursor:pointer;")+"background:"+(zero?"#f8fafc":residuo?"#fffbeb":dif>0?"#f0fdfa":"#fef2f2")+";color:"+(zero?"#94a3b8":residuo?"#b45309":dif>0?"#0f766e":"#dc2626")+";font-weight:"+(residuo?"600":"800")+";font-size:11px'>"+(zero?"-":residuo?(difBruto<0?"&gt; -R$ 0,01":"&lt; R$ 0,01"):fmt(dif))+"</td>";
+    h+="<td class='mono tr' title='"+tit+(residuo?" (resíduo menor que 1 centavo)":"")+" (clique para ver todas as casas decimais e copiar)'"+(zero?"":saldoColClique(difBruto))+" style='"+(zero?"":"cursor:pointer;")+"background:"+(zero?"#f8fafc":residuo?"#fffbeb":dif>0?"#f0fdfa":"#fef2f2")+";color:"+(zero?"#94a3b8":residuo?"#b45309":dif>0?"#0f766e":"#dc2626")+";font-weight:"+(residuo?"600":"800")+";font-size:11px'>"+(zero?"-":residuo?(difBruto<0?"&gt; -R$ 0,01":"&lt; R$ 0,01"):fmt(dif))+"</td>";
   });
   return h;
 }
