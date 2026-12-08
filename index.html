@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev96</title>
+<title>Controle de Custos de Obra — Rev97</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev96 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev97 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8235,6 +8235,9 @@ function saldoColNumRazao(v){if(typeof v==="number")return v;var s=String(v||"")
 function saldoColMesRazao(comp){var m=String(comp||"").trim().match(/^(\d{1,2})\/(\d{4})$/);return m?(m[2]+"-"+("0"+m[1]).slice(-2)):"";}
 function saldoColQtdCelulas(cat){var n=saldoColLista(cat).length;return n?1+n*3:0;}
 function saldoColTotalAtual(it){var t=0;mesesObra().forEach(function(m){t+=(it.qtdPorMes[m]||0)*it.valorUnit;});return t;}
+// Rev97: o "Colar saldo" trava o Valor Total arredondado ao centavo; o A distribuir compara com o total atual tambem
+// arredondado ao centavo, senao sobram residuos de fracao de centavo (ex.: 0,004) que nao sao dinheiro a distribuir
+function saldoColTotalAtualCent(it){return Math.round(saldoColTotalAtual(it)*100)/100;}
 // Valor travado da linha (aceita colunas coladas na Rev67, que guardavam o total em "total")
 function saldoColTravado(v){return v?(v.total!==undefined?v.total:v.valor)||0:0;}
 function saldoColQtdTravada(v){return v?(v.qtdTotal!==undefined?v.qtdTotal:v.qtd)||0:0;}
@@ -8275,7 +8278,7 @@ function saldoColCelulas(cat,it,ehPrevisto,bg){
   cols.forEach(function(c){
     var v=(!ehPrevisto&&!it.composicaoPai&&c.valores)?c.valores[it.id]:null;
     if(!v){h+="<td style='border-left:2px solid #cbd5e1;background:"+bg+"'></td><td style='background:"+bg+"'></td><td style='background:"+bg+"'></td>";return;}
-    var trav=saldoColTravado(v),atual=saldoColTotalAtual(it),dif=Math.round((trav-atual)*100)/100;
+    var trav=saldoColTravado(v),atual=saldoColTotalAtualCent(it),dif=Math.round((trav-atual)*100)/100;
     var tit="Travado em "+(c.coladoEm?new Date(c.coladoEm).toLocaleDateString("pt-BR"):"-")+": "+fmt(trav)+" | Total atual da linha: "+fmt(atual)+" | A distribuir: "+fmt(dif);
     h+="<td class='mono tr' title='"+tit+"' style='border-left:2px solid #cbd5e1;background:#f8fafc;color:#1e3a5f;font-size:11px;text-align:center'>"+(saldoColQtdTravada(v)?fmtQtdBR(saldoColQtdTravada(v))+unidadeTxt(it):"-")+"</td>";
     h+="<td class='mono tr' title='"+tit+" (clique para ver todas as casas decimais e copiar)'"+(trav?saldoColClique(trav):"")+" style='cursor:pointer;background:#f8fafc;color:#1e3a5f;font-weight:700;font-size:11px'>"+(trav?fmt(trav):"-")+"</td>";
@@ -8290,7 +8293,7 @@ function saldoColGrupo(cat,idxs,corHead){
   var cols=saldoColLista(cat);if(!cols.length)return "";
   var h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
-    var t=0,d=0;idxs.forEach(function(ix){var it=S.indiretoData[ix],v=(c.valores&&it)?c.valores[it.id]:null;if(v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtual(it);}});
+    var t=0,d=0;idxs.forEach(function(ix){var it=S.indiretoData[ix],v=(c.valores&&it)?c.valores[it.id]:null;if(v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtualCent(it);}});d=Math.round(d*100)/100;
     h+="<td style='background:"+corHead+";border-left:2px solid rgba(255,255,255,.35)'></td><td class='mono tr'"+(c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm?fmt(t):"")+"</td><td class='mono tr'"+(c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
   });
   return h;
@@ -8301,7 +8304,7 @@ function saldoColRodape(cat,ehPrevisto){
   var bg=ehPrevisto?"#fefce8":"#f1f5f9",h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
     var t=0,d=0;
-    if(!ehPrevisto&&c.valores)S.indiretoData.forEach(function(it){var v=c.valores[it.id];if(it.categoria===cat&&!it.composicaoPai&&indiretoPassaFiltro(it)&&v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtual(it);}});
+    if(!ehPrevisto&&c.valores)S.indiretoData.forEach(function(it){var v=c.valores[it.id];if(it.categoria===cat&&!it.composicaoPai&&indiretoPassaFiltro(it)&&v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtualCent(it);}});d=Math.round(d*100)/100;
     h+="<td style='background:"+bg+";border-left:2px solid #cbd5e1'></td><td class='mono tr'"+(!ehPrevisto&&c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+bg+";color:#1e3a5f'>"+(!ehPrevisto&&c.coladoEm?fmt(t):"")+"</td><td class='mono tr'"+(!ehPrevisto&&c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+bg+";color:"+(d<0?"#dc2626":"#0f766e")+"'>"+(!ehPrevisto&&c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
   });
   return h;
