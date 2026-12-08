@@ -8239,8 +8239,8 @@ function saldoColTotalAtual(it){var t=0;mesesObra().forEach(function(m){t+=(it.q
 function saldoColTravado(v){return v?(v.total!==undefined?v.total:v.valor)||0:0;}
 function saldoColQtdTravada(v){return v?(v.qtdTotal!==undefined?v.qtdTotal:v.qtd)||0:0;}
 // Rev95: clicar numa celula de valor da coluna de saldo mostra o valor com todas as casas decimais; novo clique volta ao normal
-function saldoColFmtCompleto(v){v=Number((Number(v)||0).toPrecision(15));return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:10});}
-function saldoColAlternar(el){var v=Number(el.getAttribute("data-v"));if(isNaN(v))return;var on=el.getAttribute("data-full")!=="1";el.setAttribute("data-full",on?"1":"0");el.textContent=on?saldoColFmtCompleto(v):fmt(v);el.style.outline=on?"1px dashed currentColor":"";}
+function saldoColFmtCompleto(v){v=Number((Number(v)||0).toPrecision(15));return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:6});}
+function saldoColAlternar(el){var v=Number(el.getAttribute("data-v"));if(isNaN(v))return;var on=el.getAttribute("data-full")!=="1";if(on&&el.getAttribute("data-orig")===null)el.setAttribute("data-orig",el.textContent);el.setAttribute("data-full",on?"1":"0");el.textContent=on?saldoColFmtCompleto(v):el.getAttribute("data-orig");el.style.outline=on?"1px dashed currentColor":"";}
 function saldoColClique(v){return " data-v='"+v+"' onclick='saldoColAlternar(this)'";}
 function saldoColCabecalho(cat){
   var cols=saldoColLista(cat);if(!cols.length)return {th1:"",th2:""};
@@ -8267,7 +8267,10 @@ function saldoColCelulas(cat,it,ehPrevisto,bg){
     var tit="Travado em "+(c.coladoEm?new Date(c.coladoEm).toLocaleDateString("pt-BR"):"-")+": "+fmt(trav)+" | Total atual da linha: "+fmt(atual)+" | A distribuir: "+fmt(dif);
     h+="<td class='mono tr' title='"+tit+"' style='border-left:2px solid #cbd5e1;background:#f8fafc;color:#1e3a5f;font-size:11px;text-align:center'>"+(saldoColQtdTravada(v)?fmtQtdBR(saldoColQtdTravada(v))+unidadeTxt(it):"-")+"</td>";
     h+="<td class='mono tr' title='"+tit+" (clique para ver todas as casas decimais)'"+(trav?saldoColClique(trav):"")+" style='cursor:pointer;background:#f8fafc;color:#1e3a5f;font-weight:700;font-size:11px'>"+(trav?fmt(trav):"-")+"</td>";
-    h+="<td class='mono tr' title='"+tit+" (clique para ver todas as casas decimais)'"+(Math.abs(dif)<0.01?"":saldoColClique(trav-atual))+" style='cursor:pointer;background:"+(Math.abs(dif)<0.01?"#f8fafc":dif>0?"#f0fdfa":"#fef2f2")+";color:"+(Math.abs(dif)<0.01?"#94a3b8":dif>0?"#0f766e":"#dc2626")+";font-weight:800;font-size:11px'>"+(Math.abs(dif)<0.01?"-":fmt(dif))+"</td>";
+    // Rev95: residuo menor que 1 centavo (ex.: 0,004) nao some mais como "-": aparece como "< R$ 0,01" em ambar,
+    // pois o grupo e o rodape somam a diferenca exata e varios residuos juntos formam centavos (ex.: R$ 0,02 no grupo)
+    var difBruto=trav-atual,zero=Math.abs(difBruto)<0.000001,residuo=!zero&&Math.abs(dif)<0.01;
+    h+="<td class='mono tr' title='"+tit+(residuo?" (resíduo menor que 1 centavo)":"")+" (clique para ver todas as casas decimais)'"+(zero?"":saldoColClique(difBruto))+" style='"+(zero?"":"cursor:pointer;")+"background:"+(zero?"#f8fafc":residuo?"#fffbeb":dif>0?"#f0fdfa":"#fef2f2")+";color:"+(zero?"#94a3b8":residuo?"#b45309":dif>0?"#0f766e":"#dc2626")+";font-weight:"+(residuo?"600":"800")+";font-size:11px'>"+(zero?"-":residuo?(difBruto<0?"&gt; -R$ 0,01":"&lt; R$ 0,01"):fmt(dif))+"</td>";
   });
   return h;
 }
