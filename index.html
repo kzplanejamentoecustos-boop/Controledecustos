@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev107</title>
+<title>Controle de Custos de Obra — Rev108</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev107 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev108 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8281,7 +8281,7 @@ var R107_ICO_FECHADO="<svg viewBox='0 0 24 24' width='14' height='14' fill='none
 function saldoColBotaoCadeado(cat,c){
   var fech=!!c.congeladoEm;
   if(!c.coladoEm)return "<button type='button' class='r107-lock' disabled title='Cole o saldo antes de fechar o cadeado'>"+R107_ICO_ABERTO+"</button>";
-  var tit=fech?("Cadeado fechado: as 3 colunas estão congeladas"+(c.congeladoEm?" desde "+new Date(c.congeladoEm).toLocaleString("pt-BR"):"")+(c.congeladoPor?" por "+c.congeladoPor:"")+". Clique para abrir (o A distribuir volta a recalcular)."):"Cadeado aberto: o A distribuir muda com a redistribuição. Clique para fechar e congelar os valores de agora.";
+  var tit=fech?("Cadeado fechado: as 3 colunas estão congeladas"+(c.congeladoEm?" desde "+new Date(c.congeladoEm).toLocaleString("pt-BR"):"")+(c.congeladoPor?" por "+c.congeladoPor:"")+". Somente o Administrador pode abrir (o A distribuir volta a recalcular)."):"Cadeado aberto: o A distribuir muda com a redistribuição. Clique para fechar e congelar os valores de agora.";
   return "<button type='button' class='r107-lock"+(fech?" on":"")+"' aria-pressed='"+fech+"' title='"+saldoColEsc(tit)+"' onclick=\"saldoColCadeado('"+cat+"','"+c.id+"')\">"+(fech?R107_ICO_FECHADO:R107_ICO_ABERTO)+"</button>";
 }
 async function saldoColCadeado(cat,colId){
@@ -8292,9 +8292,9 @@ async function saldoColCadeado(cat,colId){
     saldoColCompletarItens(cat);saldoColCongelar(c);c.travaManual=true;
     registrarHistoricoEngCustos("Fechou o cadeado da coluna de saldo \""+c.nome+"\" em "+lbl+" (Qtd Total, Valor Total e A distribuir congelados)");
   }else{
-    if(!await confirmarApp("Abrir o cadeado da coluna \""+c.nome+"\"? O A distribuir volta a mudar com a redistribuição e com os lançamentos nos meses."))return;
+    if(!await confirmarAdminApp("Abrir o cadeado da coluna \""+c.nome+"\"?\nO A distribuir volta a mudar com a redistribuição e com os lançamentos nos meses."))return; // Rev108: so o Administrador abre
     saldoColDescongelar(c);c.travaManual=false;
-    registrarHistoricoEngCustos("Abriu o cadeado da coluna de saldo \""+c.nome+"\" em "+lbl+" (A distribuir volta a recalcular)");
+    registrarHistoricoEngCustos("Abriu o cadeado da coluna de saldo \""+c.nome+"\" em "+lbl+" com autorização do Administrador (A distribuir volta a recalcular)");
   }
   _editou=true;
   saldoColAtualizar(cat);
@@ -8325,7 +8325,7 @@ function saldoColCabecalho(cat){
       "<div style='font-weight:400;font-size:10px;opacity:.85'>vigência "+mlbl(c.corte)+(c.coladoEm?" &middot; colado "+new Date(c.coladoEm).toLocaleDateString("pt-BR"):" &middot; não colado")+(c.congeladoEm?" &middot; &#10052; congelado "+new Date(c.congeladoEm).toLocaleDateString("pt-BR"):"")+"</div>"+
       "<div style='margin-top:4px;display:flex;gap:4px;justify-content:center'>"+(c.congeladoEm?"":"<button class='btn b-sm' style='background:#fff;color:#1e3a5f;padding:2px 8px' onclick=\"saldoColColar('"+cat+"','"+c.id+"')\">&#128203; "+(c.coladoEm?"Colar novamente":"Colar saldo")+"</button>")+
       (c.coladoEm&&!c.congeladoEm?"<button class='btn b-sm' style='background:#0f766e;color:#fff;padding:2px 8px' title='Recalcula a coluna A distribuir com os valores atuais da linha (depois de redistribuir nos meses)' onclick=\"saldoColAtualizar('"+cat+"')\">&#128260; Atualizar</button>":"")+
-      "<button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Renomear esta coluna' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">&#9998;&#65039;</button><button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Excluir esta coluna' onclick=\"saldoColExcluir('"+cat+"','"+c.id+"')\">&#128465;</button>"+saldoColBotaoCadeado(cat,c)+"</div></th>";
+      "<button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Renomear esta coluna' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">&#9998;&#65039;</button><button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Excluir esta coluna (somente o Administrador)' onclick=\"saldoColExcluir('"+cat+"','"+c.id+"')\">&#128465;</button>"+saldoColBotaoCadeado(cat,c)+"</div></th>";
     th2+="<th style='background:#1e3a5f;opacity:.85;font-size:10px;min-width:64px;text-align:center;border-left:2px solid rgba(255,255,255,.35)'>Qtd Total</th><th style='background:#1e3a5f;opacity:.85;font-size:10px;min-width:100px;text-align:center'>Valor Total (R$)</th><th style='background:#0f766e;font-size:10px;min-width:104px;text-align:center' title='Valor travado - Total atual da linha'>A distribuir (R$)</th>";
   });
   return {th1:th1,th2:th2};
@@ -8484,8 +8484,8 @@ async function saldoColRenomear(cat,colId){
 async function saldoColExcluir(cat,colId){
   if(document.body.classList.contains("modo-view"))return;
   var lista=saldoColLista(cat),i=lista.findIndex(function(x){return x.id===colId;});if(i<0)return;
-  if(!await confirmarApp("Excluir a coluna de saldo \""+lista[i].nome+"\"? Os valores colados nela serão perdidos."))return;
-  registrarHistoricoEngCustos("Excluiu a coluna de saldo \""+lista[i].nome+"\" (até "+mlbl(lista[i].corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
+  if(!await confirmarAdminApp("Excluir a coluna de saldo \""+lista[i].nome+"\"?\nOs valores colados nela serão perdidos."))return; // Rev108: so o Administrador exclui
+  registrarHistoricoEngCustos("Excluiu, com autorização do Administrador, a coluna de saldo \""+lista[i].nome+"\" (até "+mlbl(lista[i].corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
   lista.splice(i,1);
   saldoColAjustarCongelamento(cat); // Rev106: se a coluna excluida era a ultima colada, a anterior volta a calcular ao vivo
   renderIndiretoMatrix(cat);
@@ -17270,9 +17270,9 @@ function _dlgAbrir(msg,opt){
     var perigo=/(excluir|apagar|remover|limpar|substitu|perd|n(ã|a)o pode ser desfeit|definitiv|restaurar|desfazer|sobrescrev)/i.test(msg);
     var o=document.createElement("div");o.id="dlg-app";o.className="dlg-bg";
     var linhas=_dlgEsc(msg).split("\n"),tit=linhas.shift(),corpo=linhas.join("\n").replace(/^\n+/,"");
-    o.innerHTML="<div class='dlg-card' role='dialog' aria-modal='true'><div class='dlg-ico'>"+(opt.prompt?"&#9998;&#65039;":(perigo?"&#9888;&#65039;":"&#10067;"))+"</div>"+
+    o.innerHTML="<div class='dlg-card' role='dialog' aria-modal='true'><div class='dlg-ico'>"+(opt.senha?"&#128274;":opt.prompt?"&#9998;&#65039;":(perigo?"&#9888;&#65039;":"&#10067;"))+"</div>"+
       "<div class='dlg-tit'>"+tit+"</div>"+(corpo?"<div class='dlg-txt'>"+corpo.replace(/\n/g,"<br>")+"</div>":"")+
-      (opt.prompt?"<input type='text' class='dlg-inp' id='dlg-filtro-inp' autocomplete='off'>":"")+
+      (opt.prompt?"<input type='"+(opt.senha?"password":"text")+"' class='dlg-inp' id='dlg-filtro-inp' autocomplete='"+(opt.senha?"current-password":"off")+"'>":"")+
       "<div class='dlg-bts'><button type='button' class='dlg-cancel'>Cancelar</button><button type='button' class='dlg-ok"+(perigo&&!opt.prompt?" perigo":"")+"'>"+(opt.prompt?"OK":(perigo?"Sim, continuar":"Confirmar"))+"</button></div></div>";
     document.body.appendChild(o);
     var inp=o.querySelector(".dlg-inp");if(inp){inp.value=opt.valor==null?"":String(opt.valor);}
@@ -17287,6 +17287,19 @@ function _dlgAbrir(msg,opt){
 }
 function confirmarApp(msg){return _dlgAbrir(String(msg==null?"":msg),{});}
 function perguntarApp(msg,valor){return _dlgAbrir(String(msg==null?"":msg),{prompt:true,valor:valor});}
+// Rev108: acoes so do Administrador. Admin do Portal KZ so confirma; nos demais casos pede a senha do Administrador
+// (conferida a cada vez, nao libera nenhum modo). Devolve true quando liberado.
+async function confirmarAdminApp(msg){
+  if(window.KZ&&KZ.ativo&&KZ.papel==="admin")return await confirmarApp(msg);
+  var linha="Somente o Administrador pode fazer isso. Digite a senha do Administrador.";
+  for(var t=0;t<3;t++){
+    var sx=await _dlgAbrir(String(msg)+"\n"+linha,{prompt:true,senha:true});
+    if(sx===null)return false;
+    if(sx&&await verifySenha(sx))return true;
+    linha="Senha incorreta. Tente de novo.";
+  }
+  await confirmarApp("Senha incorreta\nA ação foi cancelada.");return false;
+}
 
 // ===================== Rev80: botao Salvar no topo (ponto laranja = alteracao nao salva) + Ctrl+S =====================
 var _svUlt=0,_svTem=false,_svTimer=null;
