@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev105</title>
+<title>Controle de Custos de Obra — Rev106</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev105 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev106 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8245,6 +8245,34 @@ function saldoColTotalAtualCent(it){return Math.round(saldoColTotalAtual(it)*100
 // Valor travado da linha (aceita colunas coladas na Rev67, que guardavam o total em "total")
 function saldoColTravado(v){return v?(v.total!==undefined?v.total:v.valor)||0:0;}
 function saldoColQtdTravada(v){return v?(v.qtdTotal!==undefined?v.qtdTotal:v.qtd)||0:0;}
+// Rev106: quando uma coluna de vigencia posterior e colada, as colunas anteriores ficam CONGELADAS: o "A distribuir"
+// delas passa a usar o total da linha naquele momento (v.atualCong) e nao muda mais com a redistribuicao do mes seguinte.
+function saldoColAtualDe(c,it,v){return (c&&c.congeladoEm&&v&&v.atualCong!==undefined)?v.atualCong:saldoColTotalAtualCent(it);}
+// Grava o total atual nas linhas da coluna que ainda nao tem (usado ao congelar e ao completar itens numa coluna congelada)
+function saldoColPreencherCong(c){
+  var n=0;if(!c||!c.valores)return 0;
+  S.indiretoData.forEach(function(it){var v=c.valores[it.id];if(v&&v.atualCong===undefined){v.atualCong=saldoColTotalAtualCent(it);n++;}});
+  return n;
+}
+function saldoColCongelar(c){
+  if(!c||!c.coladoEm||!c.valores||c.congeladoEm)return;
+  saldoColPreencherCong(c);c.congeladoEm=new Date().toISOString();c.congeladoPor=usuarioAtualLabel();
+}
+function saldoColDescongelar(c){
+  if(!c)return;
+  if(c.valores)Object.keys(c.valores).forEach(function(k){if(c.valores[k])delete c.valores[k].atualCong;});
+  c.congeladoEm=null;c.congeladoPor="";
+}
+// Congela toda coluna colada que tenha outra coluna colada de vigencia posterior; descongela a que ficou como a ultima
+function saldoColAjustarCongelamento(cat){
+  var cols=saldoColLista(cat),nomes=[];
+  cols.forEach(function(c){
+    var temPosterior=cols.some(function(o){return o!==c&&o.coladoEm&&o.corte>c.corte;});
+    if(temPosterior&&c.coladoEm&&!c.congeladoEm){saldoColCongelar(c);nomes.push(c.nome);}
+    else if(!temPosterior&&c.congeladoEm)saldoColDescongelar(c);
+  });
+  return nomes;
+}
 // Rev95: clicar numa celula de valor da coluna de saldo mostra o valor com todas as casas decimais; novo clique volta ao normal
 function saldoColFmtCompleto(v){v=Number((Number(v)||0).toPrecision(15));return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:6});}
 function saldoColAlternar(el){var v=Number(el.getAttribute("data-v"));if(isNaN(v))return;var on=el.getAttribute("data-full")!=="1";if(on&&el.getAttribute("data-orig")===null)el.setAttribute("data-orig",el.textContent);el.setAttribute("data-full",on?"1":"0");el.textContent=on?saldoColFmtCompleto(v):el.getAttribute("data-orig");el.style.outline=on?"1px dashed currentColor":"";saldoColCopiar(v,el);}
@@ -8266,10 +8294,11 @@ function saldoColCabecalho(cat){
   var th1="<th rowspan='2' style='min-width:14px;background:#e2e8f0' title='Colunas de saldo'></th>",th2="";
   cols.forEach(function(c){
     var info=c.coladoEm?("Colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+(c.coladoPor?" por "+c.coladoPor:"")):"Saldo ainda não colado";
+    if(c.congeladoEm)info+=" | A distribuir congelado em "+new Date(c.congeladoEm).toLocaleString("pt-BR")+" (ao colar uma coluna de vigência posterior)";
     th1+="<th colspan='3' style='background:#1e3a5f;text-align:center;border-left:2px solid rgba(255,255,255,.35);white-space:nowrap' title='"+saldoColEsc(info)+"'>&#128274; <span style='cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.6)' title='Clique para renomear' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">"+saldoColEsc(c.nome)+"</span>"+
-      "<div style='font-weight:400;font-size:10px;opacity:.85'>vigência "+mlbl(c.corte)+(c.coladoEm?" &middot; colado "+new Date(c.coladoEm).toLocaleDateString("pt-BR"):" &middot; não colado")+"</div>"+
+      "<div style='font-weight:400;font-size:10px;opacity:.85'>vigência "+mlbl(c.corte)+(c.coladoEm?" &middot; colado "+new Date(c.coladoEm).toLocaleDateString("pt-BR"):" &middot; não colado")+(c.congeladoEm?" &middot; &#10052; congelado "+new Date(c.congeladoEm).toLocaleDateString("pt-BR"):"")+"</div>"+
       "<div style='margin-top:4px;display:flex;gap:4px;justify-content:center'><button class='btn b-sm' style='background:#fff;color:#1e3a5f;padding:2px 8px' onclick=\"saldoColColar('"+cat+"','"+c.id+"')\">&#128203; "+(c.coladoEm?"Colar novamente":"Colar saldo")+"</button>"+
-      (c.coladoEm?"<button class='btn b-sm' style='background:#0f766e;color:#fff;padding:2px 8px' title='Recalcula a coluna A distribuir com os valores atuais da linha (depois de redistribuir nos meses)' onclick=\"saldoColAtualizar('"+cat+"')\">&#128260; Atualizar</button>":"")+
+      (c.coladoEm&&!c.congeladoEm?"<button class='btn b-sm' style='background:#0f766e;color:#fff;padding:2px 8px' title='Recalcula a coluna A distribuir com os valores atuais da linha (depois de redistribuir nos meses)' onclick=\"saldoColAtualizar('"+cat+"')\">&#128260; Atualizar</button>":"")+
       "<button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Renomear esta coluna' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">&#9998;&#65039;</button><button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Excluir esta coluna' onclick=\"saldoColExcluir('"+cat+"','"+c.id+"')\">&#128465;</button></div></th>";
     th2+="<th style='background:#1e3a5f;opacity:.85;font-size:10px;min-width:64px;text-align:center;border-left:2px solid rgba(255,255,255,.35)'>Qtd Total</th><th style='background:#1e3a5f;opacity:.85;font-size:10px;min-width:100px;text-align:center'>Valor Total (R$)</th><th style='background:#0f766e;font-size:10px;min-width:104px;text-align:center' title='Valor travado - Total atual da linha'>A distribuir (R$)</th>";
   });
@@ -8282,8 +8311,8 @@ function saldoColCelulas(cat,it,ehPrevisto,bg){
   cols.forEach(function(c){
     var v=(!ehPrevisto&&c.valores)?c.valores[it.id]:null; // Rev104: itens de composicao tambem mostram o proprio saldo
     if(!v){h+="<td style='border-left:2px solid #cbd5e1;background:"+bg+"'></td><td style='background:"+bg+"'></td><td style='background:"+bg+"'></td>";return;}
-    var trav=saldoColTravado(v),atual=saldoColTotalAtualCent(it),dif=Math.round((trav-atual)*100)/100;
-    var tit="Travado em "+(c.coladoEm?new Date(c.coladoEm).toLocaleDateString("pt-BR"):"-")+": "+fmt(trav)+" | Total atual da linha: "+fmt(atual)+" | A distribuir: "+fmt(dif);
+    var trav=saldoColTravado(v),atual=saldoColAtualDe(c,it,v),dif=Math.round((trav-atual)*100)/100;
+    var tit="Travado em "+(c.coladoEm?new Date(c.coladoEm).toLocaleDateString("pt-BR"):"-")+": "+fmt(trav)+" | "+(c.congeladoEm?"Total da linha congelado em "+new Date(c.congeladoEm).toLocaleDateString("pt-BR"):"Total atual da linha")+": "+fmt(atual)+" | A distribuir: "+fmt(dif);
     h+="<td class='mono tr' title='"+tit+"' style='border-left:2px solid #cbd5e1;background:#f8fafc;color:#1e3a5f;font-size:11px;text-align:center'>"+(saldoColQtdTravada(v)?fmtQtdBR(saldoColQtdTravada(v))+unidadeTxt(it):"-")+"</td>";
     h+="<td class='mono tr' title='"+tit+" (clique para ver todas as casas decimais e copiar)'"+(trav?saldoColClique(trav):"")+" style='cursor:pointer;background:#f8fafc;color:#1e3a5f;font-weight:700;font-size:11px'>"+(trav?fmt(trav):"-")+"</td>";
     // Rev95: residuo menor que 1 centavo (ex.: 0,004) nao some mais como "-": aparece como "< R$ 0,01" em ambar,
@@ -8297,7 +8326,7 @@ function saldoColGrupo(cat,idxs,corHead){
   var cols=saldoColLista(cat);if(!cols.length)return "";
   var h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
-    var t=0,d=0;idxs.forEach(function(ix){var it=S.indiretoData[ix],v=(c.valores&&it&&!it.composicaoPai)?c.valores[it.id]:null;if(v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtualCent(it);}});d=Math.round(d*100)/100;
+    var t=0,d=0;idxs.forEach(function(ix){var it=S.indiretoData[ix],v=(c.valores&&it&&!it.composicaoPai)?c.valores[it.id]:null;if(v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColAtualDe(c,it,v);}});d=Math.round(d*100)/100;
     h+="<td style='background:"+corHead+";border-left:2px solid rgba(255,255,255,.35)'></td><td class='mono tr'"+(c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm?fmt(t):"")+"</td><td data-sld-grp='"+c.id+"' data-ixs='"+idxs.join(",")+"' data-cor='"+corHead+"' class='mono tr'"+(c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
   });
   return h;
@@ -8308,7 +8337,7 @@ function saldoColRodape(cat,ehPrevisto){
   var bg=ehPrevisto?"#fefce8":"#f1f5f9",h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
     var t=0,d=0;
-    if(!ehPrevisto&&c.valores)S.indiretoData.forEach(function(it){var v=c.valores[it.id];if(it.categoria===cat&&!it.composicaoPai&&indiretoPassaFiltro(it)&&v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtualCent(it);}});d=Math.round(d*100)/100;
+    if(!ehPrevisto&&c.valores)S.indiretoData.forEach(function(it){var v=c.valores[it.id];if(it.categoria===cat&&!it.composicaoPai&&indiretoPassaFiltro(it)&&v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColAtualDe(c,it,v);}});d=Math.round(d*100)/100;
     h+="<td style='background:"+bg+";border-left:2px solid #cbd5e1'></td><td class='mono tr'"+(!ehPrevisto&&c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+bg+";color:#1e3a5f'>"+(!ehPrevisto&&c.coladoEm?fmt(t):"")+"</td><td"+(ehPrevisto?"":" data-sld-rod='"+c.id+"'")+" class='mono tr'"+(!ehPrevisto&&c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+bg+";color:"+(d<0?"#dc2626":"#0f766e")+"'>"+(!ehPrevisto&&c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
   });
   return h;
@@ -8347,7 +8376,10 @@ async function saldoColColar(cat,colId){
     val[it.id]=saldoColPrevistoItem(it,meses);n++;
   });
   saldoColSomarComposicoes(cat,val);
+  saldoColDescongelar(c); // Rev106: colar de novo zera o congelamento desta coluna (volta a congelar abaixo se houver coluna posterior)
   c.valores=val;c.coladoEm=new Date().toISOString();c.coladoPor=usuarioAtualLabel();
+  var cong=saldoColAjustarCongelamento(cat);
+  if(cong.length)registrarHistoricoEngCustos("Congelou o A distribuir da(s) coluna(s) de saldo "+cong.map(function(x){return "\""+x+"\"";}).join(", ")+" em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
   registrarHistoricoEngCustos("Colou o saldo na coluna \""+c.nome+"\" (até "+mlbl(c.corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat)+" - "+n+" linha(s)");
   renderIndiretoMatrix(cat);
 }
@@ -8375,7 +8407,7 @@ function saldoColCompletarItens(cat){
       if(!cp.isComposicao||cp.categoria!==cat)return;
       S.indiretoData.forEach(function(x){if(x.composicaoPai===cp.compId&&!c.valores[x.id]){c.valores[x.id]=saldoColPrevistoItem(x,meses);novos++;}});
     });
-    if(novos){saldoColSomarComposicoes(cat,c.valores);nomes.push(c.nome+" ("+novos+" item(ns))");}
+    if(novos){saldoColSomarComposicoes(cat,c.valores);if(c.congeladoEm)saldoColPreencherCong(c);nomes.push(c.nome+" ("+novos+" item(ns))");} // Rev106: itens novos de coluna congelada tambem ficam congelados
   });
   if(nomes.length){
     registrarHistoricoEngCustos("Completou a trava dos itens de composição nas colunas de saldo: "+nomes.join(", ")+" em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
@@ -8429,6 +8461,7 @@ async function saldoColExcluir(cat,colId){
   if(!await confirmarApp("Excluir a coluna de saldo \""+lista[i].nome+"\"? Os valores colados nela serão perdidos."))return;
   registrarHistoricoEngCustos("Excluiu a coluna de saldo \""+lista[i].nome+"\" (até "+mlbl(lista[i].corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
   lista.splice(i,1);
+  saldoColAjustarCongelamento(cat); // Rev106: se a coluna excluida era a ultima colada, a anterior volta a calcular ao vivo
   renderIndiretoMatrix(cat);
 }
 // ===================== Rev68: Real do Razao ate o mes de vigencia (seletor de mes do Dashboard) =====================
@@ -15700,7 +15733,7 @@ var ASSIST_C=[
   texto:"Clique em <b>🔒 Nova Coluna de Saldo</b>, informe o <b>Nome</b> e o <b>Mês de vigência</b> e clique em <b>Criar coluna</b>. Depois clique em <b>📋 Colar saldo</b> no cabeçalho da coluna.",
   passos:["Clique em <b>🔒 Nova Coluna de Saldo</b>.","Escolha o <b>Mês de vigência</b> (o nome é sugerido, ex.: Saldo Set/26).","Clique em <b>Criar coluna</b>.","No cabeçalho azul da coluna, clique em <b>📋 Colar saldo</b>."]},
  {t:"Como é calculado o “A distribuir” da Coluna de Saldo?",p:"a distribuir calculo saldo formula travado total atual vermelho verde",aba:11,aj:"saldoColColar",tour:"c_saldoCol",
-  texto:"<b>A distribuir = Valor Total travado no Colar saldo − Total atual da linha</b>. Positivo (verde) = ainda há saldo a lançar; negativo (vermelho) = o gasto já passou do contrato. Recalcula na hora ao lançar o valor no mês; o <b>🔄 Atualizar</b> redesenha a tabela inteira."},
+  texto:"<b>A distribuir = Valor Total travado no Colar saldo − Total atual da linha</b>. Positivo (verde) = ainda há saldo a lançar; negativo (vermelho) = o gasto já passou do contrato. Recalcula na hora ao lançar o valor no mês; o <b>🔄 Atualizar</b> redesenha a tabela inteira. Quando você cola uma coluna de vigência posterior (ex.: Saldo Set/26), o A distribuir das colunas anteriores fica <b>❄ congelado</b> com o total da linha daquele momento e não muda mais; se a coluna posterior for excluída, a anterior volta a calcular ao vivo."},
  {t:"Não consigo criar a Coluna de Saldo: “Já existe uma coluna de saldo até…”",p:"ja existe coluna saldo mes repetido erro criar coluna nome mes vigencia",aba:11,
   texto:"Cada aba aceita só uma coluna por mês de vigência. Escolha outro mês ou use a coluna existente (<b>📋 Colar novamente</b> substitui os valores pelos de agora). O nome e o mês são obrigatórios."},
  {t:"Por que não aparece Nova Coluna de Saldo nos Seguros?",p:"coluna saldo seguros nao aparece botao",aba:19,
@@ -15868,7 +15901,7 @@ var AJUDA_C={
  ]},
  saldoColCriar:{tour:"c_saldoCol"},
  saldoColColar:{tour:"c_saldoCol",telas:[
-  {h:"O que é travado",passos:["Para cada linha (exceto itens de dentro de composição): a <b>Qtd Total</b> e o <b>Valor Total</b> previstos em todos os meses; nos meses que já viraram Real do Razão, entra o previsto digitado antes. Assim o A distribuir mostra o desvio do real contra o previsto.","<b>A distribuir = Valor travado − Total atual</b>: verde = ainda há saldo; vermelho = passou do contrato.","<b>Colar novamente</b> substitui pelos valores de agora (pede confirmação)."]}
+  {h:"O que é travado",passos:["Para cada linha (exceto itens de dentro de composição): a <b>Qtd Total</b> e o <b>Valor Total</b> previstos em todos os meses; nos meses que já viraram Real do Razão, entra o previsto digitado antes. Assim o A distribuir mostra o desvio do real contra o previsto.","<b>A distribuir = Valor travado − Total atual</b>: verde = ainda há saldo; vermelho = passou do contrato.","<b>Colar novamente</b> substitui pelos valores de agora (pede confirmação).","Ao colar uma coluna de vigência posterior, o <b>A distribuir</b> das colunas anteriores fica <b>❄ congelado</b> (não muda mais com a redistribuição do mês seguinte)."]}
  ]},
  saldoColAtualizar:{tour:"c_saldoCol"},
  saldoColExcluir:{tour:"c_saldoCol"},
