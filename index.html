@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev99</title>
+<title>Controle de Custos de Obra — Rev100</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev99 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev100 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -21928,6 +21928,82 @@ body.modo-view .r98-bt.on{cursor:default}
   if(typeof _se==="function")window.setETab=function(i){var r=_se.apply(this,arguments);if(i===4)try{render();}catch(e){console.error(e);}return r;};
   if(!S.receitaModo)S.receitaModo="bm";
   try{render();}catch(e){console.error(e);}
+})();
+</script>
+
+<script id="rev100-assistente-js">
+// Rev100: Assistente e Modo Ajuda atualizados com o que entrou da Rev81 a Rev99 (cronograma, Gantt, redistribuicao,
+// projecao firme, modo de receita no DRE, saldo exato, M.O. pelo Razao, memoria do Razao, tela de entrada).
+// So conteudo (perguntas/respostas e apresentacoes dos botoes). Para remover: apague este bloco.
+(function(){
+  if(typeof ASSIST_TAREFAS==="undefined")return;
+  var FERR="abrirEng();setETab(4)",FERR_TXT="Abrir Ferramentas";
+  var NOVAS=[
+   {t:"Novidades: o que mudou nas últimas versões",p:"novidades novo nova atualizacao atualizou versao revisao rev mudou mudanca recente lancamento",
+    passos:["<b>Planejamento</b>: importa o cronograma do MS Project ou do Primavera P6; com cronograma importado aparecem <b>Importar nova versão</b>, <b>Excluir</b> e as abas <b>Lista</b> e <b>Gantt</b> (com zoom Ano, Mês e Semana).",
+     "<b>Vínculo com o cronograma</b>: em Editar item, cada linha de custo pode ser ligada a atividades do cronograma.",
+     "<b>Redistribuir pelo cronograma</b>: nas abas de custo, espalha o saldo das linhas vinculadas pelos meses, mantendo o Real do Razão.",
+     "<b>Projeção firme</b>: o cadeado na célula do mês trava a projeção; a redistribuição não altera esse mês.",
+     "<b>Modo de receita</b> (Controlador → Ferramentas): Boletim de medição ou Percentual de conclusão; muda a receita da DRE.",
+     "<b>Colunas de saldo</b>: clicar em Valor Total ou A distribuir mostra o valor exato e copia para o Excel.",
+     "<b>Razão</b>: guarda as classificações (memória) e lança o Real da mão de obra (M.O.D e M.O.I).",
+     "<b>Tela de entrada</b>: Importar, Iniciar controle, Acessar como e o acesso pelo Portal KZ."]},
+   {t:"Importar o cronograma (MS Project ou Primavera P6)",p:"importar cronograma ms project primavera p6 xer xml xlsx planejamento tarefas atividades curva avanco",aba:2,
+    passos:["Abra <b>☰ Menu → Planejamento</b>.","Sem cronograma, aparecem dois cartões: <b>MS Project</b> (planilha .xlsx) e <b>Primavera P6</b> (.xer, .xml ou .xlsx). Clique em <b>Importar arquivo</b> no cartão certo.","Do P6 o controle lê também a curva de avanço mensal (Period Actual + Remaining), usada na redistribuição.","Depois de importar, os cartões somem e fica uma barra com a origem, o arquivo, o número de linhas, o avanço e quantas linhas de custo estão vinculadas, com o próximo passo."]},
+   {t:"Trocar o cronograma por uma nova versão ou excluir",p:"trocar troco outro substituir atualizar nova versao cronograma excluir apagar remover planejamento tendencia mes",aba:2,
+    passos:["Abra <b>☰ Menu → Planejamento</b>.","Na barra do cronograma, clique em <b>Importar nova versão</b> e escolha <b>MS Project</b> ou <b>Primavera P6</b>. O controle pede confirmação antes de substituir.","Para apagar, clique em <b>Excluir</b> e confirme.","Nos dois casos os <b>vínculos das linhas de custo são mantidos</b>: se a atividade existir no cronograma novo, o vínculo volta a funcionar; se não existir, a linha mostra o aviso \"não encontrada\".","A troca e a exclusão ficam no histórico. Em somente leitura esses botões não aparecem."]},
+   {t:"Ver o cronograma em Gantt",p:"gantt vejo ver visualizar grafico barras cronograma lista zoom ano mes semana expandir recolher marcos hoje wbs",aba:2,
+    passos:["Abra <b>☰ Menu → Planejamento</b> e, no cabeçalho da tabela, clique em <b>Gantt</b> (a aba <b>Lista</b> volta para a tabela).","Use <b>Ano</b>, <b>Mês</b> ou <b>Semana</b> para o zoom e <b>Expandir tudo</b> / <b>Recolher tudo</b> para os grupos da WBS (ou clique no grupo).","Leitura: barra cheia = realizado, clara = restante, <b>vermelha = atrasada</b>; resumo em preto com pontas; marco em losango; linha <b>Hoje</b>; legenda abaixo."]},
+   {t:"Vincular uma linha de custo ao cronograma",p:"vincular vinculo ligar linha custo atividade cronograma tarefa editar item p6 project",aba:12,
+    passos:["Na aba de custo (Serviço, Material, Equipamento, Custo Indireto ou Seguros), clique na <b>engrenagem</b> da linha → <b>Editar item</b>.","No cartão <b>Vínculo com o cronograma</b>, clique em <b>Vincular</b>.","Na janela, pesquise pelo nome ou código, marque as atividades na árvore (use <b>Só as marcadas</b> e <b>Desmarcar tudo</b>) e clique em <b>Salvar vínculo</b>.","O cartão mostra uma faixa no tempo: período da obra, trechos das atividades vinculadas e o traço de hoje. O <b>(i)</b> explica cada parte.","Vale para composições e para os itens dentro delas."]},
+   {t:"Redistribuir os custos pelo cronograma",p:"redistribuir espalhar distribuir saldo meses cronograma curva p6 vinculadas projecao futuro aplicar desfazer",aba:12,
+    passos:["Vincule as linhas ao cronograma (Editar item → Vínculo com o cronograma).","Na aba de custo, clique em <b>Redistribuir pelo cronograma</b> (ao lado de Nova Coluna de Saldo).","Escolha a <b>Categoria</b>. O campo <b>Real do Razão até (mantido)</b> já vem preenchido: esses meses não mudam.","A tabela mostra, por linha: saldo da linha, o já lançado, a <b>Projeção firme</b>, o futuro atual, o <b>novo futuro</b>, os meses e a situação. Passe o mouse em Novo futuro para ver mês a mês.","Marque as linhas e clique em <b>Aplicar nas linhas marcadas</b>. Para voltar, use <b>Desfazer a última</b>."],
+    texto:"O saldo usado é o valor travado da última coluna de saldo colada (ou, sem coluna, o total atual da linha). Ele é espalhado pela curva de avanço do P6 ou, sem curva, pelos dias das atividades em cada mês."},
+   {t:"Travar a projeção de um mês com o cadeado (Projeção firme)",p:"projecao firme travar trava cadeado mes medicao bm valor certo fixar manter redistribuicao nao alterar",aba:12,aj:"r98Abrir",
+    passos:["Na aba de custo, passe o mouse na linha: aparece um <b>cadeado aberto</b> ao lado do Valor (R$) de cada mês depois do último Real do Razão.","Clique no cadeado. Na janela <b>Projeção firme</b>, confira ou digite a <b>Qtd</b> ou o <b>Valor</b>, deixe ligado <b>Travar este mês</b> e, se quiser, informe a <b>Origem</b> (ex.: BM 05).","Clique em <b>Salvar</b>. As células do mês ficam em <b>âmbar</b> com o cadeado fechado.","Para destravar, clique no cadeado fechado, desligue <b>Travar este mês</b> e salve."],
+    texto:"A Redistribuição pelo cronograma não altera o mês travado: o valor sai do saldo e só o restante é espalhado nos meses livres. Quando o Real do Razão daquele mês é aplicado, o real substitui a projeção e a trava sai sozinha. Travar, alterar e destravar ficam no histórico."},
+   {t:"Escolher o modo de receita (Boletim de medição ou Percentual de conclusão)",p:"modo receita boletim medicao bm percentual conclusao poc fator reconhecer receita dre custo avanco",abrir:FERR,abrirTxt:FERR_TXT,aj:"r99SetModo",
+    passos:["Abra <b>☰ Menu → Controlador → Configurações avançadas</b> (pede a senha) e vá em <b>Ferramentas</b>.","No cartão <b>Modo de receita</b>, escolha:<br>• <b>Boletim de medição</b>: a receita são os BMs lançados na aba Receita (padrão);<br>• <b>Percentual de conclusão</b>: a receita avança junto com o custo.","No modo percentual, o cartão mostra a receita contratada, o custo projetado final, o <b>fator</b> (receita ÷ custo), o % concluído e a tabela mês a mês.","A escolha vale na hora, fica salva na base e entra no histórico."],
+    texto:"Percentual de conclusão: fator = Receita contratada ÷ Custo projetado final; receita do mês = custo do mês × fator. Até o mês do Razão usa o custo real; depois, o projetado. O total fecha na receita contratada."},
+   {t:"Como a DRE calcula a receita? (Receita Contrato e Modo de receita)",p:"dre calcula calculo receita contrato modo bm percentual conclusao impostos pis cofins iss receita liquida lucro bruto demonstrativo resultado",aba:20,
+    passos:["A linha <b>Receita Contrato</b> segue o <b>Modo de receita</b> escolhido em Controlador → Ferramentas. O modo aparece abaixo do título da DRE e na etiqueta da linha (<b>BM</b> ou <b>% conclusão</b>).","<b>Boletim de medição</b>: cada mês mostra os BMs lançados na aba Receita; o Total é o valor medido.","<b>Percentual de conclusão</b>: cada mês mostra a receita reconhecida (custo do mês × fator); o Total é a receita contratada.","Rec. Bruta, PIS, Cofins, ISS, (-) Impostos, Rec. Líquida e Lucro Bruto são recalculados a partir dela."],
+    texto:"O Dashboard e a aba Receita continuam mostrando a receita medida pelos BMs."},
+   {t:"Ver o valor exato e copiar o saldo (Valor Total / A distribuir)",p:"valor exato casas decimais centavo copiar colar excel saldo a distribuir valor total residuo menor que um centavo",aba:11,
+    passos:["Nas colunas de saldo, clique no <b>Valor Total</b> ou no <b>A distribuir</b> (linha, grupo ou rodapé).","O valor passa a mostrar todas as casas decimais e é <b>copiado</b> no formato que o Excel cola como número (aparece o aviso \"Copiado\"). Clique de novo para voltar a 2 casas.","Diferenças menores que 1 centavo aparecem como <b>&lt; R$ 0,01</b> em âmbar; o clique mostra o valor exato.","O Colar saldo trava o Valor Total arredondado ao centavo, e o A distribuir compara com o total também arredondado."]},
+   {t:"Real da mão de obra (M.O.D e M.O.I) pelo Razão",p:"real mao obra mod moi razao folha salario classificar nota mo sem razao celula mesclada",aba:24,
+    passos:["No <b>Razão</b>, classifique as notas de mão de obra como <b>Mão de obra - M.O.D</b> ou <b>Mão de obra - M.O.I</b> (o controle sugere pelo grupo do cargo).","Aplique o <b>Real do Razão</b> até o mês (Dashboard).","Nas abas Custo M.O.D e M.O.I, os meses até o Real do Razão mostram o total classificado numa célula única; depois, a projeção.","Mês sem nota classificada fica com R$ 0, com aviso e o alerta <b>M.O. sem Razão</b>."],
+    texto:"Coletor Total, Dashboard, DRE, Prev x Real e a exportação usam o real até o Razão e a projeção depois."},
+   {t:"O Razão lembra as classificações?",p:"razao memoria lembrar classificacao guardada reimportar importar de novo perder classificacao",aba:24,
+    texto:"Sim. As notas classificadas ficam guardadas na base (JSON e nuvem) e no navegador. Ao importar o Razão de novo, elas voltam classificadas, mesmo depois de excluir os dados do Razão. Uma nota só sai da memória quando você retira ou troca a classificação."},
+   {t:"Entrar no controle (tela de entrada e Portal KZ)",p:"entrar tela inicial entrada login acessar como somente leitura edicao completa gerenciar acessos portal kz iniciar controle comecar do zero importar",
+    passos:["<b>Importar</b>: abre uma <b>Versão na nuvem</b> ou um <b>Arquivo JSON</b>. <b>Iniciar controle</b>: começa uma obra em branco.","Em <b>Acessar como</b>, escolha <b>Somente leitura</b>, <b>Edição completa</b> ou <b>Gerenciar acessos</b> e clique em <b>Entrar</b>.","O link <b>Começar do zero</b>, abaixo do Entrar, entra como Controlador sem importar dados.","No bloco <b>Portal KZ</b>, quem tem login do Portal entra pelo painel.","Embaixo ficam o <b>Tutorial (passo a passo)</b>, a <b>Privacidade</b> e os <b>Termos de Uso</b>."]},
+   {t:"Onde fica a explicação de cada aba?",p:"explicacao aba informacao i icone ajuda titulo para que serve",
+    texto:"Ao lado do título de cada aba há um ícone <b>(i)</b>: passe o mouse ou clique para ler a explicação. Para conhecer um botão, ligue o <b>Ajuda</b> no topo e clique no botão: aparece a apresentação dele em vez de executar."}
+  ];
+  // entram no inicio da lista: em empate de pontos, a resposta nova (mais atual) aparece primeiro
+  ASSIST_TAREFAS.unshift.apply(ASSIST_TAREFAS,NOVAS);
+  // resposta antiga do cronograma: aponta para a nova
+  ASSIST_TAREFAS.forEach(function(x){
+    if(x.t==="Como importo o cronograma do MS Project?")x.texto="Na aba <b>Planejamento</b>, sem cronograma importado, use <b>Importar arquivo</b> no cartão <b>MS Project</b> (.xlsx) ou <b>Primavera P6</b> (.xer, .xml ou .xlsx). Com cronograma importado, use <b>Importar nova versão</b> na barra do cronograma. A barra mostra a origem, o arquivo, as linhas e o avanço.";
+  });
+  if(typeof _assistIdx!=="undefined")_assistIdx=null;
+
+  // Modo Ajuda: apresentacao dos botoes novos (Ajuda ligado + clique no botao)
+  if(typeof AJUDA==="object"&&AJUDA){
+    var A=function(t,f,o,passos){var d={t:t,f:f,o:o};if(passos)d.telas=[{h:"Como usar",passos:passos}];return d;};
+    AJUDA.r87RedistAbrir=A("Redistribuir pelo cronograma","Espalha o saldo das linhas vinculadas ao cronograma pelos meses depois do Real do Raz&atilde;o, pela curva do P6 ou pelos dias das atividades. Meses com Real e meses travados como Proje&ccedil;&atilde;o firme n&atilde;o mudam.","Nos meses futuros das linhas marcadas (abas de custo, Coletor, DRE e Dashboard).",
+      ["Escolha a categoria; o Real do Raz&atilde;o at&eacute; (mantido) j&aacute; vem preenchido.","Confira o Novo futuro e os meses de cada linha.","Marque as linhas e clique em Aplicar nas linhas marcadas (Desfazer a &uacute;ltima volta atr&aacute;s)."]);
+    AJUDA.r87RedistAplicar=A("Aplicar nas linhas marcadas","Grava a nova distribui&ccedil;&atilde;o nos meses futuros das linhas marcadas, mantendo os meses com Real do Raz&atilde;o e os de Proje&ccedil;&atilde;o firme.","Nas abas de custo e em tudo que usa esses valores.");
+    AJUDA.r87RedistDesfazer=A("Desfazer a &uacute;ltima redistribui&ccedil;&atilde;o","Volta os meses das linhas da &uacute;ltima redistribui&ccedil;&atilde;o aos valores de antes.","Nas abas de custo.");
+    AJUDA.r87VincAbrir=A("Vincular ao cronograma","Abre a lista de atividades do cronograma importado para ligar a linha de custo a uma ou mais atividades.","No cart&atilde;o V&iacute;nculo com o cronograma (Editar item) e na Redistribui&ccedil;&atilde;o.",
+      ["Pesquise pelo nome ou c&oacute;digo e marque as atividades na &aacute;rvore.","Use S&oacute; as marcadas e Desmarcar tudo para conferir.","Clique em Salvar v&iacute;nculo."]);
+    AJUDA.r87VincSalvar=A("Salvar v&iacute;nculo","Grava as atividades marcadas como v&iacute;nculo da linha (fica no hist&oacute;rico).","No cart&atilde;o V&iacute;nculo com o cronograma.");
+    AJUDA.r87VincLimpar=A("Desmarcar tudo","Desmarca todas as atividades da janela de v&iacute;nculo (s&oacute; grava ao Salvar v&iacute;nculo).","Na janela Vincular ao cronograma.");
+    AJUDA.r98Abrir=A("Proje&ccedil;&atilde;o firme (cadeado)","Trava a proje&ccedil;&atilde;o do m&ecirc;s: a redistribui&ccedil;&atilde;o pelo cronograma n&atilde;o altera esse valor. Quando o Real do Raz&atilde;o chega ao m&ecirc;s, a trava sai sozinha.","C&eacute;lula do m&ecirc;s em &acirc;mbar com cadeado fechado; coluna Proje&ccedil;&atilde;o firme na Redistribui&ccedil;&atilde;o.",
+      ["Clique no cadeado do m&ecirc;s.","Confira Qtd ou Valor, deixe ligado Travar este m&ecirc;s e informe a Origem (opcional).","Salvar. Para destravar, desligue o interruptor e salve."]);
+    AJUDA.r98Salvar=A("Salvar (Proje&ccedil;&atilde;o firme)","Grava o valor do m&ecirc;s e liga ou desliga a trava, registrando no hist&oacute;rico.","Na c&eacute;lula do m&ecirc;s.");
+    AJUDA.r99SetModo=A("Modo de receita","Escolhe como a receita &eacute; reconhecida: Boletim de medi&ccedil;&atilde;o (BMs lan&ccedil;ados) ou Percentual de conclus&atilde;o (custo do m&ecirc;s &times; receita contratada &divide; custo projetado final).","Na DRE: linha Receita Contrato, impostos, Rec. L&iacute;quida e Lucro Bruto. Dashboard e aba Receita seguem pelos BMs.");
+  }
 })();
 </script>
 
