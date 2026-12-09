@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev102</title>
+<title>Controle de Custos de Obra — Rev103</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev102 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev103 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -6850,6 +6850,7 @@ function atualizarIndiretoMatTotais(idxAlterado,mesAlterado){
   var elMes=document.getElementById(prefix+"-col-tot-"+mesAlterado);if(elMes)elMes.textContent=totMes>0?fmt(totMes):"-";
   var elGeral=document.getElementById(prefix+"-grand-total");if(elGeral)elGeral.textContent=fmt(totGeral);
   grupoEapAtualizarTotal(itAlt); // Rev53: total do grupo EAP
+  saldoColAtualizarLeve(idxAlterado); // Rev103: A distribuir na hora
 }
 function calcTotalIndiretoObra(categoria){
   var meses=mesesObra(),total=0;
@@ -8285,7 +8286,7 @@ function saldoColCelulas(cat,it,ehPrevisto,bg){
     // Rev95: residuo menor que 1 centavo (ex.: 0,004) nao some mais como "-": aparece como "< R$ 0,01" em ambar,
     // pois o grupo e o rodape somam a diferenca exata e varios residuos juntos formam centavos (ex.: R$ 0,02 no grupo)
     var difBruto=trav-atual,zero=Math.abs(difBruto)<0.000001,residuo=!zero&&Math.abs(dif)<0.01;
-    h+="<td class='mono tr' title='"+tit+(residuo?" (resíduo menor que 1 centavo)":"")+" (clique para ver todas as casas decimais e copiar)'"+(zero?"":saldoColClique(difBruto))+" style='"+(zero?"":"cursor:pointer;")+"background:"+(zero?"#f8fafc":residuo?"#fffbeb":dif>0?"#f0fdfa":"#fef2f2")+";color:"+(zero?"#94a3b8":residuo?"#b45309":dif>0?"#0f766e":"#dc2626")+";font-weight:"+(residuo?"600":"800")+";font-size:11px'>"+(zero?"-":residuo?(difBruto<0?"&gt; -R$ 0,01":"&lt; R$ 0,01"):fmt(dif))+"</td>";
+    h+="<td data-sld-row='"+c.id+"|"+it.id+"' class='mono tr' title='"+tit+(residuo?" (resíduo menor que 1 centavo)":"")+" (clique para ver todas as casas decimais e copiar)'"+(zero?"":saldoColClique(difBruto))+" style='"+(zero?"":"cursor:pointer;")+"background:"+(zero?"#f8fafc":residuo?"#fffbeb":dif>0?"#f0fdfa":"#fef2f2")+";color:"+(zero?"#94a3b8":residuo?"#b45309":dif>0?"#0f766e":"#dc2626")+";font-weight:"+(residuo?"600":"800")+";font-size:11px'>"+(zero?"-":residuo?(difBruto<0?"&gt; -R$ 0,01":"&lt; R$ 0,01"):fmt(dif))+"</td>";
   });
   return h;
 }
@@ -8294,7 +8295,7 @@ function saldoColGrupo(cat,idxs,corHead){
   var h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
     var t=0,d=0;idxs.forEach(function(ix){var it=S.indiretoData[ix],v=(c.valores&&it)?c.valores[it.id]:null;if(v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtualCent(it);}});d=Math.round(d*100)/100;
-    h+="<td style='background:"+corHead+";border-left:2px solid rgba(255,255,255,.35)'></td><td class='mono tr'"+(c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm?fmt(t):"")+"</td><td class='mono tr'"+(c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
+    h+="<td style='background:"+corHead+";border-left:2px solid rgba(255,255,255,.35)'></td><td class='mono tr'"+(c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm?fmt(t):"")+"</td><td data-sld-grp='"+c.id+"' data-ixs='"+idxs.join(",")+"' data-cor='"+corHead+"' class='mono tr'"+(c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
   });
   return h;
 }
@@ -8305,7 +8306,7 @@ function saldoColRodape(cat,ehPrevisto){
   cols.forEach(function(c){
     var t=0,d=0;
     if(!ehPrevisto&&c.valores)S.indiretoData.forEach(function(it){var v=c.valores[it.id];if(it.categoria===cat&&!it.composicaoPai&&indiretoPassaFiltro(it)&&v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtualCent(it);}});d=Math.round(d*100)/100;
-    h+="<td style='background:"+bg+";border-left:2px solid #cbd5e1'></td><td class='mono tr'"+(!ehPrevisto&&c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+bg+";color:#1e3a5f'>"+(!ehPrevisto&&c.coladoEm?fmt(t):"")+"</td><td class='mono tr'"+(!ehPrevisto&&c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+bg+";color:"+(d<0?"#dc2626":"#0f766e")+"'>"+(!ehPrevisto&&c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
+    h+="<td style='background:"+bg+";border-left:2px solid #cbd5e1'></td><td class='mono tr'"+(!ehPrevisto&&c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+bg+";color:#1e3a5f'>"+(!ehPrevisto&&c.coladoEm?fmt(t):"")+"</td><td"+(ehPrevisto?"":" data-sld-rod='"+c.id+"'")+" class='mono tr'"+(!ehPrevisto&&c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+bg+";color:"+(d<0?"#dc2626":"#0f766e")+"'>"+(!ehPrevisto&&c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
   });
   return h;
 }
@@ -8354,6 +8355,26 @@ function saldoColAtualizar(cat){
   var cfg=CAT_CFG[cat],th=cfg?document.getElementById(cfg.prefix+"-thead"):null,wrap=th?th.closest("table").parentElement:null,x=wrap?wrap.scrollLeft:0;
   renderIndiretoMatrix(cat);renderIndiretoCards(cat);
   if(wrap)wrap.scrollLeft=x;
+}
+// Rev103: ao lancar Qtd/Valor num mes, o A distribuir (linha, grupo EAP e rodape) recalcula na hora, sem redesenhar a
+// tabela (o foco do campo nao se perde). O botao Atualizar continua redesenhando a tabela inteira.
+function saldoColAtualizarLeve(idx){
+  try{
+    var it=S.indiretoData[idx];if(!it)return;var cat=it.categoria,cols=saldoColLista(cat);if(!cols.length)return;
+    var troca=function(el,html,sel){var tr=document.createElement("tr");tr.innerHTML=html;var novo=tr.querySelector(sel);if(novo)el.replaceWith(novo);};
+    cols.forEach(function(c){
+      if(!c.valores)return;
+      var sr="[data-sld-row='"+c.id+"|"+it.id+"']",el=document.querySelector(sr);
+      if(el)troca(el,saldoColCelulas(cat,it,false,""),sr);
+      var sg="[data-sld-grp='"+c.id+"']";
+      document.querySelectorAll(sg).forEach(function(g){
+        var ixs=(g.getAttribute("data-ixs")||"").split(",").map(Number);if(ixs.indexOf(Number(idx))<0)return;
+        troca(g,saldoColGrupo(cat,ixs,g.getAttribute("data-cor")||""),sg);
+      });
+      var sf="[data-sld-rod='"+c.id+"']",r=document.querySelector(sf);
+      if(r)troca(r,saldoColRodape(cat,false),sf);
+    });
+  }catch(e){console.warn("saldoColAtualizarLeve",e);}
 }
 // Rev101: renomear a coluna de saldo (so o nome; mes de vigencia e valores colados nao mudam)
 async function saldoColRenomear(cat,colId){
@@ -15414,7 +15435,7 @@ var TOURS_C={
    txt:"Trava, em cada linha, a <b>Qtd Total</b> e o <b>Valor Total</b> previstos em todos os meses (nos meses que já viraram Real do Razão, vale o previsto digitado antes). Esses valores não podem ser digitados; só mudam com <b>Colar novamente</b> (pede confirmação)."},
   {sel:"#indiretomat-thead th[title='Valor travado - Total atual da linha']",tit:"A distribuir (R$)",
    txt:"<b>A distribuir = valor travado − total atual da linha</b>. Verde: ainda há saldo para lançar nos meses futuros. Vermelho: o gasto passou do contrato."},
-  {sel:"#indiretomat-thead button[onclick^='saldoColAtualizar']",tit:"🔄 Atualizar",txt:"Depois de redistribuir valores nos meses, clique para recalcular o A distribuir. Os valores travados não mudam."},
+  {sel:"#indiretomat-thead button[onclick^='saldoColAtualizar']",tit:"🔄 Atualizar",txt:"O A distribuir já recalcula na hora em que você lança o valor no mês. O Atualizar redesenha a tabela inteira com os valores atuais. Os valores travados não mudam."},
   {sel:"#indiretomat-thead button[onclick^='saldoColExcluir']",tit:"🗑 Excluir coluna",txt:"Apaga a coluna de saldo e os valores colados nela (pede confirmação)."}
  ],fim:"document.getElementById('modal-saldo-col').classList.remove('on')"},
 
@@ -15640,7 +15661,7 @@ var ASSIST_C=[
   texto:"Clique em <b>🔒 Nova Coluna de Saldo</b>, informe o <b>Nome</b> e o <b>Mês de vigência</b> e clique em <b>Criar coluna</b>. Depois clique em <b>📋 Colar saldo</b> no cabeçalho da coluna.",
   passos:["Clique em <b>🔒 Nova Coluna de Saldo</b>.","Escolha o <b>Mês de vigência</b> (o nome é sugerido, ex.: Saldo Set/26).","Clique em <b>Criar coluna</b>.","No cabeçalho azul da coluna, clique em <b>📋 Colar saldo</b>."]},
  {t:"Como é calculado o “A distribuir” da Coluna de Saldo?",p:"a distribuir calculo saldo formula travado total atual vermelho verde",aba:11,aj:"saldoColColar",tour:"c_saldoCol",
-  texto:"<b>A distribuir = Valor Total travado no Colar saldo − Total atual da linha</b>. Positivo (verde) = ainda há saldo a lançar; negativo (vermelho) = o gasto já passou do contrato. Depois de redistribuir nos meses, clique em <b>🔄 Atualizar</b>."},
+  texto:"<b>A distribuir = Valor Total travado no Colar saldo − Total atual da linha</b>. Positivo (verde) = ainda há saldo a lançar; negativo (vermelho) = o gasto já passou do contrato. Recalcula na hora ao lançar o valor no mês; o <b>🔄 Atualizar</b> redesenha a tabela inteira."},
  {t:"Não consigo criar a Coluna de Saldo: “Já existe uma coluna de saldo até…”",p:"ja existe coluna saldo mes repetido erro criar coluna nome mes vigencia",aba:11,
   texto:"Cada aba aceita só uma coluna por mês de vigência. Escolha outro mês ou use a coluna existente (<b>📋 Colar novamente</b> substitui os valores pelos de agora). O nome e o mês são obrigatórios."},
  {t:"Por que não aparece Nova Coluna de Saldo nos Seguros?",p:"coluna saldo seguros nao aparece botao",aba:19,
