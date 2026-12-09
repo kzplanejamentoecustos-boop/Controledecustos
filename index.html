@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev106</title>
+<title>Controle de Custos de Obra — Rev107</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev106 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev107 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8269,9 +8269,35 @@ function saldoColAjustarCongelamento(cat){
   cols.forEach(function(c){
     var temPosterior=cols.some(function(o){return o!==c&&o.coladoEm&&o.corte>c.corte;});
     if(temPosterior&&c.coladoEm&&!c.congeladoEm){saldoColCongelar(c);nomes.push(c.nome);}
-    else if(!temPosterior&&c.congeladoEm)saldoColDescongelar(c);
+    else if(!temPosterior&&c.congeladoEm&&!c.travaManual)saldoColDescongelar(c); // Rev107: cadeado fechado a mao continua fechado
   });
   return nomes;
+}
+// Rev107: cadeado da coluna de saldo. Fechar = "copiar e colar valor" das 3 colunas: Qtd Total e Valor Total ja estao
+// travados desde o Colar saldo e o A distribuir fica fixo no valor de agora (a redistribuicao nao muda mais nada na coluna).
+// Abrir = o A distribuir volta a recalcular com o total atual da linha.
+var R107_ICO_ABERTO="<svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 7.5-2'/></svg>";
+var R107_ICO_FECHADO="<svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>";
+function saldoColBotaoCadeado(cat,c){
+  var fech=!!c.congeladoEm;
+  if(!c.coladoEm)return "<button type='button' class='r107-lock' disabled title='Cole o saldo antes de fechar o cadeado'>"+R107_ICO_ABERTO+"</button>";
+  var tit=fech?("Cadeado fechado: as 3 colunas estão congeladas"+(c.congeladoEm?" desde "+new Date(c.congeladoEm).toLocaleString("pt-BR"):"")+(c.congeladoPor?" por "+c.congeladoPor:"")+". Clique para abrir (o A distribuir volta a recalcular)."):"Cadeado aberto: o A distribuir muda com a redistribuição. Clique para fechar e congelar os valores de agora.";
+  return "<button type='button' class='r107-lock"+(fech?" on":"")+"' aria-pressed='"+fech+"' title='"+saldoColEsc(tit)+"' onclick=\"saldoColCadeado('"+cat+"','"+c.id+"')\">"+(fech?R107_ICO_FECHADO:R107_ICO_ABERTO)+"</button>";
+}
+async function saldoColCadeado(cat,colId){
+  if(document.body.classList.contains("modo-view"))return;
+  var c=saldoColLista(cat).find(function(x){return x.id===colId;});if(!c||!c.coladoEm)return;
+  var lbl=CAT_CFG[cat]?CAT_CFG[cat].label:cat;
+  if(!c.congeladoEm){
+    saldoColCompletarItens(cat);saldoColCongelar(c);c.travaManual=true;
+    registrarHistoricoEngCustos("Fechou o cadeado da coluna de saldo \""+c.nome+"\" em "+lbl+" (Qtd Total, Valor Total e A distribuir congelados)");
+  }else{
+    if(!await confirmarApp("Abrir o cadeado da coluna \""+c.nome+"\"? O A distribuir volta a mudar com a redistribuição e com os lançamentos nos meses."))return;
+    saldoColDescongelar(c);c.travaManual=false;
+    registrarHistoricoEngCustos("Abriu o cadeado da coluna de saldo \""+c.nome+"\" em "+lbl+" (A distribuir volta a recalcular)");
+  }
+  _editou=true;
+  saldoColAtualizar(cat);
 }
 // Rev95: clicar numa celula de valor da coluna de saldo mostra o valor com todas as casas decimais; novo clique volta ao normal
 function saldoColFmtCompleto(v){v=Number((Number(v)||0).toPrecision(15));return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:6});}
@@ -8294,12 +8320,12 @@ function saldoColCabecalho(cat){
   var th1="<th rowspan='2' style='min-width:14px;background:#e2e8f0' title='Colunas de saldo'></th>",th2="";
   cols.forEach(function(c){
     var info=c.coladoEm?("Colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+(c.coladoPor?" por "+c.coladoPor:"")):"Saldo ainda não colado";
-    if(c.congeladoEm)info+=" | A distribuir congelado em "+new Date(c.congeladoEm).toLocaleString("pt-BR")+" (ao colar uma coluna de vigência posterior)";
-    th1+="<th colspan='3' style='background:#1e3a5f;text-align:center;border-left:2px solid rgba(255,255,255,.35);white-space:nowrap' title='"+saldoColEsc(info)+"'>&#128274; <span style='cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.6)' title='Clique para renomear' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">"+saldoColEsc(c.nome)+"</span>"+
+    if(c.congeladoEm)info+=" | A distribuir congelado em "+new Date(c.congeladoEm).toLocaleString("pt-BR")+(c.travaManual?" (cadeado fechado)":" (ao colar uma coluna de vigência posterior)");
+    th1+="<th colspan='3' style='background:#1e3a5f;text-align:center;border-left:2px solid rgba(255,255,255,.35);white-space:nowrap' title='"+saldoColEsc(info)+"'><span style='cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.6)' title='Clique para renomear' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">"+saldoColEsc(c.nome)+"</span>"+
       "<div style='font-weight:400;font-size:10px;opacity:.85'>vigência "+mlbl(c.corte)+(c.coladoEm?" &middot; colado "+new Date(c.coladoEm).toLocaleDateString("pt-BR"):" &middot; não colado")+(c.congeladoEm?" &middot; &#10052; congelado "+new Date(c.congeladoEm).toLocaleDateString("pt-BR"):"")+"</div>"+
-      "<div style='margin-top:4px;display:flex;gap:4px;justify-content:center'><button class='btn b-sm' style='background:#fff;color:#1e3a5f;padding:2px 8px' onclick=\"saldoColColar('"+cat+"','"+c.id+"')\">&#128203; "+(c.coladoEm?"Colar novamente":"Colar saldo")+"</button>"+
+      "<div style='margin-top:4px;display:flex;gap:4px;justify-content:center'>"+(c.congeladoEm?"":"<button class='btn b-sm' style='background:#fff;color:#1e3a5f;padding:2px 8px' onclick=\"saldoColColar('"+cat+"','"+c.id+"')\">&#128203; "+(c.coladoEm?"Colar novamente":"Colar saldo")+"</button>")+
       (c.coladoEm&&!c.congeladoEm?"<button class='btn b-sm' style='background:#0f766e;color:#fff;padding:2px 8px' title='Recalcula a coluna A distribuir com os valores atuais da linha (depois de redistribuir nos meses)' onclick=\"saldoColAtualizar('"+cat+"')\">&#128260; Atualizar</button>":"")+
-      "<button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Renomear esta coluna' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">&#9998;&#65039;</button><button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Excluir esta coluna' onclick=\"saldoColExcluir('"+cat+"','"+c.id+"')\">&#128465;</button></div></th>";
+      "<button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Renomear esta coluna' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">&#9998;&#65039;</button><button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Excluir esta coluna' onclick=\"saldoColExcluir('"+cat+"','"+c.id+"')\">&#128465;</button>"+saldoColBotaoCadeado(cat,c)+"</div></th>";
     th2+="<th style='background:#1e3a5f;opacity:.85;font-size:10px;min-width:64px;text-align:center;border-left:2px solid rgba(255,255,255,.35)'>Qtd Total</th><th style='background:#1e3a5f;opacity:.85;font-size:10px;min-width:100px;text-align:center'>Valor Total (R$)</th><th style='background:#0f766e;font-size:10px;min-width:104px;text-align:center' title='Valor travado - Total atual da linha'>A distribuir (R$)</th>";
   });
   return {th1:th1,th2:th2};
@@ -22115,5 +22141,15 @@ body.modo-view .r98-bt.on{cursor:default}
 })();
 </script>
 
+<style id="rev107-cadeado">
+/* Rev107: cadeado da coluna de saldo vira botao (aberto = A distribuir ao vivo; fechado = 3 colunas congeladas) */
+.r107-lock{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:28px;min-height:24px;border-radius:4px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.r107-lock:hover{background:rgba(255,255,255,.3)}
+.r107-lock:focus-visible{outline:2px solid #fdb913;outline-offset:1px}
+.r107-lock.on{background:#f59e0b;color:#fff}
+.r107-lock.on:hover{background:#d97706}
+.r107-lock:disabled{opacity:.45;cursor:not-allowed}
+body.modo-view .r107-lock{cursor:default;pointer-events:none}
+</style>
 </body>
 </html>
