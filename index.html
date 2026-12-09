@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev98</title>
+<title>Controle de Custos de Obra — Rev99</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev98 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev99 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -1806,7 +1806,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 <div class="sec wrap" id="sec20">
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px">
     <div><h2 style="font-size:16px;color:#1e293b">DRE &mdash; Demonstrativo de Resultado da Obra</h2>
-    <p style="font-size:11.5px;color:#64748b">Passe o mouse sobre a linha para editar, mover, inserir ou excluir. Al&iacute;quotas de PIS/Cofins/ISS: altere pelo &#9998; Editar da linha. &#128279; = linha vinculada a uma aba.</p></div>
+    <p style="font-size:11.5px;color:#64748b"><span id="r99-dre-modo"></span>Passe o mouse sobre a linha para editar, mover, inserir ou excluir. Al&iacute;quotas de PIS/Cofins/ISS: altere pelo &#9998; Editar da linha. &#128279; = linha vinculada a uma aba.</p></div>
     <div style="display:flex;gap:8px;align-items:center">
       <label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="drg-filtro" class="view-ok" onchange="drgSoMesesComValor=this.checked;renderDreGer()"> S&oacute; meses com valor</label>
       <button class="btn b-pri" onclick="drgNova(null)">&#10133; Nova linha</button>
@@ -10702,6 +10702,7 @@ function drgCalcular(){
     var r={meses:{},total:0};
     var val=function(c,m){var x=porCod[c];if(!x)return 0;var rr=calc(x);return m===null?rr.total:(rr.meses[m]||0);};
     if(l.tipo==="rotulo"){}
+    else if(l.tipo==="valor"&&l.fonte==="rec_contratado"&&typeof window.drgReceitaPorModo==="function"){var rm=window.drgReceitaPorModo(meses,ctx);r.meses=rm.meses;r.total=rm.total;r.chip=rm.chip;} // Rev99: receita conforme o Modo de receita (Ferramentas)
     else if(l.tipo==="valor"&&l.fonte==="rec_contratado"){r.total=receitaTotalContratado();r.soTotal=true;}
     else if(l.tipo==="valor"&&l.fonte==="tio"){r.total=drgTioValor(l.tioModo||"saldo");r.soTotal=true;} // Rev52: valor unico da aba Take In/Take Out // Rev46: valor unico do card (nao e mensal)
     else if(l.tipo==="valor"){meses.forEach(function(m){var v=l.fonte==="manual"?(parseFloat(l.manual[m])||0):drgFonteMes(l.fonte,m,ctx,l.fdModo,l.classif);r.meses[m]=v;r.total+=v;});}
@@ -10734,6 +10735,7 @@ function renderDreGer(){
     var info="";
     if(l.tipo==="imposto")info="<span class='drg-aliq-txt' title='Al\u00edquota sobre a base "+(l.base||"-")+" (alterar em \u270e Editar)'>"+String(l.aliquota).replace(".",",")+"%</span>"; // Rev49: aliquota so pelo Editar
     else if(l.tag)info="<span class='drg-tag'>"+drgLabelHtml(l.tag)+"</span>";
+    if(r.chip)info+=r.chip; // Rev99
     if(r.soTotal)info+="<span class='drg-fora' style='background:#dbeafe;color:#1e40af' title='Valor \u00fanico ("+(l.fonte==="tio"?"aba Take In / Take Out":"card Receita Contratada Total")+"); n\u00e3o \u00e9 distribu\u00eddo nos meses'>s\u00f3 Total</span>";
     if(l.tipo==="valor"&&l.fonte==="tio")info+="<span class='drg-fora' style='background:#fef3c7;color:#92400e'>"+DRG_TIO_TXT[l.tioModo||"saldo"]+"</span>";
     if(l.tipo==="valor"&&drgFonteTemFD(l.fonte)&&l.fdModo&&l.fdModo!=="total")info+="<span class='drg-fora' style='background:#ede9fe;color:#5b21b6' title='Faturamento Direto: "+DRG_FD_MODOS.filter(function(x){return x[0]===l.fdModo;})[0][1]+"'>"+DRG_FD_TXT[l.fdModo]+"</span>";
@@ -21784,6 +21786,148 @@ body.modo-view .r98-bt.on{cursor:default}
     if(typeof syncIndiretoNoColetor==="function")syncIndiretoNoColetor();
     renderIndiretoMatrix(it.categoria);
   };
+})();
+</script>
+
+<style id="rev99-receita-modo-css">
+/* Rev99: Modo de receita (Boletim de medicao x Percentual de conclusao) na aba Ferramentas do Controlador */
+.r99-card{border-color:#c7d2fe}
+.r99-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:4px}
+.r99-seg button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:7px;padding:8px 10px;text-align:center;font-size:12.5px;font-weight:700;color:#334155}
+.r99-seg button small{display:block;font-weight:400;font-size:11px;color:#64748b;margin-top:1px}
+.r99-seg button:hover{background:#e2e8f0}
+.r99-seg button.on{background:#1e3a5f;color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25)}
+.r99-seg button.on small{color:#cbd5e1}
+.r99-seg button:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
+.r99-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.r99-kpi{border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#f8fafc}
+.r99-kpi span{display:block;font-size:10.5px;color:#64748b}
+.r99-kpi b{display:block;font-size:14px;color:#0f172a;margin-top:2px;white-space:nowrap}
+.r99-kpi.dest{background:#1e3a5f;border-color:#1e3a5f}.r99-kpi.dest span{color:#cbd5e1}.r99-kpi.dest b{color:#fbbf24}
+.r99-form{font-size:11.5px;color:#475569;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:7px 10px;margin-bottom:8px;line-height:1.5}
+.r99-tab{max-height:240px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px}
+.r99-tab table{width:100%;border-collapse:collapse;font-size:11px}
+.r99-tab th{position:sticky;top:0;background:#1e3a5f;color:#fff;font-weight:600;padding:5px 6px;text-align:right}
+.r99-tab th:first-child,.r99-tab td:first-child{text-align:left}
+.r99-tab td{padding:4px 6px;border-top:1px solid #f1f5f9;text-align:right;font-family:Consolas,monospace;white-space:nowrap}
+.r99-tab tr.proj td{color:#64748b}
+.r99-tab tr.tot td{font-weight:700;background:#f8fafc;border-top:2px solid #cbd5e1}
+.r99-sel{display:inline-block;border-radius:99px;padding:0 7px;font-size:10px;font-weight:700;font-family:"Segoe UI",system-ui,sans-serif}
+.r99-sel.real{background:#dcfce7;color:#166534}.r99-sel.proj{background:#e2e8f0;color:#475569}
+.r99-bar{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:4px}.r99-bar i{display:block;height:100%;background:#16a34a}
+.r99-nota{font-size:11px;color:#64748b;margin:8px 0 0;line-height:1.45}
+.r99-dre-chip.bm{background:#e0f2fe!important;color:#075985!important}
+.r99-dre-chip.poc{background:#fef3c7!important;color:#92400e!important}
+.r99-dre-modo{display:inline-block;border-radius:99px;padding:1px 9px;margin:2px 6px 2px 0;font-size:11px;border:1px solid}
+.r99-dre-modo.bm{background:#e0f2fe;color:#075985;border-color:#7dd3fc}.r99-dre-modo.poc{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+@media(max-width:640px){.r99-kpis{grid-template-columns:1fr 1fr}}
+</style>
+<script id="rev99-receita-modo-js">
+// Rev99: Modo de receita. S.receitaModo = "bm" (Boletim de medicao, padrao) ou "poc" (Percentual de conclusao).
+// Percentual de conclusao: fator = Receita contratada total / Custo projetado final (real ate o Razao + projetado depois);
+// receita reconhecida do mes = custo do mes x fator. Nesta revisao so a escolha e o resumo; o DRE vai usar depois.
+// Dashboard e aba Receita continuam pelos BMs. Para remover: apague este bloco e o rev99-receita-modo-css.
+(function(){
+  var ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>';
+  function modo(){return S.receitaModo==="poc"?"poc":"bm";}
+  window.receitaModoAtual=modo;
+  // Receita por percentual de conclusao, mes a mes (para o DRE). Retorna {contratado,custoTotal,fator,linhas:[{mes,custo,receita,custoAc,receitaAc,pct,real}]}
+  window.receitaPOCMensal=function(){
+    var L=(typeof dgDadosMensais==="function")?dgDadosMensais():[],contr=receitaTotalContratado()||0,tot=0;
+    L.forEach(function(r){tot+=r.total||0;});
+    var fator=tot>0?contr/tot:0,ac=0,acR=0,linhas=[];
+    L.forEach(function(r,i){
+      var c=r.total||0,rec=Math.round(c*fator*100)/100;
+      if(i===L.length-1&&tot>0)rec=Math.round((contr-acR)*100)/100; // fecha no contratado, sem sobra de centavo
+      ac+=c;acR=Math.round((acR+rec)*100)/100;
+      linhas.push({mes:r.mes,custo:c,receita:rec,custoAc:ac,receitaAc:acR,pct:tot>0?ac/tot:0,real:!!S.razaoRealAte&&r.mes<=S.razaoRealAte});
+    });
+    return {contratado:contr,custoTotal:tot,fator:fator,linhas:linhas};
+  };
+  function pctBR(x,d){return (x*100).toLocaleString("pt-BR",{minimumFractionDigits:d==null?1:d,maximumFractionDigits:d==null?1:d})+"%";}
+  function resumo(){
+    var P=window.receitaPOCMensal(),h="";
+    if(!(P.contratado>0))return "<div class='ibox' style='margin-top:10px;font-size:12px'>Defina a <b>receita contratada</b> na aba Receita para calcular o percentual de conclusão.</div>";
+    if(!(P.custoTotal>0))return "<div class='ibox' style='margin-top:10px;font-size:12px'>Ainda não há custo lançado: a receita por percentual de conclusão aparece quando houver custo real ou projetado.</div>";
+    var ref=S.razaoRealAte||"",refC=ref||S.mesSel||"",atual=null;P.linhas.forEach(function(l){if(refC&&l.mes<=refC)atual=l;});
+    h+="<div class='r99-kpis'>"+
+      "<div class='r99-kpi'><span>Receita contratada</span><b>"+fmt(P.contratado)+"</b></div>"+
+      "<div class='r99-kpi'><span>Custo projetado final</span><b>"+fmt(P.custoTotal)+"</b></div>"+
+      "<div class='r99-kpi dest' title='Receita contratada ÷ Custo projetado final: cada R$ 1,00 de custo reconhece este valor de receita'><span>Fator (receita ÷ custo)</span><b>"+P.fator.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4})+"</b></div>"+
+      "<div class='r99-kpi'><span>Concluído"+(atual?" até "+mlbl(atual.mes):"")+"</span><b>"+(atual?pctBR(atual.pct):"—")+"</b><div class='r99-bar'><i style='width:"+(atual?Math.min(100,atual.pct*100):0)+"%'></i></div></div></div>";
+    h+="<div class='r99-form'><b>Como calcula:</b> % de conclusão = custo acumulado ÷ custo projetado final. Receita do mês = custo do mês × "+P.fator.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4})+". Até "+(ref?"<b>"+mlbl(ref)+"</b> (Real do Razão)":"o Razão")+" usa o custo real; depois, o projetado. O fator muda sempre que o custo projetado muda.</div>";
+    h+="<div class='r99-tab'><table><thead><tr><th>Mês</th><th>Custo</th><th>Receita reconhecida</th><th>Receita acumulada</th><th>%</th></tr></thead><tbody>";
+    P.linhas.forEach(function(l){
+      h+="<tr class='"+(l.real?"":"proj")+"'><td>"+esc2(mlbl(l.mes))+" <span class='r99-sel "+(l.real?"real":"proj")+"'>"+(l.real?"Real":"Proj.")+"</span></td><td>"+fmt(l.custo)+"</td><td>"+fmt(l.receita)+"</td><td>"+fmt(l.receitaAc)+"</td><td>"+pctBR(l.pct)+"</td></tr>";
+    });
+    h+="<tr class='tot'><td>Total</td><td>"+fmt(P.custoTotal)+"</td><td>"+fmt(P.contratado)+"</td><td></td><td>100,0%</td></tr></tbody></table></div>";
+    return h;
+  }
+  function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function render(){
+    var box=document.getElementById("r99-modo");
+    if(!box){
+      var et=document.getElementById("et4");if(!et)return;
+      var lista=et.querySelector("div[style*='flex-direction:column']");
+      box=document.createElement("div");box.id="r99-modo";box.className="atl-card r99-card";box.style.marginBottom="10px";
+      if(lista)et.insertBefore(box,lista);else et.appendChild(box);
+    }
+    var m=modo();
+    box.innerHTML="<div class='atl-head'><span class='atl-ico' style='background:#1e3a5f;color:#fbbf24'>"+ICO+"</span><div style='flex:1'><div class='atl-tit' style='color:#1e3a5f'>Modo de receita</div><div class='atl-sub'>Como a receita é reconhecida no DRE (linha Receita Contrato e tudo que depende dela).</div></div></div>"+
+      "<div class='r99-seg' role='radiogroup' aria-label='Modo de receita'>"+
+      "<button type='button' role='radio' aria-checked='"+(m==="bm")+"' class='"+(m==="bm"?"on":"")+"' onclick=\"r99SetModo('bm')\">Boletim de medição<small>receita = valores dos BMs (como hoje)</small></button>"+
+      "<button type='button' role='radio' aria-checked='"+(m==="poc")+"' class='"+(m==="poc"?"on":"")+"' onclick=\"r99SetModo('poc')\">Percentual de conclusão<small>receita avança com o custo</small></button></div>"+
+      (m==="poc"?resumo():"<p class='r99-nota'>No DRE, cada mês mostra os BMs lançados na aba Receita, e o Total é o valor medido.</p>")+
+      "<p class='r99-nota'>Muda a receita do DRE (Receita Contrato, impostos, Rec. Líquida e Lucro Bruto). O Dashboard e a aba Receita continuam mostrando a receita medida pelos BMs.</p>";
+  }
+
+  // ---- DRE: linha vinculada a "Receita Contratada" (Receita Contrato) segue o modo ----
+  // BM: valor dos BMs de cada mes (receita bruta; BM fora do periodo da obra entra no 1o mes); Total = medido.
+  // POC: receita reconhecida de cada mes; Total = receita contratada.
+  window.drgReceitaPorModo=function(meses,ctx){
+    var r={meses:{},total:0},m0=modo();
+    if(m0==="poc"){
+      var P=window.receitaPOCMensal(),por={};P.linhas.forEach(function(l){por[l.mes]=l.receita;});
+      meses.forEach(function(m){var v=por[m]||0;r.meses[m]=v;r.total+=v;});
+      var fora=Math.round((P.contratado-r.total)*100)/100; // meses fora do periodo exibido (nao deve acontecer)
+      if(Math.abs(fora)>=0.01&&meses.length){r.meses[meses[0]]=(r.meses[meses[0]]||0)+fora;r.total+=fora;}
+      r.chip="<span class='drg-fora r99-dre-chip poc' title='Modo de receita: Percentual de conclus\u00e3o (Ferramentas do Controlador). M\u00eas = custo do m\u00eas \u00d7 "+P.fator.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4})+"; Total = receita contratada'>% conclus\u00e3o</span>";
+    }else{
+      var fora2=0,set={};meses.forEach(function(m){set[m]=1;});
+      (S.receitaMedicoes||[]).forEach(function(md){var k=String(md.periodo||"").slice(0,7);if(!set[k])fora2+=receitaTotalColunaMedicao(md.id);});
+      meses.forEach(function(m,i){var v=drgFonteMes("rec_med",m,ctx||{},"total");if(i===0)v+=fora2;r.meses[m]=v;r.total+=v;});
+      r.chip="<span class='drg-fora r99-dre-chip bm' title='Modo de receita: Boletim de medi\u00e7\u00e3o (Ferramentas do Controlador). M\u00eas = BMs lan\u00e7ados na aba Receita; Total = medido'>BM</span>";
+    }
+    return r;
+  };
+  try{DRG_FONTES.forEach(function(f){if(f[0]==="rec_contratado")f[1]="Aba Receita \u2014 conforme o Modo de receita (Ferramentas): BMs ou Percentual de conclus\u00e3o";});}catch(e){}
+  function dreAviso(){
+    var e=document.getElementById("r99-dre-modo");if(!e)return;
+    var p=modo()==="poc";
+    e.innerHTML="<span class='r99-dre-modo "+(p?"poc":"bm")+"'>Receita: <b>"+(p?"Percentual de conclus\u00e3o":"Boletim de medi\u00e7\u00e3o")+"</b> &middot; alterar no Controlador &rarr; Ferramentas</span> ";
+  }
+  var _rdg=window.renderDreGer;
+  if(typeof _rdg==="function")window.renderDreGer=function(){var r=_rdg.apply(this,arguments);try{dreAviso();}catch(e){}return r;};
+  function redesenharDRE(){try{var s=document.getElementById("sec20");if(s&&s.offsetParent&&typeof renderDreGer==="function")renderDreGer();else dreAviso();}catch(e){console.error(e);}}
+  window.r99Render=render;
+  window.r99SetModo=function(v){
+    if(document.body.classList.contains("modo-view"))return;
+    v=v==="poc"?"poc":"bm";if(modo()===v)return;
+    S.receitaModo=v;
+    registrarHistoricoEngCustos("Alterou o modo de receita para "+(v==="poc"?"Percentual de conclusão":"Boletim de medição"));
+    render();redesenharDRE();
+  };
+  // salvar / carregar / obra nova
+  var _md=window.montarDadosCompletos;
+  if(typeof _md==="function")window.montarDadosCompletos=function(){var d=_md.apply(this,arguments);if(d&&typeof d==="object")d.receitaModo=modo();return d;};
+  var _ad=window.aplicarDadosImportados;
+  if(typeof _ad==="function")window.aplicarDadosImportados=function(d){S.receitaModo=(d&&d.receitaModo==="poc")?"poc":"bm";var r=_ad.apply(this,arguments);S.receitaModo=(d&&d.receitaModo==="poc")?"poc":"bm";render();redesenharDRE();return r;};
+  var _cv=window.criarEstadoProjetoVazio;
+  if(typeof _cv==="function")window.criarEstadoProjetoVazio=function(){var r=_cv.apply(this,arguments);S.receitaModo="bm";render();return r;};
+  var _se=window.setETab;
+  if(typeof _se==="function")window.setETab=function(i){var r=_se.apply(this,arguments);if(i===4)try{render();}catch(e){console.error(e);}return r;};
+  if(!S.receitaModo)S.receitaModo="bm";
+  try{render();}catch(e){console.error(e);}
 })();
 </script>
 
