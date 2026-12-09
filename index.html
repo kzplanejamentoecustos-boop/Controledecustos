@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev103</title>
+<title>Controle de Custos de Obra — Rev104</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev103 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev104 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -4262,7 +4262,7 @@ var AJUDA={
   "sel:razaoVigenciaDashboard":{t:"Seletor de m&ecirc;s (Dashboard)",f:"Define o m&ecirc;s de an&aacute;lise de todo o controle.",o:"Dashboard, Resumo M.O., Curvas ABC (corte do Custo Incorrido) e vig&ecirc;ncia do Raz&atilde;o.",
     telas:[{h:"Efeitos da sele&ccedil;&atilde;o",passos:["Todas as telas passam a exibir os valores do m&ecirc;s selecionado.","O <b>Custo Incorrido</b> das Curvas ABC considera as NFs at&eacute; este m&ecirc;s.","Ao avan&ccedil;ar o m&ecirc;s, o sistema solicita confirma&ccedil;&atilde;o para aplicar o <b>Real do Raz&atilde;o</b> at&eacute; o m&ecirc;s escolhido."],aviso:"A vig&ecirc;ncia do Raz&atilde;o apenas avan&ccedil;a. Retornar a um m&ecirc;s anterior n&atilde;o desfaz o real j&aacute; aplicado."}]},
   razaoVigenciaDashboard:{t:"Real do Raz&atilde;o",f:"Aplica o Real do Raz&atilde;o at&eacute; o m&ecirc;s selecionado e informa at&eacute; qual m&ecirc;s ele j&aacute; foi aplicado.",o:"Meses das abas Custo Indireto, Servi&ccedil;o, Material e Equipamento, e por consequ&ecirc;ncia Coletor Total, Prev x Real e DRE.",
-    telas:[{h:"Como o real substitui o previsto",passos:["At&eacute; o m&ecirc;s de vig&ecirc;ncia, a quantidade de cada linha passa a ser a soma das NFs classificadas, dividida pelo Valor Unit&aacute;rio.","M&ecirc;s sem NF classificada fica zerado; os meses posteriores &agrave; vig&ecirc;ncia permanecem com o previsto.","Classifica&ccedil;&otilde;es ou reimporta&ccedil;&otilde;es posteriores atualizam automaticamente os meses j&aacute; aplicados."],aviso:"Antes de aplicar, registre o contrato em <b>Nova Coluna de Saldo &rarr; Colar saldo</b> nas abas de custo.",cor:"#b91c1c"}]},
+    telas:[{h:"Como o real substitui o previsto",passos:["At&eacute; o m&ecirc;s de vig&ecirc;ncia, a quantidade de cada linha passa a ser a soma das NFs classificadas, dividida pelo Valor Unit&aacute;rio.","M&ecirc;s sem NF classificada fica zerado; os meses posteriores &agrave; vig&ecirc;ncia permanecem com o previsto.","Itens de composi&ccedil;&atilde;o podem ser classificados direto (<b>Composi&ccedil;&atilde;o &rsaquo; Item</b>): o real entra na linha do item e a linha da composi&ccedil;&atilde;o soma os itens.","Classifica&ccedil;&otilde;es ou reimporta&ccedil;&otilde;es posteriores atualizam automaticamente os meses j&aacute; aplicados."],aviso:"Antes de aplicar, registre o contrato em <b>Nova Coluna de Saldo &rarr; Colar saldo</b> nas abas de custo.",cor:"#b91c1c"}]},
   // ---------- Coletor Total ----------
   expandirTudoColetor:{t:"Expandir Tudo",f:"Exibe todos os n&iacute;veis da EAP no Coletor Total.",o:"Somente na tabela do Coletor Total.",telas:[{h:"Observa&ccedil;&atilde;o",passos:["Requer a senha do Controlador.","Para voltar &agrave; vis&atilde;o padr&atilde;o, utilize <b>An&aacute;lise Custo</b> (n&iacute;vel 4)."]}]},
   recolherTudoColetor:{t:"Recolher Tudo",f:"Recolhe todos os n&iacute;veis da EAP, exibindo apenas o primeiro n&iacute;vel.",o:"Somente na tabela do Coletor Total.",telas:[{h:"Observa&ccedil;&atilde;o",passos:["Requer a senha do Controlador.","Os valores continuam somados nos itens recolhidos."]}]},
@@ -7351,6 +7351,9 @@ function abcMesIncorrido(){return /^\d{4}-\d{2}$/.test(S.mesSel||"")?S.mesSel:ge
 function abcMapaIncorrido(){
   var ate=abcMesIncorrido(),mapa=razaoMapaCusto(),out={};
   Object.keys(mapa).forEach(function(id){var t=0;Object.keys(mapa[id]).forEach(function(m){if(m<=ate)t+=mapa[id][m];});out[id]=Math.round(t*100)/100;});
+  // Rev104: NFs classificadas num item de composicao entram no incorrido da linha da composicao
+  S.indiretoData.forEach(function(x){if(!x.composicaoPai||!out[String(x.id)])return;var cp=S.indiretoData.find(function(c){return c.isComposicao&&c.compId===x.composicaoPai;});
+    if(cp)out[String(cp.id)]=Math.round(((out[String(cp.id)]||0)+out[String(x.id)])*100)/100;});
   return out;
 }
 // Itens de uma fonte: {key, aba, desc, forn, unit, qtd, unidade, valor, incorrido, it(indireto)|null, desmob}
@@ -8277,7 +8280,7 @@ function saldoColCelulas(cat,it,ehPrevisto,bg){
   var cols=saldoColLista(cat);if(!cols.length)return "";
   var h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
-    var v=(!ehPrevisto&&!it.composicaoPai&&c.valores)?c.valores[it.id]:null;
+    var v=(!ehPrevisto&&c.valores)?c.valores[it.id]:null; // Rev104: itens de composicao tambem mostram o proprio saldo
     if(!v){h+="<td style='border-left:2px solid #cbd5e1;background:"+bg+"'></td><td style='background:"+bg+"'></td><td style='background:"+bg+"'></td>";return;}
     var trav=saldoColTravado(v),atual=saldoColTotalAtualCent(it),dif=Math.round((trav-atual)*100)/100;
     var tit="Travado em "+(c.coladoEm?new Date(c.coladoEm).toLocaleDateString("pt-BR"):"-")+": "+fmt(trav)+" | Total atual da linha: "+fmt(atual)+" | A distribuir: "+fmt(dif);
@@ -8294,7 +8297,7 @@ function saldoColGrupo(cat,idxs,corHead){
   var cols=saldoColLista(cat);if(!cols.length)return "";
   var h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
-    var t=0,d=0;idxs.forEach(function(ix){var it=S.indiretoData[ix],v=(c.valores&&it)?c.valores[it.id]:null;if(v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtualCent(it);}});d=Math.round(d*100)/100;
+    var t=0,d=0;idxs.forEach(function(ix){var it=S.indiretoData[ix],v=(c.valores&&it&&!it.composicaoPai)?c.valores[it.id]:null;if(v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColTotalAtualCent(it);}});d=Math.round(d*100)/100;
     h+="<td style='background:"+corHead+";border-left:2px solid rgba(255,255,255,.35)'></td><td class='mono tr'"+(c.coladoEm?saldoColClique(t):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm?fmt(t):"")+"</td><td data-sld-grp='"+c.id+"' data-ixs='"+idxs.join(",")+"' data-cor='"+corHead+"' class='mono tr'"+(c.coladoEm&&Math.abs(d)>=0.01?saldoColClique(d):"")+" style='cursor:pointer;background:"+corHead+";color:#fff;font-weight:800;font-size:12px'>"+(c.coladoEm&&Math.abs(d)>=0.01?fmt(d):"")+"</td>";
   });
   return h;
@@ -8340,10 +8343,16 @@ async function saldoColColar(cat,colId){
   // digitado guardado em it.qtdDigitadoPorMes; assim o A distribuir mostra o desvio do real (Jul, Ago...) contra o previsto.
   var meses=mesesObra(),val={},n=0;
   S.indiretoData.forEach(function(it,idx){
-    normIndireto(it);if(it.categoria!==cat||it.composicaoPai)return;
+    normIndireto(it);if(it.categoria!==cat)return; // Rev104: itens de composicao tambem travam o proprio saldo
     var dig=it.qtdDigitadoPorMes||{},qtdTot=0,total=0;
     meses.forEach(function(m){var q=(m in dig)?(Number(dig[m])||0):(it.qtdPorMes[m]||0);qtdTot+=q;total+=q*it.valorUnit;});
     val[it.id]={qtdTotal:Math.round(qtdTot*10000)/10000,total:Math.round(total*100)/100};n++;
+  });
+  // Rev104: a linha da composicao trava a soma do que foi travado nos itens dela
+  S.indiretoData.forEach(function(cp){
+    if(!cp.isComposicao||cp.categoria!==cat)return;var t=0,tem=false;
+    S.indiretoData.forEach(function(x){if(x.composicaoPai===cp.compId&&val[x.id]){tem=true;t+=val[x.id].total;}});
+    if(tem){t=Math.round(t*100)/100;val[cp.id]={qtdTotal:Math.round(t/(cp.valorUnit||1)*10000)/10000,total:t};}
   });
   c.valores=val;c.coladoEm=new Date().toISOString();c.coladoPor=usuarioAtualLabel();
   registrarHistoricoEngCustos("Colou o saldo na coluna \""+c.nome+"\" (até "+mlbl(c.corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat)+" - "+n+" linha(s)");
@@ -8403,7 +8412,7 @@ async function saldoColExcluir(cat,colId){
 // negativo, credito estorna). Mes sem NF classificada fica zerado. Depois de aplicado, o mes continua real mesmo que a
 // vigencia recue. O previsto digitado antes de virar real fica guardado em it.qtdDigitadoPorMes (registro).
 var RAZAO_REAL_CATS={Indireto:1,Servico:1,Material:1,Equipamento:1};
-function razaoRealElegivel(it){return !!it&&!!RAZAO_REAL_CATS[it.categoria]&&!it.composicaoPai&&!it.contingenciaSync;}
+function razaoRealElegivel(it){return !!it&&!!RAZAO_REAL_CATS[it.categoria]&&!it.contingenciaSync;} // Rev104: itens de composicao tambem recebem o real (NFs classificadas neles)
 function razaoRealMesAplicado(it,m){return !!S.razaoRealAte&&m<=S.razaoRealAte&&razaoRealElegivel(it);}
 // {idDaLinha:{"AAAA-MM":custo}} somando as NFs classificadas
 function razaoMapaCusto(){
@@ -8415,10 +8424,13 @@ function razaoAplicarRealItem(it,mapa){
   if(!S.razaoRealAte||!razaoRealElegivel(it))return;
   normIndireto(it);if(!it.qtdDigitadoPorMes)it.qtdDigitadoPorMes={};
   var nf=(mapa||razaoMapaCusto())[String(it.id)]||{};
+  // Rev104: na linha da composicao, o real do mes = soma do real dos itens dela + NFs classificadas direto na composicao
+  var filhos=it.isComposicao?S.indiretoData.filter(function(x){return x.composicaoPai===it.compId;}):null;
   mesesObra().forEach(function(m){
     if(m>S.razaoRealAte)return;
     if(!(m in it.qtdDigitadoPorMes))it.qtdDigitadoPorMes[m]=it.qtdPorMes[m]||0;
-    var v=Math.round((nf[m]||0)*100)/100;
+    var bruto=nf[m]||0;if(filhos)filhos.forEach(function(x){normIndireto(x);bruto+=(x.qtdPorMes[m]||0)*x.valorUnit;});
+    var v=Math.round(bruto*100)/100;
     if(Math.abs(v)<0.005||!(it.valorUnit>0))delete it.qtdPorMes[m];else it.qtdPorMes[m]=v/it.valorUnit;
   });
 }
@@ -8431,6 +8443,8 @@ function razaoAplicarReal(){
     var nf=mapa[String(it.id)];
     if(nf&&!(it.valorUnit>0)&&Object.keys(nf).some(function(m){return m<=S.razaoRealAte&&Math.abs(nf[m])>=0.005;}))semVU.push(it.descricao||"(sem nome)");
   });
+  // Rev104: depois que os itens receberam o real, refaz as composicoes (podem vir antes dos itens na lista)
+  S.indiretoData.forEach(function(c){if(c.isComposicao&&razaoRealElegivel(c))razaoAplicarRealItem(c,mapa);});
   return {semVU:semVU};
 }
 // Classificacao mudou ou Razao reimportado: re-aplica nos meses ja vigentes (as abas se redesenham ao abrir)
@@ -13584,7 +13598,7 @@ razaoMemoriaSync();var daMemoria=memAplicar(out);var totAnt=(S.razaoDados||[]).f
 (function(){
 function e(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function n(v){return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
-window.razaoItensClassificacao=function(){var out=[];(S.indiretoData||[]).forEach(function(it,idx){if(typeof normIndireto==='function')normIndireto(it);if(['Indireto','Servico','Material','Equipamento'].indexOf(it.categoria)<0||it.composicaoPai)return;var cat=(window.CAT_CFG&&CAT_CFG[it.categoria])?CAT_CFG[it.categoria].label:it.categoria;if(cat==='Indireto')cat='Custo Indireto';out.push({id:String(it.id!=null?it.id:idx),grupo:cat,txt:(it.descricao||'-')+(it.itemEAP?' | '+it.itemEAP:'')});});var ord={'Custo Indireto':1,'Servico':2,'Serviço':2,'Material':3,'Equipamento':4};/* Rev80: opcao especial - a nota conta como classificada, mas nao lanca valor em nenhuma linha de custo */return [{id:'__semclass',grupo:'Não lança custo',txt:'Mão de obra – apropriada no Custo M.O.'}].concat(out.sort(function(a,b){return (ord[a.grupo]||99)-(ord[b.grupo]||99)||a.txt.localeCompare(b.txt,'pt-BR',{numeric:true});}));};
+window.razaoItensClassificacao=function(){var out=[];(S.indiretoData||[]).forEach(function(it,idx){if(typeof normIndireto==='function')normIndireto(it);if(['Indireto','Servico','Material','Equipamento'].indexOf(it.categoria)<0)return;/* Rev104: itens de composicao tambem sao classificaveis (Composicao > Item) */var pai=it.composicaoPai?(S.indiretoData||[]).find(function(x){return x.isComposicao&&x.compId===it.composicaoPai;}):null;var cat=(window.CAT_CFG&&CAT_CFG[it.categoria])?CAT_CFG[it.categoria].label:it.categoria;if(cat==='Indireto')cat='Custo Indireto';out.push({id:String(it.id!=null?it.id:idx),grupo:cat,txt:(pai?(pai.descricao||'Composição')+' › ':'')+(it.descricao||'-')+(it.itemEAP?' | '+it.itemEAP:'')});});var ord={'Custo Indireto':1,'Servico':2,'Serviço':2,'Material':3,'Equipamento':4};/* Rev80: opcao especial - a nota conta como classificada, mas nao lanca valor em nenhuma linha de custo */return [{id:'__semclass',grupo:'Não lança custo',txt:'Mão de obra – apropriada no Custo M.O.'}].concat(out.sort(function(a,b){return (ord[a.grupo]||99)-(ord[b.grupo]||99)||a.txt.localeCompare(b.txt,'pt-BR',{numeric:true});}));};
 window.razaoOpcoesClassificacao=function(itens,selecionado){var html='<option value="">-- Selecione uma classificação --</option>',grupo='';itens.forEach(function(it){if(it.grupo!==grupo){if(grupo)html+='</optgroup>';grupo=it.grupo;html+='<optgroup label="'+e(grupo)+'">';}html+='<option value="'+e(it.id)+'" '+(String(selecionado||'')===String(it.id)?'selected':'')+'>'+e(it.txt)+'</option>';});if(grupo)html+='</optgroup>';return html;}
 window.renderClassificarRazao=function(){var tb=document.getElementById('rzc-body');if(!tb)return;var linhas=(S.razaoDados||[]),itens=razaoItensClassificacao(),bus=n((document.getElementById('rzc-busca')||{}).value||''),st=(document.getElementById('rzc-status')||{}).value||'',vis=[];linhas.forEach(function(r,i){if(!r._rid)r._rid='rz-'+i;var cls=!!r.classificacaoRazaoId;if(st==='pendente'&&cls)return;if(st==='classificado'&&!cls)return;var texto=[r.competencia,r.natureza,r.documento,r.gerador,r.valor,r.historico,r.centroCusto,r.classificacaoRazaoTexto].join(' ');if(bus&&n(texto).indexOf(bus)<0)return;vis.push({r:r,i:i});});tb.innerHTML=vis.length?vis.map(function(x){var r=x.r,opts=razaoOpcoesClassificacao(itens,r.classificacaoRazaoId);return '<tr class="'+(r.classificacaoRazaoId?'rzc-classificado':'rzc-pendente')+'"><td>'+e(r.competencia)+'</td><td>'+e(r.natureza)+'</td><td>'+e(r.documento)+'</td><td>'+e(r.gerador)+'</td><td>'+e(r.valor)+'</td><td>'+e(r.historico)+'</td><td>'+e(r.centroCusto)+'</td><td><select class="rzc-select" onchange="classificarLinhaRazao('+x.i+',this)">'+opts+'</select></td></tr>';}).join(''):'<tr><td colspan="8" style="padding:28px;text-align:center;color:#64748b">'+(linhas.length?'Nenhuma linha corresponde aos filtros.':'Importe primeiro o relatório na aba Razão.')+'</td></tr>';var cl=linhas.filter(function(r){return !!r.classificacaoRazaoId;}).length;document.getElementById('rzc-cnt').textContent='('+cl+' classificadas de '+linhas.length+')';};
 window.classificarLinhaRazao=function(i,sel){var r=(S.razaoDados||[])[i];if(!r)return;r.classificacaoRazaoId=sel.value||'';r.classificacaoRazaoTexto=sel.value?sel.options[sel.selectedIndex].text:'';if(typeof razaoMemoriaRegistrar==='function')razaoMemoriaRegistrar([i]);var tr=sel.closest&&sel.closest('#razao-body tr');if(tr)tr.classList.toggle('rz-ok',!!sel.value);if(typeof razaoAtualizarContador==='function')razaoAtualizarContador();renderClassificarRazao();if(typeof razaoRealAtualizar==='function')razaoRealAtualizar();};
