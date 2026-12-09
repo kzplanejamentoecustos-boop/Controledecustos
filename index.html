@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev104</title>
+<title>Controle de Custos de Obra — Rev105</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev104 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev105 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8344,23 +8344,48 @@ async function saldoColColar(cat,colId){
   var meses=mesesObra(),val={},n=0;
   S.indiretoData.forEach(function(it,idx){
     normIndireto(it);if(it.categoria!==cat)return; // Rev104: itens de composicao tambem travam o proprio saldo
-    var dig=it.qtdDigitadoPorMes||{},qtdTot=0,total=0;
-    meses.forEach(function(m){var q=(m in dig)?(Number(dig[m])||0):(it.qtdPorMes[m]||0);qtdTot+=q;total+=q*it.valorUnit;});
-    val[it.id]={qtdTotal:Math.round(qtdTot*10000)/10000,total:Math.round(total*100)/100};n++;
+    val[it.id]=saldoColPrevistoItem(it,meses);n++;
   });
-  // Rev104: a linha da composicao trava a soma do que foi travado nos itens dela
-  S.indiretoData.forEach(function(cp){
-    if(!cp.isComposicao||cp.categoria!==cat)return;var t=0,tem=false;
-    S.indiretoData.forEach(function(x){if(x.composicaoPai===cp.compId&&val[x.id]){tem=true;t+=val[x.id].total;}});
-    if(tem){t=Math.round(t*100)/100;val[cp.id]={qtdTotal:Math.round(t/(cp.valorUnit||1)*10000)/10000,total:t};}
-  });
+  saldoColSomarComposicoes(cat,val);
   c.valores=val;c.coladoEm=new Date().toISOString();c.coladoPor=usuarioAtualLabel();
   registrarHistoricoEngCustos("Colou o saldo na coluna \""+c.nome+"\" (até "+mlbl(c.corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat)+" - "+n+" linha(s)");
   renderIndiretoMatrix(cat);
 }
+// Rev102/104: previsto travado de uma linha em todos os meses (nos meses ja reais, o previsto digitado antes)
+function saldoColPrevistoItem(it,meses){
+  normIndireto(it);var dig=it.qtdDigitadoPorMes||{},qtdTot=0,total=0;
+  (meses||mesesObra()).forEach(function(m){var q=(m in dig)?(Number(dig[m])||0):(it.qtdPorMes[m]||0);qtdTot+=q;total+=q*it.valorUnit;});
+  return {qtdTotal:Math.round(qtdTot*10000)/10000,total:Math.round(total*100)/100};
+}
+// Rev104: a linha da composicao trava a soma do que foi travado nos itens dela
+function saldoColSomarComposicoes(cat,val){
+  S.indiretoData.forEach(function(cp){
+    if(!cp.isComposicao||cp.categoria!==cat)return;var t=0,tem=false;
+    S.indiretoData.forEach(function(x){if(x.composicaoPai===cp.compId&&val[x.id]){tem=true;t+=saldoColTravado(val[x.id]);}});
+    if(tem){t=Math.round(t*100)/100;val[cp.id]={qtdTotal:Math.round(t/(cp.valorUnit||1)*10000)/10000,total:t};}
+  });
+}
+// Rev105: colunas ja coladas antes da Rev104 nao tinham os itens de composicao. O Atualizar completa SO os itens sem
+// trava (com o previsto deles) e refaz a linha da composicao como soma dos itens; as demais linhas nao mudam.
+function saldoColCompletarItens(cat){
+  var nomes=[];
+  saldoColLista(cat).forEach(function(c){
+    if(!c.valores||!c.coladoEm)return;var novos=0,meses=mesesObra();
+    S.indiretoData.forEach(function(cp){
+      if(!cp.isComposicao||cp.categoria!==cat)return;
+      S.indiretoData.forEach(function(x){if(x.composicaoPai===cp.compId&&!c.valores[x.id]){c.valores[x.id]=saldoColPrevistoItem(x,meses);novos++;}});
+    });
+    if(novos){saldoColSomarComposicoes(cat,c.valores);nomes.push(c.nome+" ("+novos+" item(ns))");}
+  });
+  if(nomes.length){
+    registrarHistoricoEngCustos("Completou a trava dos itens de composição nas colunas de saldo: "+nomes.join(", ")+" em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
+    if(typeof _editou!=="undefined")_editou=true;
+  }
+}
 // Redesenha a tabela para recalcular "A distribuir" (valor travado - total atual da linha) depois da redistribuicao;
 // os valores travados nao mudam. Mantem a posicao da rolagem horizontal da tabela.
 function saldoColAtualizar(cat){
+  saldoColCompletarItens(cat); // Rev105
   var cfg=CAT_CFG[cat],th=cfg?document.getElementById(cfg.prefix+"-thead"):null,wrap=th?th.closest("table").parentElement:null,x=wrap?wrap.scrollLeft:0;
   renderIndiretoMatrix(cat);renderIndiretoCards(cat);
   if(wrap)wrap.scrollLeft=x;
@@ -15449,7 +15474,7 @@ var TOURS_C={
    txt:"Trava, em cada linha, a <b>Qtd Total</b> e o <b>Valor Total</b> previstos em todos os meses (nos meses que já viraram Real do Razão, vale o previsto digitado antes). Esses valores não podem ser digitados; só mudam com <b>Colar novamente</b> (pede confirmação)."},
   {sel:"#indiretomat-thead th[title='Valor travado - Total atual da linha']",tit:"A distribuir (R$)",
    txt:"<b>A distribuir = valor travado − total atual da linha</b>. Verde: ainda há saldo para lançar nos meses futuros. Vermelho: o gasto passou do contrato."},
-  {sel:"#indiretomat-thead button[onclick^='saldoColAtualizar']",tit:"🔄 Atualizar",txt:"O A distribuir já recalcula na hora em que você lança o valor no mês. O Atualizar redesenha a tabela inteira com os valores atuais. Os valores travados não mudam."},
+  {sel:"#indiretomat-thead button[onclick^='saldoColAtualizar']",tit:"🔄 Atualizar",txt:"O A distribuir já recalcula na hora em que você lança o valor no mês. O Atualizar redesenha a tabela inteira com os valores atuais e trava os itens de composição que ainda estavam sem trava (a linha da composição passa a ser a soma deles). As demais linhas travadas não mudam."},
   {sel:"#indiretomat-thead button[onclick^='saldoColExcluir']",tit:"🗑 Excluir coluna",txt:"Apaga a coluna de saldo e os valores colados nela (pede confirmação)."}
  ],fim:"document.getElementById('modal-saldo-col').classList.remove('on')"},
 
