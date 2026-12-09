@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev100</title>
+<title>Controle de Custos de Obra — Rev101</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev100 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev101 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8262,11 +8262,11 @@ function saldoColCabecalho(cat){
   var th1="<th rowspan='2' style='min-width:14px;background:#e2e8f0' title='Colunas de saldo'></th>",th2="";
   cols.forEach(function(c){
     var info=c.coladoEm?("Colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+(c.coladoPor?" por "+c.coladoPor:"")):"Saldo ainda não colado";
-    th1+="<th colspan='3' style='background:#1e3a5f;text-align:center;border-left:2px solid rgba(255,255,255,.35);white-space:nowrap' title='"+saldoColEsc(info)+"'>&#128274; "+saldoColEsc(c.nome)+
+    th1+="<th colspan='3' style='background:#1e3a5f;text-align:center;border-left:2px solid rgba(255,255,255,.35);white-space:nowrap' title='"+saldoColEsc(info)+"'>&#128274; <span style='cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.6)' title='Clique para renomear' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">"+saldoColEsc(c.nome)+"</span>"+
       "<div style='font-weight:400;font-size:10px;opacity:.85'>vigência "+mlbl(c.corte)+(c.coladoEm?" &middot; colado "+new Date(c.coladoEm).toLocaleDateString("pt-BR"):" &middot; não colado")+"</div>"+
       "<div style='margin-top:4px;display:flex;gap:4px;justify-content:center'><button class='btn b-sm' style='background:#fff;color:#1e3a5f;padding:2px 8px' onclick=\"saldoColColar('"+cat+"','"+c.id+"')\">&#128203; "+(c.coladoEm?"Colar novamente":"Colar saldo")+"</button>"+
       (c.coladoEm?"<button class='btn b-sm' style='background:#0f766e;color:#fff;padding:2px 8px' title='Recalcula a coluna A distribuir com os valores atuais da linha (depois de redistribuir nos meses)' onclick=\"saldoColAtualizar('"+cat+"')\">&#128260; Atualizar</button>":"")+
-      "<button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Excluir esta coluna' onclick=\"saldoColExcluir('"+cat+"','"+c.id+"')\">&#128465;</button></div></th>";
+      "<button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Renomear esta coluna' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">&#9998;&#65039;</button><button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Excluir esta coluna' onclick=\"saldoColExcluir('"+cat+"','"+c.id+"')\">&#128465;</button></div></th>";
     th2+="<th style='background:#1e3a5f;opacity:.85;font-size:10px;min-width:64px;text-align:center;border-left:2px solid rgba(255,255,255,.35)'>Qtd Total</th><th style='background:#1e3a5f;opacity:.85;font-size:10px;min-width:100px;text-align:center'>Valor Total (R$)</th><th style='background:#0f766e;font-size:10px;min-width:104px;text-align:center' title='Valor travado - Total atual da linha'>A distribuir (R$)</th>";
   });
   return {th1:th1,th2:th2};
@@ -8352,6 +8352,19 @@ function saldoColAtualizar(cat){
   var cfg=CAT_CFG[cat],th=cfg?document.getElementById(cfg.prefix+"-thead"):null,wrap=th?th.closest("table").parentElement:null,x=wrap?wrap.scrollLeft:0;
   renderIndiretoMatrix(cat);renderIndiretoCards(cat);
   if(wrap)wrap.scrollLeft=x;
+}
+// Rev101: renomear a coluna de saldo (so o nome; mes de vigencia e valores colados nao mudam)
+async function saldoColRenomear(cat,colId){
+  if(document.body.classList.contains("modo-view"))return;
+  var c=saldoColLista(cat).find(function(x){return x.id===colId;});if(!c)return;
+  var novo=await perguntarApp("Renomear a coluna de saldo\nNovo nome para \""+c.nome+"\":",c.nome);
+  if(novo===null)return;novo=String(novo).trim();
+  if(!novo){await confirmarApp("O nome não pode ficar vazio.");return;}
+  if(novo===c.nome)return;
+  var antigo=c.nome;c.nome=novo;
+  registrarHistoricoEngCustos("Renomeou a coluna de saldo \""+antigo+"\" para \""+novo+"\" (até "+mlbl(c.corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
+  _editou=true;
+  saldoColAtualizar(cat);
 }
 async function saldoColExcluir(cat,colId){
   if(document.body.classList.contains("modo-view"))return;
