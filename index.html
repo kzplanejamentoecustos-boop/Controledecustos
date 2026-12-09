@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev101</title>
+<title>Controle de Custos de Obra — Rev102</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev101 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev102 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -2739,7 +2739,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
   <div class="modal" style="max-width:440px">
     <div class="mh"><h3>&#128274; Nova Coluna de Saldo</h3><button class="mc" onclick="document.getElementById('modal-saldo-col').classList.remove('on')">X</button></div>
     <div class="mb">
-      <p style="font-size:12px;color:#64748b;margin-bottom:14px">Cria uma coluna à direita da tabela de <b id="saldo-col-cat"></b>, separada das demais. Depois clique em <b>Colar saldo</b> na própria coluna para travar, em cada linha, a <b>Qtd Total</b> e o <b>Valor Total</b> (o contrato). A coluna <b>A distribuir</b> mostra quanto falta (valor travado &minus; total atual da linha) para você redistribuir nos meses futuros. Os valores travados não podem ser digitados &mdash; só colados novamente.</p>
+      <p style="font-size:12px;color:#64748b;margin-bottom:14px">Cria uma coluna à direita da tabela de <b id="saldo-col-cat"></b>, separada das demais. Depois clique em <b>Colar saldo</b> na própria coluna para travar, em cada linha, a <b>Qtd Total</b> e o <b>Valor Total</b> previstos em todos os meses (o contrato; nos meses que já viraram Real do Razão, vale o previsto digitado antes). A coluna <b>A distribuir</b> mostra quanto falta (valor travado &minus; total atual da linha) para você redistribuir nos meses futuros. Os valores travados não podem ser digitados &mdash; só colados novamente.</p>
       <div class="fg"><label>Nome da coluna</label><input type="text" id="saldo-col-nome" placeholder="Ex: Saldo Set/26"></div>
       <div class="fg"><label>Mês de vigência</label><input type="month" id="saldo-col-corte" onchange="document.getElementById('saldo-col-nome').value='Saldo '+mlbl(this.value)"></div>
       <div id="saldo-col-err" style="display:none;color:#dc2626;font-size:12px;margin-bottom:10px"></div>
@@ -4419,7 +4419,7 @@ Object.assign(AJUDA,{
   novoItemIndireto:P("Novo Item","Abre o cadastro de uma linha de custo.","Tabela da aba; com Item EAP, a linha soma no Coletor Total."),
   saldoColAbrirNova:P("Nova Coluna de Saldo","Cria uma coluna, com nome e m&ecirc;s de vig&ecirc;ncia, para registrar o contrato de cada linha.","Colunas &agrave; direita da tabela: Qtd Total, Valor Total e A distribuir.",["<b>Colar saldo</b> registra a Qtd Total e o Valor Total atuais.","<b>A distribuir</b> = valor registrado &minus; total atual (ap&oacute;s o real do Raz&atilde;o).","<b>Atualizar</b> recalcula ap&oacute;s a redistribui&ccedil;&atilde;o nos meses."],"Registre o contrato antes de avan&ccedil;ar a vig&ecirc;ncia do Raz&atilde;o no Dashboard."),
   saldoColCriar:P("Criar coluna","Cria a coluna de saldo com o nome e o m&ecirc;s informados.","Tabela da aba."),
-  saldoColColar:P("Colar saldo","Registra a Qtd Total e o Valor Total atuais de todas as linhas.","Coluna de saldo; base do c&aacute;lculo do A distribuir."),
+  saldoColColar:P("Colar saldo","Registra a Qtd Total e o Valor Total previstos de todas as linhas, em todos os meses (nos meses já reais, o previsto digitado antes).","Coluna de saldo; base do c&aacute;lculo do A distribuir."),
   saldoColAtualizar:P("Atualizar","Recalcula a coluna A distribuir com os valores atuais das linhas.","Coluna de saldo."),
   saldoColExcluir:P("Excluir coluna de saldo","Exclui a coluna de saldo.","Tabela da aba.",null,"A exclus&atilde;o n&atilde;o pode ser desfeita.",EXC),
   exportarIndiretoExcelPerguntar:P("Exportar Excel","Gera a planilha da aba, com ou sem as linhas PREVISTO.","Arquivo Excel; o controle n&atilde;o &eacute; alterado."),
@@ -8335,11 +8335,13 @@ async function saldoColColar(cat,colId){
   if(document.body.classList.contains("modo-view"))return;
   var c=saldoColLista(cat).find(function(x){return x.id===colId;});if(!c)return;
   if(c.coladoEm&&!await confirmarApp("A coluna \""+c.nome+"\" já tem saldo colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+".\nColar novamente substitui pelos valores de agora. Continuar?"))return;
+  // Rev102: trava o PREVISTO de todos os meses. Nos meses em que o Real do Razao ja substituiu o previsto, usa o previsto
+  // digitado guardado em it.qtdDigitadoPorMes; assim o A distribuir mostra o desvio do real (Jul, Ago...) contra o previsto.
   var meses=mesesObra(),val={},n=0;
   S.indiretoData.forEach(function(it,idx){
     normIndireto(it);if(it.categoria!==cat||it.composicaoPai)return;
-    var qtdTot=0;meses.forEach(function(m){qtdTot+=it.qtdPorMes[m]||0;});
-    var total=calcTotalIndiretoItem(idx);
+    var dig=it.qtdDigitadoPorMes||{},qtdTot=0,total=0;
+    meses.forEach(function(m){var q=(m in dig)?(Number(dig[m])||0):(it.qtdPorMes[m]||0);qtdTot+=q;total+=q*it.valorUnit;});
     val[it.id]={qtdTotal:Math.round(qtdTot*10000)/10000,total:Math.round(total*100)/100};n++;
   });
   c.valores=val;c.coladoEm=new Date().toISOString();c.coladoPor=usuarioAtualLabel();
@@ -15409,7 +15411,7 @@ var TOURS_C={
    info:"Mês até o qual a foto vale, normalmente o mês que vai receber o Real do Razão.",ex:"09/2026",obrig:true},
   {sel:"#modal-saldo-col button[onclick^='saldoColCriar']",tit:"Clique em Criar coluna",txt:"A coluna aparece à direita da tabela, ainda vazia (“não colado”)."},
   {antes:"document.getElementById('modal-saldo-col').classList.remove('on')",sel:"#indiretomat-thead button[onclick^='saldoColColar']",tit:"Clique em 📋 Colar saldo",
-   txt:"Trava, em cada linha, a <b>Qtd Total</b> e o <b>Valor Total</b> de agora. Esses valores não podem ser digitados; só mudam com <b>Colar novamente</b> (pede confirmação)."},
+   txt:"Trava, em cada linha, a <b>Qtd Total</b> e o <b>Valor Total</b> previstos em todos os meses (nos meses que já viraram Real do Razão, vale o previsto digitado antes). Esses valores não podem ser digitados; só mudam com <b>Colar novamente</b> (pede confirmação)."},
   {sel:"#indiretomat-thead th[title='Valor travado - Total atual da linha']",tit:"A distribuir (R$)",
    txt:"<b>A distribuir = valor travado − total atual da linha</b>. Verde: ainda há saldo para lançar nos meses futuros. Vermelho: o gasto passou do contrato."},
   {sel:"#indiretomat-thead button[onclick^='saldoColAtualizar']",tit:"🔄 Atualizar",txt:"Depois de redistribuir valores nos meses, clique para recalcular o A distribuir. Os valores travados não mudam."},
@@ -15806,7 +15808,7 @@ var AJUDA_C={
  ]},
  saldoColCriar:{tour:"c_saldoCol"},
  saldoColColar:{tour:"c_saldoCol",telas:[
-  {h:"O que é travado",passos:["Para cada linha (exceto itens de dentro de composição): a <b>Qtd Total</b> e o <b>Valor Total</b> da linha Real naquele momento.","<b>A distribuir = Valor travado − Total atual</b>: verde = ainda há saldo; vermelho = passou do contrato.","<b>Colar novamente</b> substitui pelos valores de agora (pede confirmação)."]}
+  {h:"O que é travado",passos:["Para cada linha (exceto itens de dentro de composição): a <b>Qtd Total</b> e o <b>Valor Total</b> previstos em todos os meses; nos meses que já viraram Real do Razão, entra o previsto digitado antes. Assim o A distribuir mostra o desvio do real contra o previsto.","<b>A distribuir = Valor travado − Total atual</b>: verde = ainda há saldo; vermelho = passou do contrato.","<b>Colar novamente</b> substitui pelos valores de agora (pede confirmação)."]}
  ]},
  saldoColAtualizar:{tour:"c_saldoCol"},
  saldoColExcluir:{tour:"c_saldoCol"},
