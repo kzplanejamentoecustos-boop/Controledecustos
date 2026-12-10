@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev117</title>
+<title>Controle de Custos de Obra — Rev118</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev117 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev118 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -18632,7 +18632,7 @@ function alApresCfg(pag){
     return s + "R$ " + a.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
   }
   function pctTxt(v) { return v == null || !isFinite(v) ? "—" : (v > 0 ? "+" : "") + v.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; }
-  function desvioTxt(d) { return Math.abs(d) < 0.005 ? "sem desvio" : (d < 0 ? curto(-d) + " acima do previsto" : curto(d) + " abaixo do previsto"); }
+  function desvioTxt(d) { return Math.abs(d) < 0.005 ? "sem desvio" : (d < 0 ? curto(-d) + " acima " + BN.da : curto(d) + " abaixo " + BN.da); }
   function sinalC(d) { return Math.abs(d) < 0.005 ? "-" : (d > 0 ? "+" : "−") + curto(Math.abs(d)); }
   function sinal(d) { return Math.abs(d) < 0.005 ? "-" : (d > 0 ? "+" : "−") + R$(Math.abs(d)).replace("-", ""); }
   function realizado(m) { try { if (S.razaoRealAte) return m <= S.razaoRealAte; return stM(m) === "real"; } catch (e) { return false; } }
@@ -18735,6 +18735,14 @@ function alApresCfg(pag){
     return out;
   }
 
+  // Rev118: nomes da base de comparacao usados nos textos, tabelas e graficos
+  var BN = null;
+  function baseNomes(b) {
+    if (b === "rao") return { k: "rao", N: "RAO", n: "RAO", ns: "RAO", da: "da RAO", sm: " (acum.)", ao: "à RAO" };
+    if (b === "orc") return { k: "orc", N: "Orçado", n: "orçado", ns: "orçado", da: "do orçado", sm: " (acum.)", ao: "ao orçado" };
+    return { k: "prev", N: "Previsto", n: "previsto", ns: "previstos", da: "do previsto", sm: " mês", ao: "ao previsto" };
+  }
+  BN = baseNomes("prev");
   function analisar(opc) {
     syncIndiretoNoColetor();
     var todos = mesesObra(), eap = S.coletorEAP || [], n = eap.length;
@@ -18743,22 +18751,31 @@ function alApresCfg(pag){
     var dR = prepararRealMensalColetor(), dP = prepararPrevistoMensalColetor(), RM = {}, PM = {};
     todos.forEach(function (m) { RM[m] = computeColetorRealPorMes(m, dR).real; PM[m] = computeColetorPrevistoPorMes(m, dP); });
     var agR = computeColetorAgregados().real, agP = computeColetorAgregadosPrevisto();
+    // Rev118: base de comparacao escolhida na tela (Previsto mensal, Orcado da EAP ou RAO do Coletor Total)
+    var base = opc.base === "rao" || opc.base === "orc" ? opc.base : "prev";
+    BN = baseNomes(base);
+    var agB = null, BT = 0;
+    if (base === "rao") agB = computeColetorAgregados().rao;
+    else if (base === "orc") agB = eap.map(function (x) { return +x.orcado || 0; });
     function soma(mat, i, ms) { var t = 0; ms.forEach(function (m) { t += (mat[m] && mat[m][i]) || 0; }); return t; }
     var minN = null; eap.forEach(function (x) { if (x.nivel != null && (minN === null || x.nivel < minN)) minN = x.nivel; });
     var nvGrupo = minN === null ? null : minN + 1;
+    if (agB) eap.forEach(function (x, i) { if (x.nivel === minN) BT += agB[i] || 0; });
+    function folhaEap(i) { var c = eap[i], nx = eap[i + 1]; return !(nx && c.nivel != null && nx.nivel != null && nx.nivel > c.nivel); }
     // itens com vinculo direto (igual ao filtro de desvio da aba Prev x Real)
     var itens = [], grupoDe = null;
     for (var i = 0; i < n; i++) {
       var it = eap[i];
       if (it.nivel === nvGrupo) grupoDe = { item: it.item, descricao: it.descricao };
-      if (calcPrevistoItemProprio(it.item) === null) continue;
+      if (calcPrevistoItemProprio(it.item) === null && !(agB && folhaEap(i) && Math.abs(agB[i] || 0) >= 0.005)) continue;
       var x = { i: i, item: it.item, descricao: it.descricao, grupo: grupoDe };
-      if (mes) { x.prev = soma(PM, i, mesesPer); x.real = soma(RM, i, mesesPer); x.prevAc = soma(PM, i, mesesAc); x.realAc = soma(RM, i, mesesAc); }
+      if (agB) { x.prev = agB[i] || 0; x.real = mes ? soma(RM, i, mesesAc) : (agR[i] || 0); x.prevAc = x.prev; x.realAc = x.real; if (mes) x.realMes = soma(RM, i, [mes]); }
+      else if (mes) { x.prev = soma(PM, i, mesesPer); x.real = soma(RM, i, mesesPer); x.prevAc = soma(PM, i, mesesAc); x.realAc = soma(RM, i, mesesAc); }
       else { x.prev = agP[i] || 0; x.real = agR[i] || 0; x.prevAc = x.prev; x.realAc = x.real; }
       x.desvio = x.prev - x.real; x.desvioAc = x.prevAc - x.realAc;
       x.pct = x.prev ? (x.real - x.prev) / x.prev * 100 : null;
       if (Math.abs(x.prev) < 0.005 && Math.abs(x.real) < 0.005 && Math.abs(x.prevAc) < 0.005 && Math.abs(x.realAc) < 0.005) continue;
-      x.linhas = linhasDoItem(it.item, mesesPer);
+      x.linhas = linhasDoItem(it.item, agB ? mesesAc : mesesPer);
       itens.push(x);
     }
     var comDesvio = itens.filter(function (x) { return Math.abs(x.desvio) >= 0.005 || (mes && Math.abs(x.desvioAc) >= 0.005); });
@@ -18768,7 +18785,7 @@ function alApresCfg(pag){
     var grupos = [];
     eap.forEach(function (g, gi) {
       if (g.nivel !== nvGrupo) return;
-      var p = mes ? soma(PM, gi, mesesPer) : (agP[gi] || 0), r = mes ? soma(RM, gi, mesesPer) : (agR[gi] || 0);
+      var p = agB ? (agB[gi] || 0) : mes ? soma(PM, gi, mesesPer) : (agP[gi] || 0), r = agB && mes ? soma(RM, gi, mesesAc) : mes ? soma(RM, gi, mesesPer) : (agR[gi] || 0);
       if (Math.abs(p) < 0.005 && Math.abs(r) < 0.005) return;
       grupos.push({ item: g.item, descricao: g.descricao, prev: p, real: r, desvio: p - r });
     });
@@ -18776,10 +18793,27 @@ function alApresCfg(pag){
     var nat = naturezaPorMes(todos);
     function natPer(ms) { var o = {}; DG_CAT.forEach(function (c) { o[c.k] = { n: c.n, cor: c.c.replace("#", "").toUpperCase(), prev: 0, real: 0 }; ms.forEach(function (m) { o[c.k].prev += nat[m][c.k].prev; o[c.k].real += nat[m][c.k].real; }); o[c.k].desvio = o[c.k].prev - o[c.k].real; }); return o; }
     var natP = natPer(mesesPer), natA = natPer(mesesAc), natT = natPer(todos);
+    var natB = null;
+    if (agB) { // Rev118: a base (RAO / Orcado) nao tem natureza: rateia o valor de cada item pela natureza do Real dele (sem Real, pela do Previsto)
+      natB = {}; DG_CAT.forEach(function (c) { natB[c.k] = 0; });
+      var pesoItem = function (cod) {
+        var o = {}, t = 0, op = {}, tp = 0;
+        (S.indiretoData || []).forEach(function (it) { if (it.itemEAP !== cod || it.composicaoPai || natB[it.categoria] === undefined) return; normIndireto(it); var r = 0, p = 0; todos.forEach(function (m) { r += ((it.qtdPorMes || {})[m] || 0) * (it.valorUnit || 0); p += prevLinhaInd(it, m); }); o[it.categoria] = (o[it.categoria] || 0) + r; t += r; op[it.categoria] = (op[it.categoria] || 0) + p; tp += p; });
+        if (S.eapMOD === cod) { var rm = 0, pm = 0; todos.forEach(function (m) { rm += nat[m].mod.real; pm += nat[m].mod.prev; }); o.mod = (o.mod || 0) + rm; t += rm; op.mod = (op.mod || 0) + pm; tp += pm; }
+        if (S.eapMOI === cod) { var ri = 0, pi = 0; todos.forEach(function (m) { ri += nat[m].moi.real; pi += nat[m].moi.prev; }); o.moi = (o.moi || 0) + ri; t += ri; op.moi = (op.moi || 0) + pi; tp += pi; }
+        return t > 0.005 ? { o: o, t: t } : tp > 0.005 ? { o: op, t: tp } : null;
+      };
+      var semNat = 0, somaF = 0;
+      eap.forEach(function (x, i) { if (!folhaEap(i)) return; var v = agB[i] || 0; if (Math.abs(v) < 0.005) return; somaF += v; var w = pesoItem(x.item); if (!w) { semNat += v; return; } Object.keys(w.o).forEach(function (k) { natB[k] += v * w.o[k] / w.t; }); });
+      if (Math.abs(semNat) >= 0.005) { var tr = 0; DG_CAT.forEach(function (c) { tr += natB[c.k]; }); DG_CAT.forEach(function (c) { natB[c.k] += tr ? semNat * natB[c.k] / tr : (c.k === "Indireto" ? semNat : 0); }); }
+      if (somaF && Math.abs(somaF - BT) >= 0.005) DG_CAT.forEach(function (c) { natB[c.k] *= BT / somaF; });
+      var natPerB = function (ms) { var o = {}; DG_CAT.forEach(function (c) { o[c.k] = { n: c.n, cor: c.c.replace("#", "").toUpperCase(), prev: natB[c.k], real: 0 }; ms.forEach(function (m) { o[c.k].real += nat[m][c.k].real; }); o[c.k].desvio = o[c.k].prev - o[c.k].real; }); return o; };
+      natP = natPerB(mes ? mesesAc : todos); natA = natP; natT = natPerB(todos);
+    }
     function totNat(o) { var t = { prev: 0, real: 0 }; Object.keys(o).forEach(function (k) { t.prev += o[k].prev; t.real += o[k].real; }); t.desvio = t.prev - t.real; return t; }
     var rec = {}; (S.receitaMedicoes || []).forEach(function (md) { var k = String(md.periodo || "").slice(0, 7); if (k) rec[k] = (rec[k] || 0) + receitaTotalColunaMedicao(md.id); });
     var curva = [], aR = 0, aP = 0, aRec = 0;
-    todos.forEach(function (m) { var t = { prev: 0, real: 0 }; Object.keys(nat[m]).forEach(function (k) { t.prev += nat[m][k].prev; t.real += nat[m][k].real; }); aR += t.real; aP += t.prev; aRec += rec[m] || 0; curva.push({ mes: m, real: aR, prev: aP, rec: aRec, realizado: realizado(m) }); });
+    todos.forEach(function (m) { var t = { prev: 0, real: 0 }; Object.keys(nat[m]).forEach(function (k) { t.prev += nat[m][k].prev; t.real += nat[m][k].real; }); aR += t.real; aP += t.prev; aRec += rec[m] || 0; curva.push({ mes: m, real: aR, prev: agB ? BT : aP, rec: aRec, realizado: realizado(m) }); });
     var efetivo = todos.map(function (m) {
       var e = { mes: m, modR: 0, modP: 0, moiR: 0, moiP: 0 };
       (S.modData || []).forEach(function (fn) { e.modR += (fn.qtdPorMes || {})[m] || 0; e.modP += qPrevMO("mod", fn, m); });
@@ -18798,27 +18832,29 @@ function alApresCfg(pag){
     if (!corte) { var ma = getMA(), ant0 = todos.filter(function (m) { return m < ma; }); corte = ant0.length ? ant0[ant0.length - 1] : todos[0]; }
     var iC = todos.indexOf(corte), mAnt = iC > 0 ? todos[iC - 1] : null, ateCorte = todos.filter(function (m) { return m <= corte; });
     function pctDe(p, r) { return p ? (r - p) / p * 100 : null; }
-    function totMeses(ms) { var t = { prev: 0, real: 0 }; ms.forEach(function (m) { Object.keys(nat[m]).forEach(function (k) { t.prev += nat[m][k].prev; t.real += nat[m][k].real; }); }); return t; }
+    function totMeses(ms) { var t = { prev: 0, real: 0 }; ms.forEach(function (m) { Object.keys(nat[m]).forEach(function (k) { t.prev += nat[m][k].prev; t.real += nat[m][k].real; }); }); if (agB) t.prev = BT; return t; } // Rev118: com RAO/Orcado a base e o total do item (sem mes)
+    function acumAte(m) { return todos.filter(function (x) { return x <= m; }); }
     itens.forEach(function (x) { var pc = pctDe(x.prev, x.real); x.relevante = Math.abs(x.desvio) >= cfg.limRs || (pc != null && Math.abs(x.desvio) >= 0.005 && Math.abs(pc) >= cfg.limPct) || (!!mes && Math.abs(x.desvioAc) >= cfg.limRs); });
     // farol: custo, margem, efetivo, prazo fisico (com tendencia frente ao mes anterior)
     function corPct(pc) { if (pc == null || !isFinite(pc)) return "cinza"; return pc <= cfg.verde ? "verde" : pc <= cfg.amarelo ? "amarelo" : "vermelho"; }
     function tend(at, an, maiorPior) { if (at == null || an == null || !isFinite(at) || !isFinite(an)) return { t: "sem histórico", c: "" }; var d = at - an; if (Math.abs(d) < 0.5) return { t: "= estável", c: "" }; var pior = maiorPior ? d > 0 : d < 0; return { t: (d > 0 ? "▲ " : "▼ ") + (pior ? "piorou" : "melhorou"), c: pior ? "neg" : "pos" }; }
-    var cAt = mes ? totMeses([mes]) : totMeses(ateCorte), cAn = mAnt ? (mes ? totMeses([mAnt]) : totMeses(todos.filter(function (m) { return m <= mAnt; }))) : null;
-    var pcCusto = mes ? pctDe(totMeses([mes]).prev, totMeses([mes]).real) : pctDe(totMeses(todos).prev, totMeses(todos).real);
+    var cAt = agB ? totMeses(mes ? mesesAc : ateCorte) : mes ? totMeses([mes]) : totMeses(ateCorte), cAn = mAnt ? (agB ? totMeses(acumAte(mAnt)) : mes ? totMeses([mAnt]) : totMeses(todos.filter(function (m) { return m <= mAnt; }))) : null;
+    var pcCusto = agB ? pctDe(BT, totMeses(mes ? mesesAc : todos).real) : mes ? pctDe(totMeses([mes]).prev, totMeses([mes]).real) : pctDe(totMeses(todos).prev, totMeses(todos).real);
     var mEf = mes || corte;
     function efDe(m) { var r = 0, p = 0; (S.modData || []).forEach(function (fn) { r += (fn.qtdPorMes || {})[m] || 0; p += qPrevMO("mod", fn, m); }); (S.moiData || []).forEach(function (pp) { r += (pp.qtdPorMes || {})[m] || 0; p += qPrevMO("moi", pp, m); }); return { r: r, p: p }; }
     var efAt = efDe(mEf), efAn = mAnt ? efDe(mAnt) : null, pcEf = pctDe(efAt.p, efAt.r), pcEfAn = efAn ? pctDe(efAn.p, efAn.r) : null;
     // valor agregado (avanco fisico global do Dashboard x Previsto total)
     var BAC = 0, VP = 0, CR = 0; todos.forEach(function (m) { var t = totMeses([m]); BAC += t.prev; if (m <= corte) { VP += t.prev; CR += t.real; } });
+    if (agB) { BAC = BT; VP = null; } // Rev118: RAO/Orcado nao tem planejamento mes a mes (sem VP/SPI)
     var fis = (S.avancoFisicoPct === null || S.avancoFisicoPct === undefined || S.avancoFisicoPct === "") ? null : +S.avancoFisicoPct;
     var VA = fis != null && isFinite(fis) ? fis / 100 * BAC : null;
     var evm = { BAC: BAC, VP: VP, CR: CR, VA: VA, fis: fis, corte: corte, CPI: VA != null && CR ? VA / CR : null, SPI: VA != null && VP ? VA / VP : null, TCPI: VA != null && (BAC - CR) ? (BAC - VA) / (BAC - CR) : null, avisos: [] };
     if (fis == null || !(fis > 0)) evm.avisos.push("O avanço físico não está informado no Dashboard.");
     else if (evm.CPI != null && (evm.CPI < 0.3 || evm.CPI > 3)) evm.avisos.push("O avanço físico informado (" + fis.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%) não combina com o custo já realizado até " + mlbl(corte) + ". Atualize o avanço físico no Dashboard.");
-    if (BAC > 0 && custoRealT > 0 && BAC < 0.5 * custoRealT) evm.avisos.push("O Previsto cobre só " + Math.round(BAC / custoRealT * 100) + "% do custo da obra: muitos itens ainda estão sem Previsto.");
+    if (!agB && BAC > 0 && custoRealT > 0 && BAC < 0.5 * custoRealT) evm.avisos.push("O Previsto cobre só " + Math.round(BAC / custoRealT * 100) + "% do custo da obra: muitos itens ainda estão sem Previsto.");
     evm.confiavel = !evm.avisos.length;
     var farol = [
-      { n: "Custo", v: pctTxt(pcCusto), sub: curto(mes ? totMeses([mes]).real : totMeses(todos).real) + " real × " + curto(mes ? totMeses([mes]).prev : totMeses(todos).prev) + " previsto", cor: corPct(pcCusto), tend: tend(pctDe(cAt.prev, cAt.real), cAn ? pctDe(cAn.prev, cAn.real) : null, true) },
+      { n: "Custo", v: pctTxt(pcCusto), sub: agB ? curto(totMeses(mes ? mesesAc : todos).real) + " real" + (mes ? " acumulado" : "") + " × " + curto(BT) + " " + BN.n : curto(mes ? totMeses([mes]).real : totMeses(todos).real) + " real × " + curto(mes ? totMeses([mes]).prev : totMeses(todos).prev) + " previsto", cor: corPct(pcCusto), tend: agB ? { t: "sem histórico", c: "" } : tend(pctDe(cAt.prev, cAt.real), cAn ? pctDe(cAn.prev, cAn.real) : null, true) },
       { n: "Margem prevista", v: margemT == null ? "—" : margemT.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%", sub: "lucro de " + curto(contratoT - custoRealT) + " sobre o contrato", cor: margemT == null ? "cinza" : margemT < 0 ? "vermelho" : margemT < cfg.margemMin ? "amarelo" : "verde", tend: { t: "sem histórico", c: "" } },
       { n: "Efetivo", v: pctTxt(pcEf), sub: Math.round(efAt.r) + " pessoas × " + Math.round(efAt.p) + " previstas (" + mlbl(mEf) + ")", cor: pcEf == null ? "cinza" : corPct(Math.abs(pcEf)), tend: tend(pcEf == null ? null : Math.abs(pcEf), pcEfAn == null ? null : Math.abs(pcEfAn), true) },
       { n: "Prazo físico", v: evm.confiavel && evm.SPI != null ? "SPI " + evm.SPI.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "—", sub: evm.confiavel ? "físico " + fis.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% × " + (BAC ? (VP / BAC * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "—") + "% planejado" : "avanço físico desatualizado", cor: !(evm.confiavel && evm.SPI != null) ? "cinza" : evm.SPI >= 0.95 ? "verde" : evm.SPI >= 0.9 ? "amarelo" : "vermelho", tend: { t: "sem histórico", c: "" } }];
@@ -18826,7 +18862,7 @@ function alApresCfg(pag){
     var cascata = Object.keys(natP).map(function (k) { return { n: natP[k].n, d: natP[k].real - natP[k].prev }; }).filter(function (o) { return Math.abs(o.d) >= 0.005; }).sort(function (a, b) { return b.d - a.d; });
     // previsao no termino (obra toda, data de corte) por item
     var termino = itens.map(function (x) {
-      var orc = agP[x.i] || 0, eac = agR[x.i] || 0, realiz = soma(RM, x.i, ateCorte), comp = null;
+      var orc = agB ? (agB[x.i] || 0) : (agP[x.i] || 0), eac = agR[x.i] || 0, realiz = soma(RM, x.i, ateCorte), comp = null;
       (S.indiretoData || []).forEach(function (it) { if (it.itemEAP !== x.item || it.composicaoPai) return; var c = (it.contratos || []).reduce(function (t, k) { return t + (+k.valor || 0); }, 0); if (c) comp = (comp || 0) + c; });
       return { item: x.item, descricao: x.descricao, orc: orc, comp: comp, realiz: realiz, aInc: eac - realiz, eac: eac, desvio: orc - eac };
     }).filter(function (t) { return Math.abs(t.orc) + Math.abs(t.eac) >= 0.005; }).sort(function (a, b) { return Math.abs(b.desvio) - Math.abs(a.desvio); });
@@ -18838,12 +18874,14 @@ function alApresCfg(pag){
       var t = totMeses([m]), ef = efDe(m), lin = [];
       (S.indiretoData || []).forEach(function (it) { if (it.composicaoPai) return; var v = ((it.qtdPorMes || {})[m] || 0) * (it.valorUnit || 0); if (v > 0) lin.push({ nome: (it.descricao || "Item") + (it.fornecedor && it.fornecedor !== "-" ? " · " + it.fornecedor : ""), v: v, contratado: !!((it.contratos || []).length || it.contratoDistratado) }); });
       lin.sort(function (a, b) { return b.v - a.v; });
-      return { mes: m, realizado: realizado(m), proj: t.real, prev: t.prev, ef: ef.r, efP: ef.p, maiores: lin.slice(0, 3), semContrato: lin.filter(function (l) { return !l.contratado; }).slice(0, 3) };
+      return { mes: m, realizado: realizado(m), proj: t.real, prev: agB ? null : t.prev, ef: ef.r, efP: ef.p, maiores: lin.slice(0, 3), semContrato: lin.filter(function (l) { return !l.contratado; }).slice(0, 3) };
     });
     var prevNome = "Previsto atual (ao vivo)";
-    if (S.previstoVisualizandoId) { var sn = (S.previstosSalvos || []).find(function (s) { return s.id === S.previstoVisualizandoId; }); if (sn) prevNome = sn.nome; }
+    if (base === "rao") prevNome = "RAO do Coletor Total" + (typeof raoTravaNomeAtiva === "function" && raoTravaNomeAtiva() ? " (trava " + raoTravaNomeAtiva() + ")" : " (digitada)");
+    else if (base === "orc") prevNome = "Orçado da EAP (Coletor Total)";
+    else if (S.previstoVisualizandoId) { var sn = (S.previstosSalvos || []).find(function (s) { return s.id === S.previstoVisualizandoId; }); if (sn) prevNome = sn.nome; }
     return {
-      opc: opc, mes: mes, ehRealizado: mes ? realizado(mes) : null, periodo: mes ? mlbl(mes) : "Toda a obra",
+      opc: opc, base: base, BN: BN, mes: mes, ehRealizado: mes ? realizado(mes) : null, periodo: mes ? mlbl(mes) : "Toda a obra",
       obra: S.projNome || "Obra", sub: S.projSub || "", logo: S.logoB64 || "", gerado: hoje(), prevNome: prevNome,
       realAte: S.razaoRealAte ? mlbl(S.razaoRealAte) : null, meses: todos,
       itensTodos: itens, itens: lista, comDesvio: comDesvio, grupos: grupos,
@@ -18857,15 +18895,15 @@ function alApresCfg(pag){
 
   /* ---------------- textos automaticos ---------------- */
   function textoResumo(A) {
-    var t = A.tot, base = A.mes ? "Em <b>" + A.periodo + "</b> (" + (A.ehRealizado ? "mês <b>realizado</b>" : "mês de <b>projeção</b>") + ")" : "Na <b>obra toda</b> (realizado + projeção)";
-    var s = base + ", o custo real é de <b>" + curto(t.real) + "</b> contra <b>" + curto(t.prev) + "</b> previstos: " + (Math.abs(t.desvio) < 0.005 ? "sem desvio." : "<span class='" + (t.desvio < 0 ? "neg" : "pos") + "'>" + desvioTxt(t.desvio) + (t.prev ? " (" + pctTxt((t.real - t.prev) / t.prev * 100) + ")" : "") + "</span>.");
-    if (A.mes) s += " No acumulado até " + A.periodo + ", a obra está <span class='" + (A.totAc.desvio < 0 ? "neg" : "pos") + "'>" + desvioTxt(A.totAc.desvio) + (A.totAc.prev ? " (" + pctTxt((A.totAc.real - A.totAc.prev) / A.totAc.prev * 100) + ")" : "") + "</span>.";
+    var t = A.tot, base = A.mes ? (BN.k === "prev" ? "Em <b>" + A.periodo + "</b> (" + (A.ehRealizado ? "mês <b>realizado</b>" : "mês de <b>projeção</b>") + ")" : "No <b>acumulado até " + A.periodo + "</b>") : "Na <b>obra toda</b> (realizado + projeção)";
+    var s = base + ", o custo real é de <b>" + curto(t.real) + "</b> contra <b>" + curto(t.prev) + "</b> " + BN.ns + ": " + (Math.abs(t.desvio) < 0.005 ? "sem desvio." : "<span class='" + (t.desvio < 0 ? "neg" : "pos") + "'>" + desvioTxt(t.desvio) + (t.prev ? " (" + pctTxt((t.real - t.prev) / t.prev * 100) + ")" : "") + "</span>.");
+    if (A.mes && BN.k === "prev") s += " No acumulado até " + A.periodo + ", a obra está <span class='" + (A.totAc.desvio < 0 ? "neg" : "pos") + "'>" + desvioTxt(A.totAc.desvio) + (A.totAc.prev ? " (" + pctTxt((A.totAc.real - A.totAc.prev) / A.totAc.prev * 100) + ")" : "") + "</span>.";
     return s;
   }
   function textoItem(x, mes) {
-    var s = "<b>" + esc(x.item + " " + x.descricao) + "</b>: real de " + curto(x.real) + " contra " + curto(x.prev) + " previstos" + (mes ? " no mês" : "") + " — ";
+    var s = "<b>" + esc(x.item + " " + x.descricao) + "</b>: real de " + curto(x.real) + " contra " + curto(x.prev) + " " + BN.ns + (mes ? (BN.k === "prev" ? " no mês" : " (Real acumulado até o mês)") : "") + " — ";
     s += Math.abs(x.desvio) < 0.005 ? "sem desvio" : "<span class='" + (x.desvio < 0 ? "neg" : "pos") + "'>" + desvioTxt(x.desvio) + (x.pct != null ? " (" + pctTxt(x.pct) + ")" : "") + "</span>";
-    if (mes && Math.abs(x.desvioAc) >= 0.005) s += "; no acumulado, " + "<span class='" + (x.desvioAc < 0 ? "neg" : "pos") + "'>" + desvioTxt(x.desvioAc) + "</span>";
+    if (mes && BN.k === "prev" && Math.abs(x.desvioAc) >= 0.005) s += "; no acumulado, " + "<span class='" + (x.desvioAc < 0 ? "neg" : "pos") + "'>" + desvioTxt(x.desvioAc) + "</span>";
     s += ".";
     var pr = principais(x.linhas || [], 3).top;
     if (pr.length && Math.abs(x.desvio) >= 0.005) {
@@ -18880,8 +18918,8 @@ function alApresCfg(pag){
     var abaixo = A.comDesvio.filter(function (x) { return x.desvio > 0; }).sort(function (a, b) { return b.desvio - a.desvio; });
     var p = [];
     if (acima.length) p.push("O maior estouro está em <b>" + esc(acima[0].item + " " + acima[0].descricao) + "</b> (<span class='neg'>" + curto(-acima[0].desvio) + " acima</span>)" + (acima[1] ? ", seguido de <b>" + esc(acima[1].item + " " + acima[1].descricao) + "</b> (<span class='neg'>" + curto(-acima[1].desvio) + "</span>)" : "") + ".");
-    if (abaixo.length) p.push("Em sentido contrário, <b>" + esc(abaixo[0].item + " " + abaixo[0].descricao) + "</b> ficou <span class='pos'>" + curto(abaixo[0].desvio) + " abaixo</span> do previsto.");
-    p.push("Dos " + A.itensTodos.length + " itens da EAP com custo, <b>" + A.comDesvio.length + " tiveram desvio</b>: " + acima.length + " acima e " + abaixo.length + " abaixo do previsto.");
+    if (abaixo.length) p.push("Em sentido contrário, <b>" + esc(abaixo[0].item + " " + abaixo[0].descricao) + "</b> ficou <span class='pos'>" + curto(abaixo[0].desvio) + " abaixo</span> " + BN.da + ".");
+    p.push("Dos " + A.itensTodos.length + " itens da EAP com custo, <b>" + A.comDesvio.length + " tiveram desvio</b>: " + acima.length + " acima e " + abaixo.length + " abaixo " + BN.da + ".");
     return p;
   }
   function textoNatureza(A) {
@@ -18908,22 +18946,23 @@ function alApresCfg(pag){
     resumo: function (A) {
       var t = A.tot, rel = A.comDesvio.filter(function (x) { return x.desvio < 0; }).sort(function (a, b) { return a.desvio - b.desvio; }).slice(0, 2);
       var quem = rel.map(function (x) { return x.descricao; }).join(" e ");
-      if (Math.abs(t.desvio) < 0.005) return "Custo " + (A.mes ? "de " + A.periodo : "da obra") + " igual ao previsto";
-      return "Custo " + (A.mes ? "de " + A.periodo : "da obra") + " ficou " + curto(Math.abs(t.desvio)) + (t.prev ? " (" + Math.abs((t.real - t.prev) / t.prev * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%)" : "") + (t.desvio < 0 ? " acima" : " abaixo") + " do previsto" + (t.desvio < 0 && quem ? ", puxado por " + quem : "");
+      var qd = A.mes ? (BN.k === "prev" ? "de " + A.periodo : "acumulado até " + A.periodo) : "da obra";
+      if (Math.abs(t.desvio) < 0.005) return "Custo " + qd + " igual " + BN.ao;
+      return "Custo " + qd + " ficou " + curto(Math.abs(t.desvio)) + (t.prev ? " (" + Math.abs((t.real - t.prev) / t.prev * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%)" : "") + (t.desvio < 0 ? " acima" : " abaixo") + " " + BN.da + (t.desvio < 0 && quem ? ", puxado por " + quem : "");
     },
     numeros: function (A) { return A.margem == null ? "Resumo em números" : "Margem de " + A.margem.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% sobre contrato de " + curto(A.contrato); },
     cascata: function (A) {
       var c = A.cascata, pos = c.filter(function (o) { return o.d > 0; }), neg = c.filter(function (o) { return o.d < 0; }), tp = pos.reduce(function (t, o) { return t + o.d; }, 0);
       if (!c.length) return "Sem desvio por natureza no período";
-      var s = pos.length ? pos[0].n + " explica " + Math.round(pos[0].d / (tp || 1) * 100) + "% do estouro" : "Todas as naturezas ficaram abaixo do previsto";
+      var s = pos.length ? pos[0].n + " explica " + Math.round(pos[0].d / (tp || 1) * 100) + "% do estouro" : "Todas as naturezas ficaram abaixo " + BN.da;
       if (neg.length && pos.length) s += "; " + neg[neg.length - 1].n + " compensou " + curto(-neg[neg.length - 1].d);
       return s;
     },
-    evm: function (A) { var e = A.evm; return e.confiavel && e.CPI != null ? "Para cada R$ 1,00 gasto, a obra produziu R$ " + e.CPI.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (e.CPI < 0.98 ? " — perda de eficiência" : e.CPI > 1.02 ? " — ganho de eficiência" : " — dentro do previsto") : "Curva S: custo acumulado de " + curto(e.CR) + " até " + mlbl(e.corte) + " contra " + curto(e.VP) + " previstos"; },
+    evm: function (A) { var e = A.evm; return e.confiavel && e.CPI != null ? "Para cada R$ 1,00 gasto, a obra produziu R$ " + e.CPI.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (e.CPI < 0.98 ? " — perda de eficiência" : e.CPI > 1.02 ? " — ganho de eficiência" : " — dentro " + BN.da) : "Curva S: custo acumulado de " + curto(e.CR) + " até " + mlbl(e.corte) + (e.VP == null ? " (" + (e.BAC ? (e.CR / e.BAC * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% " + BN.da + " de " + curto(e.BAC) : "sem " + BN.n) + ")" : " contra " + curto(e.VP) + " previstos"); },
     composicao: function (A) { var c = Object.keys(A.natTot).map(function (k) { return A.natTot[k]; }).sort(function (a, b) { return b.real - a.real; }), tot = c.reduce(function (t, o) { return t + o.real; }, 0); return c.length && tot ? c[0].n + " representa " + Math.round(c[0].real / tot * 100) + "% do custo da obra" : "Composição do custo"; },
-    grupos: function (A) { var g = A.grupos.slice().sort(function (a, b) { return a.desvio - b.desvio; })[0]; return g && g.desvio < 0 ? g.item + " " + g.descricao + " concentra o maior estouro: " + curto(-g.desvio) : "Previsto x Real por grupo da EAP"; },
-    maiores: function (A) { var ac = A.comDesvio.filter(function (x) { return x.desvio < 0; }), ab = A.comDesvio.filter(function (x) { return x.desvio > 0; }); var t3 = ac.slice().sort(function (a, b) { return a.desvio - b.desvio; }).slice(0, 3).reduce(function (t, x) { return t - x.desvio; }, 0); return ac.length + " itens acima e " + ab.length + " abaixo do previsto" + (t3 ? "; os 3 maiores estouros somam " + curto(t3) : ""); },
-    item: function (x) { var pr = principais(x.linhas || [], 1).top[0]; return x.item + " " + x.descricao + ": " + curto(Math.abs(x.desvio)) + (x.desvio < 0 ? " acima" : " abaixo") + " do previsto" + (pr && Math.abs(pr.desvio) >= 0.005 ? ", principalmente " + pr.nome.split(" · ")[0] : ""); },
+    grupos: function (A) { var g = A.grupos.slice().sort(function (a, b) { return a.desvio - b.desvio; })[0]; return g && g.desvio < 0 ? g.item + " " + g.descricao + " concentra o maior estouro: " + curto(-g.desvio) : BN.N + " x Real por grupo da EAP"; },
+    maiores: function (A) { var ac = A.comDesvio.filter(function (x) { return x.desvio < 0; }), ab = A.comDesvio.filter(function (x) { return x.desvio > 0; }); var t3 = ac.slice().sort(function (a, b) { return a.desvio - b.desvio; }).slice(0, 3).reduce(function (t, x) { return t - x.desvio; }, 0); return ac.length + " itens acima e " + ab.length + " abaixo " + BN.da + (t3 ? "; os 3 maiores estouros somam " + curto(t3) : ""); },
+    item: function (x) { var pr = principais(x.linhas || [], 1).top[0]; return x.item + " " + x.descricao + ": " + curto(Math.abs(x.desvio)) + (x.desvio < 0 ? " acima" : " abaixo") + " " + BN.da + (pr && Math.abs(pr.desvio) >= 0.005 ? ", principalmente " + pr.nome.split(" · ")[0] : ""); },
     termino: function (A) { var d = A.termTot.desvio; return Math.abs(d) < 0.005 ? "Previsão de término igual ao orçado" : "Obra deve fechar " + curto(Math.abs(d)) + (d < 0 ? " acima" : " abaixo") + " do orçado" + (A.termTot.orc ? " (" + Math.abs(d / A.termTot.orc * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%)" : ""); },
     prox: function (A) { if (!A.prox.length) return "Sem meses seguintes no período da obra"; var tot = A.prox.reduce(function (t, p) { return t + p.proj; }, 0), pico = A.prox.slice().sort(function (a, b) { return b.proj - a.proj; })[0]; return "Próximos " + A.prox.length + " meses: " + curto(tot) + " de custo projetado, pico em " + mlbl(pico.mes); },
     efetivo: function (A) { var e = efetivoPer(A), r = e.modR + e.moiR, p = e.modP + e.moiP; return "Efetivo de " + Math.round(r) + " pessoas contra " + Math.round(p) + " previstas" + (p ? " (" + pctTxt((r - p) / p * 100) + ")" : ""); },
@@ -18956,7 +18995,7 @@ function alApresCfg(pag){
     var dec = linhasTexto(c.decisoes), pas = linhasTexto(c.passos);
     if (dec.length) { B.push({ t: "h2", txt: "Decisões necessárias" }); B.push({ t: "lista", itens: dec.map(esc), destaque: true }); }
     if (pas.length) { B.push({ t: "h2", txt: "Próximos passos" }); B.push({ t: "lista", itens: pas.map(esc) }); }
-    B.push({ t: "kpis", itens: [["Previsto " + (ems ? "do mês" : "da obra"), curto(A.tot.prev), ""], ["Real " + (ems ? "do mês" : "da obra"), curto(A.tot.real), ""], ["Desvio", sinalC(A.tot.desvio), corS(A.tot.desvio)], ems ? ["Desvio acumulado", sinalC(A.totAc.desvio), corS(A.totAc.desvio)] : ["Itens com desvio relevante", String(A.comDesvio.filter(function (x) { return x.relevante; }).length), ""]] });
+    B.push({ t: "kpis", itens: [[BN.N + " " + (ems ? (BN.k === "prev" ? "do mês" : "(total)") : "da obra"), curto(A.tot.prev), ""], ["Real " + (ems ? (BN.k === "prev" ? "do mês" : "acumulado") : "da obra"), curto(A.tot.real), ""], ["Desvio", sinalC(A.tot.desvio), corS(A.tot.desvio)], ems ? ["Desvio acumulado", sinalC(A.totAc.desvio), corS(A.totAc.desvio)] : ["Itens com desvio relevante", String(A.comDesvio.filter(function (x) { return x.relevante; }).length), ""]] });
     // 2. premissas
     h1("Premissas");
     B.push({ t: "tabela", cab: ["Premissa", "Valor"], al: ["l", "l"], linhas: [
@@ -18966,8 +19005,8 @@ function alApresCfg(pag){
       ["Conteúdo", A.opc.soDesvios ? "Somente itens com desvio" : "Todos os itens"],
       ["Desvio relevante", "Acima de " + A.cfg.limPct.toLocaleString("pt-BR") + "% ou de " + R$(A.cfg.limRs)],
       ["Farol de custo", "Verde até " + A.cfg.verde + "% · amarelo até " + A.cfg.amarelo + "% · vermelho acima"],
-      ["Previsto de comparação", A.prevNome],
-      ["Desvio", "Previsto − Real (negativo = acima do previsto)"],
+      ["Base de comparação", A.prevNome],
+      ["Desvio", BN.N + " − Real (negativo = acima " + BN.da + ")"],
       ["Gerado em", A.gerado]] });
     // 3. visao geral
     if (!A.opc.soDesvios) {
@@ -18982,8 +19021,8 @@ function alApresCfg(pag){
     var e = A.evm, f2 = function (v) { return !e.confiavel || v == null || !isFinite(v) ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     if (e.avisos.length) B.push({ t: "nota", html: "<b>Atenção:</b> " + e.avisos.map(esc).join(" ") + " Os índices abaixo só valem depois de corrigir isso." });
     B.push({ t: "kpis", itens: [["CPI (custo)", f2(e.CPI), e.CPI != null && e.confiavel ? (e.CPI < 0.95 ? "neg" : e.CPI >= 1 ? "pos" : "") : ""], ["SPI (prazo)", f2(e.SPI), e.SPI != null && e.confiavel ? (e.SPI < 0.95 ? "neg" : e.SPI >= 1 ? "pos" : "") : ""], ["TCPI (para fechar no orçado)", f2(e.TCPI), e.TCPI != null && e.confiavel ? (e.TCPI > 1.1 ? "neg" : "pos") : ""], ["Avanço físico", e.fis == null ? "—" : e.fis.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%", ""]] });
-    B.push({ t: "p", html: "Valor agregado (VA) = avanço físico × Previsto total da obra (" + curto(e.BAC) + "). Até " + mlbl(e.corte) + ": planejado (VP) " + curto(e.VP) + ", agregado (VA) " + (e.VA == null ? "—" : curto(e.VA)) + ", custo real (CR) " + curto(e.CR) + ". <b>CPI</b> abaixo de 1 = gasta mais do que produz; <b>SPI</b> abaixo de 1 = atrasado; <b>TCPI</b> acima de 1,10 = recuperação difícil." });
-    B.push({ t: "grafico", tipo: "curva", tit: "Curva S — custo acumulado (real e previsto) e receita medida" });
+    B.push({ t: "p", html: "Valor agregado (VA) = avanço físico × " + BN.N + " total da obra (" + curto(e.BAC) + "). Até " + mlbl(e.corte) + ": " + (e.VP == null ? "" : "planejado (VP) " + curto(e.VP) + ", ") + " agregado (VA) " + (e.VA == null ? "—" : curto(e.VA)) + ", custo real (CR) " + curto(e.CR) + ". <b>CPI</b> abaixo de 1 = gasta mais do que produz; <b>SPI</b> abaixo de 1 = atrasado; <b>TCPI</b> acima de 1,10 = recuperação difícil." });
+    B.push({ t: "grafico", tipo: "curva", tit: "Curva S — custo acumulado (real e " + BN.n + ") e receita medida" });
     // 5. desvios por item
     h1("Desvios por item da EAP" + (ems ? " — " + A.periodo + " (mês e acumulado)" : ""));
     var rel = A.itens.filter(function (x) { return x.relevante; }), outros = A.itens.filter(function (x) { return !x.relevante && (Math.abs(x.desvio) >= 0.005 || (ems && Math.abs(x.desvioAc) >= 0.005) || !A.opc.soDesvios); });
@@ -18991,12 +19030,12 @@ function alApresCfg(pag){
     B.push({ t: "svg", tit: "Os 10 maiores desvios", html: svgDesvios(folhasEAP(A.itens), 10) }); // Rev115
     if (!rel.length) B.push({ t: "p", html: "Nenhum item com desvio relevante (acima de " + A.cfg.limPct + "% ou " + R$(A.cfg.limRs) + ")." });
     else {
-      var cab = ems ? ["Item EAP", "Previsto mês", "Real mês", "Desvio mês", "Desvio acumulado"] : ["Item EAP", "Previsto", "Real", "Desvio", "%"];
+      var cab = ems && BN.k === "prev" ? ["Item EAP", "Previsto mês", "Real mês", "Desvio mês", "Desvio acumulado"] : ["Item EAP", BN.N, "Real" + (ems ? " acumulado" : ""), "Desvio", "%"];
       var linhas = [];
       rel.forEach(function (x) {
-        linhas.push({ forte: true, cel: [x.item + " " + x.descricao, R$(x.prev), R$(x.real), { v: sinal(x.desvio), cor: corS(x.desvio) }, ems ? { v: sinal(x.desvioAc), cor: corS(x.desvioAc) } : pctTxt(x.pct)] });
+        linhas.push({ forte: true, cel: [x.item + " " + x.descricao, R$(x.prev), R$(x.real), { v: sinal(x.desvio), cor: corS(x.desvio) }, ems && BN.k === "prev" ? { v: sinal(x.desvioAc), cor: corS(x.desvioAc) } : pctTxt(x.pct)] });
         var pr = principais(x.linhas || [], 3);
-        pr.top.concat(pr.demais ? [pr.demais] : []).forEach(function (l) { if (Math.abs(l.prev) < 0.005 && Math.abs(l.real) < 0.005) return; linhas.push({ sub: true, cel: ["↳ " + l.nome, R$(l.prev), R$(l.real), { v: sinal(l.desvio), cor: corS(l.desvio) }, ""] }); });
+        pr.top.concat(pr.demais ? [pr.demais] : []).forEach(function (l) { if (Math.abs(l.prev) < 0.005 && Math.abs(l.real) < 0.005) return; linhas.push({ sub: true, cel: BN.k === "prev" ? ["↳ " + l.nome, R$(l.prev), R$(l.real), { v: sinal(l.desvio), cor: corS(l.desvio) }, ""] : ["↳ " + l.nome, "—", R$(l.real), "—", ""] }); });
       });
       B.push({ t: "tabela", cab: cab, al: ["l", "r", "r", "r", "r"], linhas: linhas, nota: "Desvios relevantes (acima de " + A.cfg.limPct + "% ou " + R$(A.cfg.limRs) + "). Abaixo de cada item: as linhas que mais pesaram e as demais agrupadas." });
       B.push({ t: "h2", txt: "Explicação dos desvios" });
@@ -19004,21 +19043,21 @@ function alApresCfg(pag){
     }
     if (outros.length) {
       B.push({ t: "h2", txt: "Demais diferenças (abaixo do limite)" });
-      B.push({ t: "tabela", pequena: true, cab: ["Item EAP", "Previsto", "Real", "Desvio"], al: ["l", "r", "r", "r"], linhas: outros.map(function (x) { return { cel: [x.item + " " + x.descricao, R$(x.prev), R$(x.real), { v: sinal(x.desvio), cor: corS(x.desvio) }] }; }) });
+      B.push({ t: "tabela", pequena: true, cab: ["Item EAP", BN.N, "Real", "Desvio"], al: ["l", "r", "r", "r"], linhas: outros.map(function (x) { return { cel: [x.item + " " + x.descricao, R$(x.prev), R$(x.real), { v: sinal(x.desvio), cor: corS(x.desvio) }] }; }) });
     }
     // 6. previsao no termino
     h1("Previsão no término");
     B.push({ t: "manchete", txt: T.termino(A) });
     B.push({ t: "svg", tit: "Previsão no término × Orçado — 10 maiores itens", html: svgBullet(folhasEAP(A.termino), 10) }); // Rev115
-    B.push({ t: "tabela", cab: ["Item EAP", "Orçado (Previsto)", "Comprometido", "Realizado", "A incorrer", "Previsão no término", "Desvio previsto"], al: ["l", "r", "r", "r", "r", "r", "r"], pequena: true,
+    B.push({ t: "tabela", cab: ["Item EAP", BN.k === "prev" ? "Orçado (Previsto)" : BN.N, "Comprometido", "Realizado", "A incorrer", "Previsão no término", "Desvio no término"], al: ["l", "r", "r", "r", "r", "r", "r"], pequena: true,
       linhas: A.termino.slice(0, A.opc.soDesvios ? 20 : 60).map(function (t) { return { cel: [t.item + " " + t.descricao, R$(t.orc), t.comp == null ? "—" : R$(t.comp), R$(t.realiz), R$(t.aInc), R$(t.eac), { v: sinal(t.desvio), cor: corS(t.desvio) }] }; }).concat([{ forte: true, cel: ["Total dos itens", R$(A.termTot.orc), R$(A.termTot.comp), R$(A.termTot.realiz), R$(A.termTot.aInc), R$(A.termTot.eac), { v: sinal(A.termTot.desvio), cor: corS(A.termTot.desvio) }] }]),
       nota: "Comprometido = contratos e aditivos lançados nas linhas · Realizado = até " + mlbl(A.corte) + " · A incorrer = projeção dos meses seguintes · Previsão no término = realizado + a incorrer." });
     // 7. natureza + cascata
     h1("Análise por natureza de custo");
     B.push({ t: "manchete", txt: T.cascata(A) });
-    B.push({ t: "grafico", tipo: "cascata", tit: "Cascata do Previsto ao Real por natureza" + (ems ? " — " + A.periodo : "") });
+    B.push({ t: "grafico", tipo: "cascata", tit: "Cascata " + BN.da + " ao Real por natureza" + (ems ? " — " + A.periodo : "") });
     var nl = Object.keys(A.nat).map(function (k) { return A.nat[k]; }).filter(function (o) { return (!A.opc.soDesvios || Math.abs(o.desvio) >= 0.005) && Math.abs(o.prev) + Math.abs(o.real) >= 0.005; });
-    B.push({ t: "tabela", cab: ["Natureza", "Previsto", "Real", "Desvio", "%"], al: ["l", "r", "r", "r", "r"], linhas: nl.map(function (o) { return { cel: [o.n, R$(o.prev), R$(o.real), { v: sinal(o.desvio), cor: corS(o.desvio) }, pctTxt(o.prev ? (o.real - o.prev) / o.prev * 100 : null)] }; }).concat([{ forte: true, cel: ["Total", R$(A.tot.prev), R$(A.tot.real), { v: sinal(A.tot.desvio), cor: corS(A.tot.desvio) }, pctTxt(A.tot.prev ? (A.tot.real - A.tot.prev) / A.tot.prev * 100 : null)] }]) });
+    B.push({ t: "tabela", cab: ["Natureza", BN.N + (BN.k === "prev" ? "" : " (rateado)"), "Real", "Desvio", "%"], al: ["l", "r", "r", "r", "r"], linhas: nl.map(function (o) { return { cel: [o.n, R$(o.prev), R$(o.real), { v: sinal(o.desvio), cor: corS(o.desvio) }, pctTxt(o.prev ? (o.real - o.prev) / o.prev * 100 : null)] }; }).concat([{ forte: true, cel: ["Total", R$(A.tot.prev), R$(A.tot.real), { v: sinal(A.tot.desvio), cor: corS(A.tot.desvio) }, pctTxt(A.tot.prev ? (A.tot.real - A.tot.prev) / A.tot.prev * 100 : null)] }]) });
     B.push({ t: "p", html: textoNatureza(A) });
     // 8. mao de obra
     h1("Mão de obra e efetivo");
@@ -19030,9 +19069,9 @@ function alApresCfg(pag){
     // 9. proximos 3 meses
     h1("Próximos meses");
     B.push({ t: "manchete", txt: T.prox(A) });
-    B.push({ t: "svg", tit: "Custo projetado × Previsto nos próximos meses", html: svgColunas(A.prox) }); // Rev115
+    B.push({ t: "svg", tit: BN.k === "prev" ? "Custo projetado × Previsto nos próximos meses" : "Custo projetado nos próximos meses", html: svgColunas(A.prox) }); // Rev115
     if (A.prox.length) {
-      B.push({ t: "tabela", cab: ["Mês", "Situação", "Custo projetado", "Previsto", "Efetivo projetado", "Efetivo previsto"], al: ["l", "l", "r", "r", "r", "r"], linhas: A.prox.map(function (p) { return { cel: [mlbl(p.mes), p.realizado ? "Realizado" : "Projeção", R$(p.proj), R$(p.prev), Math.round(p.ef).toLocaleString("pt-BR"), Math.round(p.efP).toLocaleString("pt-BR")] }; }) });
+      B.push({ t: "tabela", cab: ["Mês", "Situação", "Custo projetado", BN.k === "prev" ? "Previsto" : BN.N, "Efetivo projetado", "Efetivo previsto"], al: ["l", "l", "r", "r", "r", "r"], linhas: A.prox.map(function (p) { return { cel: [mlbl(p.mes), p.realizado ? "Realizado" : "Projeção", R$(p.proj), p.prev == null ? "— (sem valor por mês)" : R$(p.prev), Math.round(p.ef).toLocaleString("pt-BR"), Math.round(p.efP).toLocaleString("pt-BR")] }; }) });
       A.prox.forEach(function (p) { if (p.maiores.length) B.push({ t: "p", html: "<b>" + mlbl(p.mes) + "</b> — maiores gastos: " + p.maiores.map(function (l) { return esc(l.nome) + " (" + curto(l.v) + (l.contratado ? "" : ", sem contrato") + ")"; }).join("; ") + "." }); });
     }
     // 10. alertas
@@ -19041,16 +19080,16 @@ function alApresCfg(pag){
     else { B.push({ t: "manchete", txt: T.alertas(A) }); B.push({ t: "tabela", cab: ["Alerta", "Detalhe", "Valor"], al: ["l", "l", "r"], linhas: A.alertas.slice(0, 30).map(function (a) { return { cel: [a.titulo || "", semHtml(a.texto || ""), a.valor != null && a.valor !== "" ? (typeof a.valor === "number" ? R$(a.valor) : String(a.valor)) : ""] }; }), nota: A.alertas.length > 30 ? "Mostrando 30 de " + A.alertas.length + " alertas." : "" }); }
     // 11. conclusao
     h1("Conclusão");
-    B.push({ t: "p", html: (A.mes ? "No mês de " + A.periodo : "Na obra") + ", o resultado de custo está " + (A.tot.desvio < 0 ? "<span class='neg'>acima do previsto em " + curto(-A.tot.desvio) + "</span>" : A.tot.desvio > 0 ? "<span class='pos'>abaixo do previsto em " + curto(A.tot.desvio) + "</span>" : "igual ao previsto") + ". " + (textoDestaques(A)[0] || "") });
+    B.push({ t: "p", html: (A.mes ? "No mês de " + A.periodo : "Na obra") + ", o resultado de custo está " + (A.tot.desvio < 0 ? "<span class='neg'>acima " + BN.da + " em " + curto(-A.tot.desvio) + "</span>" : A.tot.desvio > 0 ? "<span class='pos'>abaixo " + BN.da + " em " + curto(A.tot.desvio) + "</span>" : "igual " + BN.ao) + ". " + (textoDestaques(A)[0] || "") });
     B.push({ t: "p", html: T.termino(A) + "." });
     if (dec.length) B.push({ t: "p", html: "Decisões pendentes: " + dec.map(esc).join("; ") + "." });
-    else B.push({ t: "p", html: "Recomenda-se acompanhar os itens com maior desvio e registrar as justificativas na próxima revisão do Previsto (Replan)." });
+    else B.push({ t: "p", html: "Recomenda-se acompanhar os itens com maior desvio e registrar as justificativas na próxima revisão " + (BN.k === "rao" ? "da RAO (nova trava)" : BN.k === "orc" ? "do orçamento" : "do Previsto (Replan)") + "." });
     // anexo
     if (!A.opc.soDesvios) {
       h1("Anexo — Todas as linhas por item da EAP");
       var lin = [];
-      A.itensTodos.forEach(function (x) { (x.linhas || []).forEach(function (l) { if (Math.abs(l.prev) + Math.abs(l.real) < 0.005) return; lin.push({ cel: [x.item, l.origem, l.nome, R$(l.prev), R$(l.real), { v: sinal(l.desvio), cor: corS(l.desvio) }] }); }); });
-      B.push({ t: "tabela", pequena: true, cab: ["Item", "Origem", "Linha", "Previsto", "Real", "Desvio"], al: ["l", "l", "l", "r", "r", "r"], linhas: lin });
+      A.itensTodos.forEach(function (x) { (x.linhas || []).forEach(function (l) { if (Math.abs(l.prev) + Math.abs(l.real) < 0.005) return; lin.push({ cel: BN.k === "prev" ? [x.item, l.origem, l.nome, R$(l.prev), R$(l.real), { v: sinal(l.desvio), cor: corS(l.desvio) }] : [x.item, l.origem, l.nome, R$(l.real)] }); }); });
+      B.push({ t: "tabela", pequena: true, cab: BN.k === "prev" ? ["Item", "Origem", "Linha", "Previsto", "Real", "Desvio"] : ["Item", "Origem", "Linha", "Real"], al: BN.k === "prev" ? ["l", "l", "l", "r", "r", "r"] : ["l", "l", "l", "r"], linhas: lin });
     }
     return B;
   }
@@ -19068,7 +19107,7 @@ function alApresCfg(pag){
     c.forEach(function (p, i) { if (i % passo === 0 || i === c.length - 1) g += "<text x='" + x(i) + "' y='" + (H - 10) + "' font-size='9' text-anchor='middle' fill='#64748b'>" + mlbl(p.mes) + "</text>"; });
     if (A.mes) { var im = A.meses.indexOf(A.mes); if (im >= 0) g += "<line x1='" + x(im) + "' x2='" + x(im) + "' y1='" + T + "' y2='" + (H - Bm) + "' stroke='#b45309' stroke-dasharray='3 3'/>"; }
     return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + pl("prev", "#f59e0b", true) + pl("real", "#1e3a5f") + pl("rec", "#0d9488") + "</svg>" +
-      "<div class='leg'><span><i style='background:#1e3a5f'></i>Custo real acumulado</span><span><i style='background:#f59e0b'></i>Custo previsto acumulado</span><span><i style='background:#0d9488'></i>Receita medida acumulada</span></div>";
+      "<div class='leg'><span><i style='background:#1e3a5f'></i>Custo real acumulado</span><span><i style='background:#f59e0b'></i>" + (BN.k === "prev" ? "Custo previsto acumulado" : BN.N + " (total)") + "</span><span><i style='background:#0d9488'></i>Receita medida acumulada</span></div>";
   }
   function svgBarras(itens) {
     if (!itens.length) return "";
@@ -19081,7 +19120,7 @@ function alApresCfg(pag){
       g += "<rect x='" + L + "' y='" + y0 + "' width='" + w(o.prev) + "' height='9' rx='2' fill='#f59e0b'/><rect x='" + L + "' y='" + (y0 + 11) + "' width='" + w(o.real) + "' height='9' rx='2' fill='#1e3a5f'/>";
       g += "<text x='" + (L + Math.max(w(o.prev), w(o.real)) + 6) + "' y='" + (y0 + 15) + "' font-size='9.5' fill='" + (o.prev - o.real < 0 ? "#dc2626" : "#15803d") + "'>" + sinal(o.prev - o.real) + "</text>";
     });
-    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg><div class='leg'><span><i style='background:#f59e0b'></i>Previsto</span><span><i style='background:#1e3a5f'></i>Real</span></div>";
+    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg><div class='leg'><span><i style='background:#f59e0b'></i>" + BN.N + "</span><span><i style='background:#1e3a5f'></i>Real</span></div>";
   }
 
   function svgCascata(A) {
@@ -19090,10 +19129,10 @@ function alApresCfg(pag){
     var ac = A.tot.prev, mx = A.tot.prev; c.forEach(function (o) { mx = Math.max(mx, ac, ac + o.d); ac += o.d; }); mx = Math.max(mx, A.tot.real); if (!mx) return "";
     var y = function (v) { return T0 + (H - T0 - Bm) * (1 - v / mx); }, g = "", x0 = function (i) { return L + i * cw + (cw - bw) / 2; };
     var bar = function (i, a, b, cor, rot, val) { var t1 = Math.min(y(a), y(b)), h = Math.max(1.5, Math.abs(y(a) - y(b))); g += "<rect x='" + x0(i) + "' y='" + t1 + "' width='" + bw + "' height='" + h + "' fill='" + cor + "' rx='2'/><text x='" + (x0(i) + bw / 2) + "' y='" + (t1 - 5) + "' font-size='10' text-anchor='middle' fill='#334155' font-weight='700'>" + val + "</text><text x='" + (x0(i) + bw / 2) + "' y='" + (H - 28) + "' font-size='9.5' text-anchor='middle' fill='#475569'>" + esc(rot) + "</text>"; };
-    bar(0, 0, A.tot.prev, "#f59e0b", "Previsto", curto(A.tot.prev)); ac = A.tot.prev;
+    bar(0, 0, A.tot.prev, "#f59e0b", BN.N, curto(A.tot.prev)); ac = A.tot.prev;
     c.forEach(function (o, i) { bar(i + 1, ac, ac + o.d, o.d > 0 ? "#dc2626" : "#16a34a", o.n, (o.d > 0 ? "+" : "−") + curto(Math.abs(o.d)).replace("-", "")); ac += o.d; });
     bar(cols - 1, 0, A.tot.real, "#1e3a5f", "Real", curto(A.tot.real));
-    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'><line x1='0' x2='" + W + "' y1='" + y(0) + "' y2='" + y(0) + "' stroke='#cbd5e1'/>" + g + "</svg><div class='leg'><span><i style='background:#dc2626'></i>Aumento (acima do previsto)</span><span><i style='background:#16a34a'></i>Redução (abaixo do previsto)</span></div>";
+    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'><line x1='0' x2='" + W + "' y1='" + y(0) + "' y2='" + y(0) + "' stroke='#cbd5e1'/>" + g + "</svg><div class='leg'><span><i style='background:#dc2626'></i>Aumento (acima " + BN.da + ")</span><span><i style='background:#16a34a'></i>Redução (abaixo " + BN.da + ")</span></div>";
   }
   /* ---------------- Rev115: graficos do painel executivo e dos capitulos (so no PDF) ---------------- */
   function folhasEAP(term) { term = term || []; return term.filter(function (t) { return !term.some(function (u) { return u !== t && String(u.item).indexOf(String(t.item) + ".") === 0; }); }); }
@@ -19111,7 +19150,7 @@ function alApresCfg(pag){
       g += "<rect x='" + (neg ? C : C - w) + "' y='" + y0 + "' width='" + Math.max(1.5, w) + "' height='16' rx='3' fill='" + cor + "'/>";
       g += "<text x='" + (neg ? C + w + 5 : C - w - 5) + "' y='" + (y0 + 12) + "' font-size='9.5' font-weight='700' text-anchor='" + (neg ? "start" : "end") + "' fill='" + cor + "'>" + (neg ? "−" : "+") + curto(Math.abs(x.desvio)).replace("-", "") + "</text>";
     });
-    g += "<text x='" + (C - 8) + "' y='" + (H - 4) + "' font-size='9' text-anchor='end' fill='#15803d'>◀ abaixo do previsto</text><text x='" + (C + 8) + "' y='" + (H - 4) + "' font-size='9' fill='#b91c1c'>acima do previsto ▶</text>";
+    g += "<text x='" + (C - 8) + "' y='" + (H - 4) + "' font-size='9' text-anchor='end' fill='#15803d'>◀ abaixo " + BN.da + "</text><text x='" + (C + 8) + "' y='" + (H - 4) + "' font-size='9' fill='#b91c1c'>acima " + BN.da + " ▶</text>";
     return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg>";
   }
   // bullet: barra = previsao no termino (realizado escuro + a incorrer claro); marca = orcado (Previsto)
@@ -19130,9 +19169,9 @@ function alApresCfg(pag){
       if (t.orc > 0) g += "<rect x='" + (L + s(t.orc) - 1.5) + "' y='" + (y0 - 1) + "' width='3' height='20' fill='#f59e0b'/>";
       g += "<text x='" + (L + s(Math.max(t.eac, t.orc)) + 6) + "' y='" + (y0 + 13) + "' font-size='9.5' font-weight='700' fill='" + (acima ? "#dc2626" : "#15803d") + "'>" + curto(t.eac) + "</text>";
     });
-    if (cw) return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg><div class='leg'><span><i style='background:#fca5a5'></i>No término</span><span><i style='background:#f59e0b;width:3px'></i>Previsto</span></div>";
+    if (cw) return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg><div class='leg'><span><i style='background:#fca5a5'></i>No término</span><span><i style='background:#f59e0b;width:3px'></i>" + BN.N + "</span></div>";
     return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg>" +
-      "<div class='leg'><span><i style='background:#1e3a5f'></i>Realizado</span><span><i style='background:#93c5fd'></i>A incorrer (dentro do previsto)</span><span><i style='background:#fca5a5'></i>A incorrer (acima do previsto)</span><span><i style='background:#f59e0b;width:3px'></i>Orçado (Previsto)</span></div>";
+      "<div class='leg'><span><i style='background:#1e3a5f'></i>Realizado</span><span><i style='background:#93c5fd'></i>A incorrer (dentro " + BN.da + ")</span><span><i style='background:#fca5a5'></i>A incorrer (acima " + BN.da + ")</span><span><i style='background:#f59e0b;width:3px'></i>" + (BN.k === "prev" ? "Orçado (Previsto)" : BN.N) + "</span></div>";
   }
   // colunas: proximos meses (custo projetado x previsto)
   function svgColunas(lista) {
@@ -19147,7 +19186,7 @@ function alApresCfg(pag){
       g += "<text x='" + (cx + 2 + bw / 2) + "' y='" + (y(p.proj || 0) - 4) + "' font-size='9.5' font-weight='700' text-anchor='middle' fill='#1e3a5f'>" + curto(p.proj || 0) + "</text>";
       g += "<text x='" + cx + "' y='" + (H - 14) + "' font-size='10.5' text-anchor='middle' fill='#334155' font-weight='600'>" + mlbl(p.mes) + "</text>";
     });
-    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg><div class='leg'><span><i style='background:#f59e0b'></i>Previsto</span><span><i style='background:#3b82f6'></i>Custo projetado</span><span><i style='background:#1e3a5f'></i>Realizado</span></div>";
+    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg><div class='leg'>" + (BN.k === "prev" ? "<span><i style='background:#f59e0b'></i>Previsto</span>" : "") + "<span><i style='background:#3b82f6'></i>Custo projetado</span><span><i style='background:#1e3a5f'></i>Realizado</span></div>";
   }
   // anel (donut) de percentual
   function svgAnel(p, cor, rot) {
@@ -19172,7 +19211,7 @@ function alApresCfg(pag){
     if (e.avisos && e.avisos.length) h += "<div class='pq'><b>⚠ Qualidade dos dados:</b> " + e.avisos.map(esc).join(" ") + "</div>";
     h += "<div class='pks'>" +
       card("Valor do contrato", curto(A.contrato), "receita contratada") +
-      card("Custo no término", curto(eac), "realizado + a incorrer · " + (Math.abs(vac) < 0.005 ? "igual ao orçado" : (vac < 0 ? "<span class='neg'>" + curto(-vac) + " acima do orçado</span>" : "<span class='pos'>" + curto(vac) + " abaixo do orçado</span>")), vac < 0 ? "ruim" : "") +
+      card("Custo no término", curto(eac), "realizado + a incorrer · " + (Math.abs(vac) < 0.005 ? "igual " + BN.ao : (vac < 0 ? "<span class='neg'>" + curto(-vac) + " acima " + BN.da + "</span>" : "<span class='pos'>" + curto(vac) + " abaixo " + BN.da + "</span>")), vac < 0 ? "ruim" : "") +
       card("Lucro previsto", curto(A.lucro), "margem <b style='color:" + corM + "'>" + (marg == null ? "—" : marg.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%") + "</b>", A.lucro < 0 ? "ruim" : "bom") +
       card("Realizado até o corte", curto(realiz), pctN(realiz, eac).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% do custo no término", "", barra(pctN(realiz, eac), "#1e3a5f")) +
       card("Receita medida", curto(A.medido), pctN(A.medido, A.contrato).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% do contrato", "", barra(pctN(A.medido, A.contrato), "#0d9488")) +
@@ -19180,7 +19219,7 @@ function alApresCfg(pag){
       "</div>";
     h += "<div class='far'>" + A.farol.map(function (f) { var cor = "#" + CORF[f.cor]; return "<div class='fc' style='border-top-color:" + cor + "'><div class='fr'><span><i style='background:" + cor + "'></i>" + esc(f.n) + "</span><span class='" + f.tend.c + "'>" + esc(f.tend.t) + "</span></div><b style='color:" + (f.cor === "cinza" ? "#475569" : cor) + "'>" + esc(f.v) + "</b></div>"; }).join("") + "</div>";
     var nat = Object.keys(A.nat).map(function (k) { var o = A.nat[k]; return { descricao: o.n, item: "", orc: o.prev, eac: o.real, realiz: 0, aInc: o.real }; });
-    h += "<div class='pg2'><figure><figcaption>Custo no término × Previsto por natureza</figcaption>" + svgBullet(nat, 8, 400) + "</figure>" +
+    h += "<div class='pg2'><figure><figcaption>Custo no término × " + BN.N + " por natureza</figcaption>" + svgBullet(nat, 8, 400) + "</figure>" +
       "<figure><figcaption>Maiores desvios por item da EAP</figcaption>" + svgDesvios(folhasEAP(A.itens), 6, 400) + "</figure></div>";
     h += "<figure class='pcs'><figcaption>Curva S — custo acumulado e receita medida</figcaption>" + svgCurva(A) + "</figure>";
     var al = (A.alertas || []).slice().sort(function (a, b) { return Math.abs(b.valor || 0) - Math.abs(a.valor || 0); }).slice(0, 3);
@@ -19396,7 +19435,7 @@ function alApresCfg(pag){
     else txt(s, textoResumo(A), 0.5, 5.2, 12.35, 1.7, 13);
     // 3. resumo em numeros
     s = p.addSlide({ masterName: "KZ" }); titulo(s, T.numeros(A), "Resumo em números · " + sub0);
-    kpi(s, 0.5, 1.5, 2.9, "Previsto " + (M ? "do mês" : "da obra"), curto(A.tot.prev));
+    kpi(s, 0.5, 1.5, 2.9, BN.N + " " + (M ? (BN.k === "prev" ? "do mês" : "(total)") : "da obra"), curto(A.tot.prev));
     kpi(s, 3.6, 1.5, 2.9, "Real " + (M ? "do mês" : "da obra"), curto(A.tot.real));
     kpi(s, 6.7, 1.5, 2.9, "Desvio " + (M ? "do mês" : ""), sinalC(A.tot.desvio), corD(A.tot.desvio));
     kpi(s, 9.8, 1.5, 3.0, M ? "Desvio acumulado" : "Desvios relevantes", M ? sinalC(A.totAc.desvio) : String(A.comDesvio.filter(function (x) { return x.relevante; }).length), M ? corD(A.totAc.desvio) : undefined);
@@ -19409,19 +19448,19 @@ function alApresCfg(pag){
     txt(s, textoResumo(A) + "\n" + textoDestaques(A).join("\n"), 0.5, A.opc.soDesvios ? 2.95 : 4.4, 12.3, 2.5, 14);
     // 4. cascata do Previsto ao Real (barras empilhadas: base invisivel + aumento + reducao)
     if (A.cascata.length) {
-      s = p.addSlide({ masterName: "KZ" }); titulo(s, T.cascata(A), "Cascata do Previsto ao Real por natureza · " + (M ? A.periodo : "toda a obra"));
-      var lab = ["Previsto"], base = [0], up = [0], down = [0], tP = [A.tot.prev], tR = [0], acum = A.tot.prev;
+      s = p.addSlide({ masterName: "KZ" }); titulo(s, T.cascata(A), "Cascata " + BN.da + " ao Real por natureza · " + (M ? A.periodo : "toda a obra"));
+      var lab = [BN.N], base = [0], up = [0], down = [0], tP = [A.tot.prev], tR = [0], acum = A.tot.prev;
       A.cascata.forEach(function (o) { lab.push(o.n); if (o.d >= 0) { base.push(acum); up.push(o.d); down.push(0); acum += o.d; } else { acum += o.d; base.push(acum); up.push(0); down.push(-o.d); } tP.push(0); tR.push(0); });
       lab.push("Real"); base.push(0); up.push(0); down.push(0); tP.push(0); tR.push(A.tot.real);
       var r0 = function (a) { return a.map(function (v) { return Math.round(v); }); };
-      s.addChart(p.ChartType.bar, [{ name: " ", labels: lab, values: r0(base) }, { name: "Previsto", labels: lab, values: r0(tP) }, { name: "Real", labels: lab, values: r0(tR) }, { name: "Aumento (acima do previsto)", labels: lab, values: r0(up) }, { name: "Redução (abaixo do previsto)", labels: lab, values: r0(down) }],
+      s.addChart(p.ChartType.bar, [{ name: " ", labels: lab, values: r0(base) }, { name: BN.N, labels: lab, values: r0(tP) }, { name: "Real", labels: lab, values: r0(tR) }, { name: "Aumento (acima " + BN.da + ")", labels: lab, values: r0(up) }, { name: "Redução (abaixo " + BN.da + ")", labels: lab, values: r0(down) }],
         { x: 0.5, y: 1.5, w: 12.3, h: 5.05, barDir: "col", barGrouping: "stacked", chartColors: ["FFFFFF", AMARELO, AZUL, VERMELHO, VERDE], showLegend: true, legendPos: "t", legendFontSize: 11, catAxisLabelFontSize: 11, valAxisLabelFontSize: 9, valAxisLabelFormatCode: "#,##0,,\" mi\"", barGapWidthPct: 40 });
       txt(s, A.cascata.slice(0, 4).map(function (o) { return "<b>" + esc(o.n) + "</b>: <span class='" + (o.d > 0 ? "neg" : "pos") + "'>" + (o.d > 0 ? "+" : "−") + curto(Math.abs(o.d)).replace("-", "") + "</span>"; }).join("   ·   "), 0.5, 6.62, 12.3, 0.4, 11);
     }
     // 5. desempenho: CPI/SPI/TCPI + curva S (planejado, real+projecao, receita)
     if (A.curva.length) {
       var e = A.evm, f2 = function (v) { return !e.confiavel || v == null || !isFinite(v) ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-      s = p.addSlide({ masterName: "KZ" }); titulo(s, T.evm(A), "Valor agregado = avanço físico × Previsto total · data de corte " + mlbl(e.corte));
+      s = p.addSlide({ masterName: "KZ" }); titulo(s, T.evm(A), "Valor agregado = avanço físico × " + BN.N + " total · data de corte " + mlbl(e.corte));
       var corI = function (v, lim) { return !e.confiavel || v == null ? CINZA : v >= lim ? VERDE : v >= lim - 0.05 ? AMARELO : VERMELHO; };
       kpi(s, 0.5, 1.5, 2.9, "CPI (custo)", f2(e.CPI), corI(e.CPI, 1));
       kpi(s, 0.5, 2.85, 2.9, "SPI (prazo)", f2(e.SPI), corI(e.SPI, 1));
@@ -19450,16 +19489,16 @@ function alApresCfg(pag){
     // 7. previsto x real por grupo
     var grp = A.grupos.filter(function (g) { return !A.opc.soDesvios || Math.abs(g.desvio) >= 0.005; });
     if (grp.length) {
-      s = p.addSlide({ masterName: "KZ" }); titulo(s, T.grupos(A), "Previsto x Real por grupo da EAP · " + (M ? A.periodo : "toda a obra"));
+      s = p.addSlide({ masterName: "KZ" }); titulo(s, T.grupos(A), BN.N + " x Real por grupo da EAP · " + (M ? A.periodo : "toda a obra"));
       var lg = grp.map(function (g) { return (g.item + " " + g.descricao).slice(0, 34); });
-      s.addChart(p.ChartType.bar, [{ name: "Previsto", labels: lg, values: grp.map(function (g) { return Math.round(g.prev); }) }, { name: "Real", labels: lg, values: grp.map(function (g) { return Math.round(g.real); }) }],
+      s.addChart(p.ChartType.bar, [{ name: BN.N, labels: lg, values: grp.map(function (g) { return Math.round(g.prev); }) }, { name: "Real", labels: lg, values: grp.map(function (g) { return Math.round(g.real); }) }],
         { x: 0.5, y: 1.5, w: 12.3, h: 5.4, barDir: "bar", barGrouping: "clustered", chartColors: [AMARELO, AZUL], showLegend: true, legendPos: "b", catAxisLabelFontSize: 10, valAxisLabelFontSize: 9, valAxisLabelFormatCode: "#,##0,,\" mi\"", catAxisOrientation: "maxMin" });
     }
     // 8. maiores desvios
     var acima = A.comDesvio.filter(function (x) { return x.desvio < 0; }).sort(function (a, b) { return a.desvio - b.desvio; }).slice(0, 10);
     var abaixo = A.comDesvio.filter(function (x) { return x.desvio > 0; }).sort(function (a, b) { return b.desvio - a.desvio; }).slice(0, 10);
     if (acima.length || abaixo.length) {
-      s = p.addSlide({ masterName: "KZ" }); titulo(s, T.maiores(A), (M ? A.periodo : "Toda a obra") + " · Desvio = Previsto − Real");
+      s = p.addSlide({ masterName: "KZ" }); titulo(s, T.maiores(A), (M ? A.periodo : "Toda a obra") + " · Desvio = " + BN.N + " − Real");
       var tab = function (lista, x, tit, cor) {
         s.addText(tit, { x: x, y: 1.5, w: 6, h: 0.4, fontSize: 15, bold: true, color: cor, fontFace: F });
         var rows = [[cab("Item"), cab("Desvio", "right")]];
@@ -19467,26 +19506,26 @@ function alApresCfg(pag){
         if (lista.length) s.addTable(rows, { x: x, y: 1.95, w: 6, colW: [4.2, 1.8], fontSize: 11, fontFace: F, border: { type: "solid", pt: 0.5, color: "E2E8F0" } });
         else s.addText("Nenhum.", { x: x, y: 2.0, w: 6, h: 0.4, fontSize: 12, color: CINZA, fontFace: F });
       };
-      tab(acima, 0.5, "▲ Acima do previsto (estouros)", VERMELHO);
-      tab(abaixo, 6.85, "▼ Abaixo do previsto (sobras)", VERDE);
+      tab(acima, 0.5, "▲ Acima " + BN.da + " (estouros)", VERMELHO);
+      tab(abaixo, 6.85, "▼ Abaixo " + BN.da + " (sobras)", VERDE);
     }
     // 9. um slide por desvio relevante (os 12 maiores); os demais em tabela
     var rel = A.itens.filter(function (x) { return x.relevante; }), resto = A.itens.filter(function (x) { return !x.relevante && Math.abs(x.desvio) >= 0.005; }).concat(rel.slice(12));
     rel.slice(0, 12).forEach(function (x) {
       s = p.addSlide({ masterName: "KZ" }); titulo(s, T.item(x), (M ? A.periodo + " (mês e acumulado)" : "Toda a obra") + (x.grupo ? " · grupo " + x.grupo.item + " " + x.grupo.descricao : ""));
-      kpi(s, 0.5, 1.5, 2.9, "Previsto" + (M ? " do mês" : ""), curto(x.prev));
+      kpi(s, 0.5, 1.5, 2.9, BN.N + (M ? (BN.k === "prev" ? " do mês" : " (total)") : ""), curto(x.prev));
       kpi(s, 3.6, 1.5, 2.9, "Real" + (M ? " do mês" : ""), curto(x.real));
       kpi(s, 6.7, 1.5, 2.9, "Desvio" + (x.pct != null ? " (" + pctTxt(x.pct) + ")" : ""), sinalC(x.desvio), corD(x.desvio));
       kpi(s, 9.8, 1.5, 3.0, M ? "Desvio acumulado" : "% do desvio total", M ? sinalC(x.desvioAc) : (A.tot.desvio ? Math.round(x.desvio / A.tot.desvio * 100) + "%" : "—"), M ? corD(x.desvioAc) : undefined);
-      var pr = principais(x.linhas || [], 6), rows = [[cab("Linhas que mais pesaram"), cab("Origem"), cab("Previsto", "right"), cab("Real", "right"), cab("Desvio", "right")]];
-      pr.top.concat(pr.demais ? [pr.demais] : []).forEach(function (l) { rows.push([{ text: l.nome.slice(0, 60) }, { text: l.origem || "" }, { text: curto(l.prev), options: { align: "right" } }, { text: curto(l.real), options: { align: "right" } }, { text: sinal(l.desvio), options: { align: "right", color: corD(l.desvio), bold: true } }]); });
+      var pr = principais(x.linhas || [], 6), rows = [[cab("Linhas que mais pesaram"), cab("Origem"), cab(BN.k === "prev" ? "Previsto" : "—", "right"), cab("Real", "right"), cab(BN.k === "prev" ? "Desvio" : "—", "right")]];
+      pr.top.concat(pr.demais ? [pr.demais] : []).forEach(function (l) { rows.push([{ text: l.nome.slice(0, 60) }, { text: l.origem || "" }, { text: BN.k === "prev" ? curto(l.prev) : "—", options: { align: "right" } }, { text: curto(l.real), options: { align: "right" } }, { text: BN.k === "prev" ? sinal(l.desvio) : "—", options: { align: "right", color: corD(l.desvio), bold: true } }]); });
       if (rows.length > 1) s.addTable(rows, { x: 0.5, y: 2.9, w: 12.3, colW: [6.1, 1.6, 1.5, 1.5, 1.6], fontSize: 11, fontFace: F, border: { type: "solid", pt: 0.5, color: "E2E8F0" } });
       var cmI = cm.itens && cm.itens[x.item];
       txt(s, textoItem(x, M) + (cmI ? "\n<b>Gerência:</b> " + esc(cmI) : ""), 0.5, rows.length > 1 ? 3.05 + 0.32 * rows.length : 3.0, 12.3, 1.5, 12);
     });
     for (var k = 0; k < resto.length; k += 14) {
       s = p.addSlide({ masterName: "KZ" }); titulo(s, "Demais diferenças: " + resto.length + " ite" + (resto.length === 1 ? "m" : "ns") + (k ? " (continuação)" : ""), "Itens abaixo do limite de desvio relevante (" + A.cfg.limPct + "% ou " + R$(A.cfg.limRs) + ") ou além dos 12 maiores");
-      var r2 = [[cab("Item"), cab("Previsto", "right"), cab("Real", "right"), cab("Desvio", "right")]];
+      var r2 = [[cab("Item"), cab(BN.N, "right"), cab("Real", "right"), cab("Desvio", "right")]];
       resto.slice(k, k + 14).forEach(function (x3) { r2.push([{ text: (x3.item + " " + x3.descricao).slice(0, 60) }, { text: curto(x3.prev), options: { align: "right" } }, { text: curto(x3.real), options: { align: "right" } }, { text: sinal(x3.desvio), options: { align: "right", color: corD(x3.desvio), bold: true } }]); });
       s.addTable(r2, { x: 0.5, y: 1.5, w: 12.3, colW: [7.3, 1.6, 1.6, 1.8], fontSize: 11, fontFace: F, border: { type: "solid", pt: 0.5, color: "E2E8F0" } });
     }
@@ -19518,7 +19557,7 @@ function alApresCfg(pag){
         s.addShape(p.ShapeType.roundRect, { x: x, y: 1.5, w: 4.0, h: 3.6, fill: { color: ehPico ? "FFFBEB" : "FFFFFF" }, line: { color: ehPico ? AMARELO : "E2E8F0", width: ehPico ? 2 : 1 }, rectRadius: 0.08 });
         s.addText(mlbl(pm.mes) + (ehPico ? "  ▲ pico" : ""), { x: x + 0.2, y: 1.6, w: 3.6, h: 0.45, fontSize: 18, bold: true, color: AZUL, fontFace: F });
         s.addText(pm.realizado ? "REALIZADO" : "PROJEÇÃO", { x: x + 0.2, y: 2.02, w: 3.6, h: 0.3, fontSize: 9, color: CINZA, fontFace: F });
-        s.addTable([[{ text: "Custo projetado" }, { text: curto(pm.proj), options: { align: "right", bold: true } }], [{ text: "Previsto" }, { text: curto(pm.prev), options: { align: "right", bold: true } }], [{ text: "Efetivo projetado" }, { text: String(Math.round(pm.ef)), options: { align: "right", bold: true } }], [{ text: "Efetivo previsto" }, { text: String(Math.round(pm.efP)), options: { align: "right", bold: true } }]],
+        s.addTable([[{ text: "Custo projetado" }, { text: curto(pm.proj), options: { align: "right", bold: true } }], [{ text: BN.k === "prev" ? "Previsto" : BN.N }, { text: pm.prev == null ? "— (sem valor por mês)" : curto(pm.prev), options: { align: "right", bold: true } }], [{ text: "Efetivo projetado" }, { text: String(Math.round(pm.ef)), options: { align: "right", bold: true } }], [{ text: "Efetivo previsto" }, { text: String(Math.round(pm.efP)), options: { align: "right", bold: true } }]],
           { x: x + 0.15, y: 2.4, w: 3.7, colW: [2.2, 1.5], fontSize: 11, fontFace: F, border: { type: "none" } });
         txt(s, "<b>Maiores gastos:</b> " + (pm.maiores.length ? pm.maiores.map(function (l) { return esc(l.nome.split(" · ")[0]) + " (" + curto(l.v) + (l.contratado ? "" : ", sem contrato") + ")"; }).join("; ") : "—"), x + 0.2, 4.0, 3.6, 1.05, 10);
       });
@@ -19603,7 +19642,8 @@ function alApresCfg(pag){
     var ms = mesesObra(), padrao = S.razaoRealAte && ms.indexOf(S.razaoRealAte) >= 0 ? S.razaoRealAte : (S.mesSel && ms.indexOf(S.mesSel) >= 0 ? S.mesSel : ms[ms.length - 1]);
     var sel = "<select id='ex-mes'>" + ms.map(function (m) { return "<option value='" + m + "'" + (m === padrao ? " selected" : "") + ">" + mlbl(m) + " — " + (realizado(m) ? "Realizado" : "Projeção") + "</option>"; }).join("") + "</select>";
     var corpo =
-      "<div class='ex-g'><div>Conteúdo</div><div class='ex-seg'><label><input type='radio' name='ex-cont' value='desv'>Só desvios<small>Itens em que o Real ficou diferente do Previsto</small></label><label><input type='radio' name='ex-cont' value='tudo' checked>Tudo<small>Todos os itens, gráficos e visão geral</small></label></div></div>" +
+      "<div class='ex-g'><div>Comparar o Real com</div><div class='ex-seg'><label><input type='radio' name='ex-base' value='prev' checked>Previsto<small>Planejado mês a mês (como antes)</small></label><label><input type='radio' name='ex-base' value='orc'>Orçado<small>Coluna Orçado da EAP (Coletor Total)</small></label><label><input type='radio' name='ex-base' value='rao'>RAO<small>" + (typeof raoTravaNomeAtiva === "function" && raoTravaNomeAtiva() ? "Trava em uso: " + esc(raoTravaNomeAtiva()) : "Coluna RAO do Coletor Total") + "</small></label></div><div id='ex-base-av' style='display:none;font-size:11.5px;color:#92400e;margin-top:6px'>Orçado e RAO não têm valor por mês: em \"Um mês\" o relatório compara o Real acumulado até o mês com o total do item. A análise por natureza reparte o valor de cada item pela natureza do Real dele.</div></div>" +
+      "<div class='ex-g'><div>Conteúdo</div><div class='ex-seg'><label><input type='radio' name='ex-cont' value='desv'>Só desvios<small>Itens em que o Real ficou diferente da base escolhida</small></label><label><input type='radio' name='ex-cont' value='tudo' checked>Tudo<small>Todos os itens, gráficos e visão geral</small></label></div></div>" +
       "<div class='ex-g'><div>Período</div><div class='ex-seg'><label><input type='radio' name='ex-per' value='obra' checked>Toda a obra<small>Realizado + projeção</small></label><label><input type='radio' name='ex-per' value='mes'>Um mês<small>O mês escolhido e o acumulado até ele</small></label></div><div id='ex-mes-w' style='margin-top:8px;display:none'>" + sel + "</div></div>" +
       (function () { var c = exportarCfg(), n = function (id, v, w) { return "<input type='text' inputmode='decimal' id='" + id + "' value='" + String(v).replace(".", ",") + "' style='width:" + (w || 64) + "px;border:1.5px solid #cbd5e1;border-radius:8px;padding:5px 8px;text-align:right;font-weight:700'>"; };
         return "<div class='ex-g'><div>Desvio relevante (ganha slide e explicação próprios)</div><div style='font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap'>acima de " + n("ex-lp", c.limPct) + " % &nbsp;ou de R$ " + n("ex-lr", c.limRs, 100) + "</div></div>" +
@@ -19611,13 +19651,14 @@ function alApresCfg(pag){
       (tipo === "rel" ? "<div class='ex-g'><div>Formato</div><div class='ex-seg'><label><input type='radio' name='ex-fmt' value='pdf'>PDF</label><label><input type='radio' name='ex-fmt' value='docx'>Word</label><label><input type='radio' name='ex-fmt' value='ambos' checked>PDF e Word</label></div></div>" : "");
     var bg = janela(tipo === "rel" ? "📄 Relatório de custos" : "🖥️ Apresentação de custos", corpo, "<button class='ex-b' id='ex-volta'>Voltar</button><button class='ex-b p' id='ex-seg'>Continuar</button>");
     bg.querySelectorAll("input[name='ex-per']").forEach(function (r) { r.onchange = function () { bg.querySelector("#ex-mes-w").style.display = bg.querySelector("input[name='ex-per']:checked").value === "mes" ? "" : "none"; }; });
+    bg.querySelectorAll("input[name='ex-base']").forEach(function (r) { r.onchange = function () { bg.querySelector("#ex-base-av").style.display = bg.querySelector("input[name='ex-base']:checked").value === "prev" ? "none" : ""; }; }); // Rev118
     bg.querySelector("#ex-volta").onclick = window.exportarAbrir;
     bg.querySelector("#ex-seg").onclick = function () {
       var num = function (id, d) { var v = numBR(bg.querySelector("#" + id).value); return isFinite(v) && v >= 0 ? v : d; }, c0 = exportarCfg();
       var cfg = { limPct: num("ex-lp", c0.limPct), limRs: num("ex-lr", c0.limRs), verde: num("ex-fv", c0.verde), amarelo: num("ex-fa", c0.amarelo), margemMin: c0.margemMin };
       if (cfg.amarelo < cfg.verde) cfg.amarelo = cfg.verde;
       try { localStorage.setItem("cc_exp_cfg", JSON.stringify(cfg)); } catch (e) { }
-      var o = { cfg: cfg, tipo: tipo, soDesvios: bg.querySelector("input[name='ex-cont']:checked").value === "desv", mes: bg.querySelector("input[name='ex-per']:checked").value === "mes" ? bg.querySelector("#ex-mes").value : null, fmt: tipo === "rel" ? bg.querySelector("input[name='ex-fmt']:checked").value : "pptx" };
+      var o = { cfg: cfg, tipo: tipo, base: bg.querySelector("input[name='ex-base']:checked").value, soDesvios: bg.querySelector("input[name='ex-cont']:checked").value === "desv", mes: bg.querySelector("input[name='ex-per']:checked").value === "mes" ? bg.querySelector("#ex-mes").value : null, fmt: tipo === "rel" ? bg.querySelector("input[name='ex-fmt']:checked").value : "pptx" };
       comentarios(o);
     };
   }
@@ -19646,7 +19687,7 @@ function alApresCfg(pag){
       try {
         if (o.tipo === "rel") await gerarDocx(A, B); else await gerarPptx(A);
         fechar();
-        try { registrarHistoricoEngCustos((o.tipo === "rel" ? "Gerou o relatório de custos" : "Gerou a apresentação de custos") + " (" + A.periodo + (o.soDesvios ? ", só desvios" : ", completo") + ")"); } catch (e) { }
+        try { registrarHistoricoEngCustos((o.tipo === "rel" ? "Gerou o relatório de custos" : "Gerou a apresentação de custos") + " (" + A.periodo + (o.soDesvios ? ", só desvios" : ", completo") + ", Real × " + A.BN.N + ")"); } catch (e) { }
       } catch (e) { console.error(e); fechar(); aviso("Não foi possível gerar o arquivo: " + e.message); }
     };
   }
