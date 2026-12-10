@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev113</title>
+<title>Controle de Custos de Obra — Rev114</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev113 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev114 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8247,7 +8247,19 @@ function saldoColTravado(v){return v?(v.total!==undefined?v.total:v.valor)||0:0;
 function saldoColQtdTravada(v){return v?(v.qtdTotal!==undefined?v.qtdTotal:v.qtd)||0:0;}
 // Rev106: quando uma coluna de vigencia posterior e colada, as colunas anteriores ficam CONGELADAS: o "A distribuir"
 // delas passa a usar o total da linha naquele momento (v.atualCong) e nao muda mais com a redistribuicao do mes seguinte.
-function saldoColAtualDe(c,it,v){return (c&&c.congeladoEm&&v&&v.atualCong!==undefined)?v.atualCong:saldoColTotalAtualCent(it);}
+function saldoColAtualDe(c,it,v){
+  if(c&&v&&saldoColPosterior(c))return saldoColTravado(v); // Rev114: mes fechado - o A distribuir fica zerado; o saldo segue na coluna posterior
+  return (c&&c.congeladoEm&&v&&v.atualCong!==undefined)?v.atualCong:saldoColTotalAtualCent(it);
+}
+// Rev114: coluna colada de vigencia posterior mais proxima, na mesma aba (null se esta e a ultima). Com ela, esta coluna e
+// um MES FECHADO: tudo o que faltava distribuir passou para a coluna posterior (que herda o contrato, Rev110), entao aqui
+// o A distribuir e zero - antes o mesmo valor aparecia nas duas colunas. Vale para Indireto, Servico, Material e Equipamento.
+function saldoColPosterior(c){
+  if(!c||!c.coladoEm||!S.saldoColunas)return null;var r=null;
+  Object.keys(S.saldoColunas).forEach(function(k){var l=S.saldoColunas[k];if(!Array.isArray(l)||l.indexOf(c)<0)return;
+    l.forEach(function(o){if(o!==c&&o.coladoEm&&o.valores&&o.corte>c.corte&&(!r||o.corte<r.corte))r=o;});});
+  return r;
+}
 // Grava o total atual nas linhas da coluna que ainda nao tem (usado ao congelar e ao completar itens numa coluna congelada)
 function saldoColPreencherCong(c){
   var n=0;if(!c||!c.valores)return 0;
@@ -8321,9 +8333,11 @@ function saldoColCabecalho(cat){
   cols.forEach(function(c){
     var info=c.coladoEm?("Colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+(c.coladoPor?" por "+c.coladoPor:"")):"Saldo ainda não colado";
     if(c.herdadoDe)info+=" | Contrato (Qtd e Valor Total) herdado da coluna \""+c.herdadoDe+"\""; // Rev110
+    var pos114=saldoColPosterior(c); // Rev114
+    if(pos114)info+=" | Mês fechado: o A distribuir fica zerado aqui e o saldo segue na coluna \""+pos114.nome+"\"";
     if(c.congeladoEm)info+=" | A distribuir congelado em "+new Date(c.congeladoEm).toLocaleString("pt-BR")+(c.travaManual?" (cadeado fechado)":" (ao colar uma coluna de vigência posterior)");
     th1+="<th colspan='3' style='background:#1e3a5f;text-align:center;border-left:2px solid rgba(255,255,255,.35);white-space:nowrap' title='"+saldoColEsc(info)+"'><span style='cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.6)' title='Clique para renomear' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">"+saldoColEsc(c.nome)+"</span>"+
-      "<div style='font-weight:400;font-size:10px;opacity:.85'>vigência "+mlbl(c.corte)+(c.coladoEm?" &middot; colado "+new Date(c.coladoEm).toLocaleDateString("pt-BR"):" &middot; não colado")+(c.congeladoEm?" &middot; &#10052; congelado "+new Date(c.congeladoEm).toLocaleDateString("pt-BR"):"")+"</div>"+
+      "<div style='font-weight:400;font-size:10px;opacity:.85'>vigência "+mlbl(c.corte)+(c.coladoEm?" &middot; colado "+new Date(c.coladoEm).toLocaleDateString("pt-BR"):" &middot; não colado")+(pos114?" &middot; mês fechado":c.congeladoEm?" &middot; &#10052; congelado "+new Date(c.congeladoEm).toLocaleDateString("pt-BR"):"")+"</div>"+
       "<div style='margin-top:4px;display:flex;gap:4px;justify-content:center'>"+(c.congeladoEm?"":"<button class='btn b-sm' style='background:#fff;color:#1e3a5f;padding:2px 8px' onclick=\"saldoColColar('"+cat+"','"+c.id+"')\">&#128203; "+(c.coladoEm?"Colar novamente":"Colar saldo")+"</button>")+
       (c.coladoEm&&!c.congeladoEm?"<button class='btn b-sm' style='background:#0f766e;color:#fff;padding:2px 8px' title='Recalcula a coluna A distribuir com os valores atuais da linha (depois de redistribuir nos meses)' onclick=\"saldoColAtualizar('"+cat+"')\">&#128260; Atualizar</button>":"")+
       "<button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Renomear esta coluna' onclick=\"saldoColRenomear('"+cat+"','"+c.id+"')\">&#9998;&#65039;</button><button class='btn b-sm' style='background:rgba(255,255,255,.18);color:#fff;padding:2px 6px' title='Excluir esta coluna (somente o Administrador)' onclick=\"saldoColExcluir('"+cat+"','"+c.id+"')\">&#128465;</button>"+saldoColBotaoCadeado(cat,c)+"</div></th>";
@@ -15857,7 +15871,7 @@ var ASSIST_C=[
   texto:"Clique em <b>🔒 Nova Coluna de Saldo</b>, informe o <b>Nome</b> e o <b>Mês de vigência</b> e clique em <b>Criar coluna</b>. Depois clique em <b>📋 Colar saldo</b> no cabeçalho da coluna.",
   passos:["Clique em <b>🔒 Nova Coluna de Saldo</b>.","Escolha o <b>Mês de vigência</b> (o nome é sugerido, ex.: Saldo Set/26).","Clique em <b>Criar coluna</b>.","No cabeçalho azul da coluna, clique em <b>📋 Colar saldo</b>."]},
  {t:"Como é calculado o “A distribuir” da Coluna de Saldo?",p:"a distribuir calculo saldo formula travado total atual vermelho verde",aba:11,aj:"saldoColColar",tour:"c_saldoCol",
-  texto:"<b>A distribuir = Valor Total travado no Colar saldo − Total atual da linha</b>. Positivo (verde) = ainda há saldo a lançar; negativo (vermelho) = o gasto já passou do contrato. Recalcula na hora ao lançar o valor no mês; o <b>🔄 Atualizar</b> redesenha a tabela inteira. Quando você cola uma coluna de vigência posterior (ex.: Saldo Set/26), o A distribuir das colunas anteriores fica <b>❄ congelado</b> com o total da linha daquele momento e não muda mais; se a coluna posterior for excluída, a anterior volta a calcular ao vivo. A coluna nova <b>herda a Qtd Total e o Valor Total (o contrato) da coluna anterior</b>: redistribuir não muda o contrato, e o A distribuir dela mostra o que não foi consumido até o mês, para você lançar nos meses seguintes e manter o mesmo total. Itens novos, que não estão na coluna anterior, usam a conta do previsto."},
+  texto:"<b>A distribuir = Valor Total travado no Colar saldo − Total atual da linha</b>. Positivo (verde) = ainda há saldo a lançar; negativo (vermelho) = o gasto já passou do contrato. Recalcula na hora ao lançar o valor no mês; o <b>🔄 Atualizar</b> redesenha a tabela inteira. Quando você cola uma coluna de vigência posterior (ex.: Saldo Set/26), as colunas anteriores viram <b>mês fechado</b>: o A distribuir delas fica zerado e todo o saldo que falta aparece só na coluna posterior; se a coluna posterior for excluída, a anterior volta a calcular ao vivo. A coluna nova <b>herda a Qtd Total e o Valor Total (o contrato) da coluna anterior</b>: redistribuir não muda o contrato, e o A distribuir dela mostra o que não foi consumido até o mês, para você lançar nos meses seguintes e manter o mesmo total. Itens novos, que não estão na coluna anterior, usam a conta do previsto."},
  {t:"Não consigo criar a Coluna de Saldo: “Já existe uma coluna de saldo até…”",p:"ja existe coluna saldo mes repetido erro criar coluna nome mes vigencia",aba:11,
   texto:"Cada aba aceita só uma coluna por mês de vigência. Escolha outro mês ou use a coluna existente (<b>📋 Colar novamente</b> substitui os valores pelos de agora). O nome e o mês são obrigatórios."},
  {t:"Por que não aparece Nova Coluna de Saldo nos Seguros?",p:"coluna saldo seguros nao aparece botao",aba:19,
