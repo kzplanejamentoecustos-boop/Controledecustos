@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev118</title>
+<title>Controle de Custos de Obra — Rev119</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev118 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev119 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -2856,8 +2856,8 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div class="em3-grid">
       <div class="fg">
         <label title="A lista mostra itens até o nível 4 do Coletor Total. Se preenchido, o total deste item (e dos outros com a mesma numeração) é somado no campo Real do Coletor Total.">Item EAP <span style="font-weight:400;color:#94a3b8">(opcional)</span></label>
-        <input type="text" id="em3-item-eap" list="em3-item-eap-list" placeholder="Ex: 1.1.1.4" title="A lista mostra itens até o nível 4 do Coletor Total. Se preenchido, o total deste item (e dos outros com a mesma numeração) é somado no campo Real do Coletor Total." oninput="atualizarVisibAlimEfetivo()" onchange="atualizarVisibAlimEfetivo()">
-        <datalist id="em3-item-eap-list"></datalist>
+        <input type="text" id="em3-item-eap" autocomplete="off" placeholder="Clique para escolher ou digite código / nome" title="A lista mostra itens até o nível 4 do Coletor Total. Se preenchido, o total deste item (e dos outros com a mesma numeração) é somado no campo Real do Coletor Total." oninput="atualizarVisibAlimEfetivo()" onchange="atualizarVisibAlimEfetivo()">
+        <datalist id="em3-item-eap-list"></datalist><div id="r119-eap-dica" class="r119-dica"></div>
       </div>
       <!-- Rev48: Classificacao do item (Material / Servico / Custo Indireto) - usada nos vinculos da DRE -->
       <div class="fg" id="em3-classif-box" style="display:none">
@@ -8820,7 +8820,7 @@ function renderIndiretoMatrix(categoria){
     var gKey=categoria+"|"+chave,gRec=!!GRP_EAP_RECOLHIDO[gKey],gId=grupoEapId(prefix,chave),gTot=0;
     grupos[chave].forEach(function(ix){gTot+=calcTotalIndiretoItem(ix);});
     var gSeta="<span onclick=\"grupoEapToggle('"+categoria+"','"+String(chave).replace(/'/g,"&#39;")+"')\" title='"+(gRec?"Expandir":"Recolher")+" grupo' style='cursor:pointer;display:inline-block;width:16px;margin-right:6px;font-size:12px'>"+(gRec?"&#9654;":"&#9660;")+"</span>";
-    tb+="<tr><td colspan='"+(colspanTotal-1-QX)+"' style='padding:6px 10px;background:"+corHead+";color:#fff;font-weight:700;font-size:12px'><span style='position:sticky;left:10px'>"+gSeta+labelGrupo+" <span style='font-weight:400;font-size:11px;opacity:.8'>("+grupos[chave].length+" linha"+(grupos[chave].length>1?"s":"")+")</span></span></td>"+
+    tb+="<tr><td colspan='"+(colspanTotal-1-QX)+"' style='padding:6px 10px;background:"+corHead+";color:#fff;font-weight:700;font-size:12px'><span style='position:sticky;left:10px'>"+gSeta+labelGrupo+(chave&&typeof eapEhSomaCod==="function"&&eapEhSomaCod(chave)?" <span class='r119-selo-soma' title='Este item da EAP é uma soma de outros itens: as linhas lançadas aqui não entram no Real do Coletor Total. Edite cada linha e escolha um item de baixo.'>&#9888; item de soma — reclassificar</span>":"")+" <span style='font-weight:400;font-size:11px;opacity:.8'>("+grupos[chave].length+" linha"+(grupos[chave].length>1?"s":"")+")</span></span></td>"+
       (comQtd?"<td data-r1='1' style='position:sticky;right:110px;z-index:2;background:"+corHead+";border-left:2px solid rgba(255,255,255,.35)'></td>":"")+
       "<td id='"+gId+"' class='mono tr' style='position:sticky;right:0;z-index:2;background:"+corHead+";color:#fff;font-weight:800;font-size:12px;border-left:2px solid rgba(255,255,255,.35)'>"+fmt(gTot)+"</td>"+saldoColGrupo(categoria,grupos[chave],corHead)+"</tr>";
     var gIni=tb.length; // linhas do grupo comecam aqui (se recolhido, ficam ocultas no fim do grupo)
@@ -22690,6 +22690,126 @@ function popularListaRaoTravas(){
   }).join("");
 }
 (function(){var o=window.setETab;if(typeof o!=="function")return;window.setETab=function(n){var r=o.apply(this,arguments);if(n===5)try{popularListaRaoTravas();}catch(e){}return r;};})();
+</script>
+
+<script id="rev119-eap-lista">
+/* Rev119 - Lista de Item EAP com busca e niveis; so os itens finais (que nao sao soma) podem ser escolhidos */
+(function(){
+  function E(){return S.coletorEAP||[];}
+  function idxDe(cod){cod=String(cod||"").trim();var a=E();for(var i=0;i<a.length;i++)if(a[i].item===cod)return i;return -1;}
+  function temFilhos(i){var a=E(),c=a[i],n=a[i+1];return !!(c&&n&&c.nivel!=null&&n.nivel!=null&&n.nivel>c.nivel);}
+  /* item escolhivel: sem filhos e ate o nivel 4; um item de nivel 4 com filhos mais fundos tambem vale (e o ultimo nivel permitido) */
+  function escolhivel(i){var x=E()[i];if(!x||(x.nivel||1)>4)return false;return !temFilhos(i)||(x.nivel||1)===4;}
+  window.eapEhSomaCod=function(cod){var i=idxDe(cod);return i>=0&&!escolhivel(i)&&(E()[i].nivel||1)<=4;};
+  function norm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+  function h(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+  var css=document.createElement("style");
+  css.textContent=
+   "#r119-eap-pn{position:fixed;z-index:100000;background:#fff;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 12px 28px rgba(15,23,42,.22);display:none;flex-direction:column;max-height:420px;overflow:hidden;font-size:12.5px}"+
+   "#r119-eap-pn.on{display:flex}#r119-eap-pn .r119-top{padding:7px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;color:#475569;font-size:11.5px;display:flex;gap:10px;align-items:center}"+
+   "#r119-eap-pn .r119-lst{overflow:auto;flex:1}#r119-eap-pn .r119-r{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-bottom:1px solid #f1f5f9;line-height:1.3}"+
+   "#r119-eap-pn .r119-r b{font-variant-numeric:tabular-nums;min-width:62px;color:#1e3a5f}#r119-eap-pn .r119-p{background:#eef2f7;color:#64748b;cursor:not-allowed;font-weight:600}"+
+   "#r119-eap-pn .r119-p b{color:#64748b}#r119-eap-pn .r119-p i{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:600;color:#64748b;border:1px solid #cbd5e1;border-radius:3px;padding:0 5px;white-space:nowrap}"+
+   "#r119-eap-pn .r119-f{cursor:pointer;color:#0f172a}#r119-eap-pn .r119-f:hover,#r119-eap-pn .r119-f.sel{background:#e0ecff}#r119-eap-pn .r119-f.atual{box-shadow:inset 3px 0 0 #f5b301;font-weight:600}"+
+   "#r119-eap-pn .r119-vz{padding:16px;text-align:center;color:#94a3b8}#r119-eap-pn mark{background:#fde68a;color:inherit;padding:0}"+
+   ".r119-dica{font-size:11.5px;margin-top:4px;line-height:1.35;min-height:0}.r119-dica.ok{color:#15803d}.r119-dica.err{color:#b91c1c;font-weight:600}"+
+   ".r119-selo-soma{display:inline-block;margin-left:8px;background:#fef3c7;color:#92400e;border-radius:3px;padding:1px 6px;font-size:10.5px;font-weight:700}"+
+   ".r119-aviso{display:flex;gap:10px;align-items:center;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:4px;padding:8px 12px;margin:0 0 10px;font-size:12.5px}"+
+   ".r119-aviso button{margin-left:auto;border:1px solid #d97706;background:#fff;color:#92400e;border-radius:4px;padding:4px 10px;font-weight:600;cursor:pointer;font-size:12px}";
+  document.head.appendChild(css);
+
+  var pn=null,inp=null,selIdx=-1,folhas=[];
+  function painel(){if(pn)return pn;pn=document.createElement("div");pn.id="r119-eap-pn";
+    pn.innerHTML="<div class='r119-top'><span>Escolha um item final. As linhas cinza são <b>somas</b> e não podem receber custo.</span></div><div class='r119-lst'></div>";
+    pn.addEventListener("mousedown",function(e){e.preventDefault();});
+    pn.addEventListener("click",function(e){var r=e.target.closest(".r119-f");if(r)escolher(r.getAttribute("data-c"));});
+    document.body.appendChild(pn);return pn;}
+  function posicionar(){var r=inp.getBoundingClientRect(),w=Math.max(r.width,460),l=Math.min(r.left,window.innerWidth-w-8),abaixo=window.innerHeight-r.bottom-12;
+    pn.style.width=w+"px";pn.style.left=Math.max(8,l)+"px";
+    if(abaixo<240&&r.top>abaixo){pn.style.top="";pn.style.bottom=(window.innerHeight-r.top+4)+"px";pn.style.maxHeight=Math.min(420,r.top-16)+"px";}
+    else{pn.style.bottom="";pn.style.top=(r.bottom+4)+"px";pn.style.maxHeight=Math.min(420,abaixo)+"px";}}
+  function marcar(t,q){t=h(t);if(!q)return t;var n=norm(t),k=n.indexOf(q);return k<0?t:t.slice(0,k)+"<mark>"+t.slice(k,k+q.length)+"</mark>"+t.slice(k+q.length);}
+  function montar(){
+    var a=E(),q=norm(inp.value.trim()),atual=inp.value.trim(),mostrar={},lst=pn.querySelector(".r119-lst");folhas=[];
+    if(q&&idxDe(atual)>=0)q=""; /* valor ja e um codigo da EAP: mostra a lista toda */
+    for(var i=0;i<a.length;i++){if((a[i].nivel||1)>4)continue;
+      if(!q||norm(a[i].item+" "+a[i].descricao).indexOf(q)>=0){mostrar[i]=1;
+        /* mostra os pais como cabecalho */
+        var nv=a[i].nivel||1;for(var j=i-1;j>=0&&nv>1;j--){if((a[j].nivel||1)<nv){mostrar[j]=1;nv=a[j].nivel||1;}}}}
+    var out="";
+    for(var k=0;k<a.length;k++){if(!mostrar[k])continue;var x=a[k],ind=((x.nivel||1)-1)*14+10;
+      if(escolhivel(k)){folhas.push(x.item);out+="<div class='r119-r r119-f"+(x.item===atual?" atual":"")+"' data-c='"+h(x.item)+"' style='padding-left:"+ind+"px'><b>"+marcar(x.item,q)+"</b><span>"+marcar(x.descricao,q)+"</span></div>";}
+      else out+="<div class='r119-r r119-p' style='padding-left:"+ind+"px' title='Item de soma: o Real dele é a soma dos itens de baixo. Escolha um item de baixo.'><b>"+marcar(x.item,q)+"</b><span>"+marcar(x.descricao,q)+"</span><i>soma</i></div>";}
+    lst.innerHTML=out||"<div class='r119-vz'>Nenhum item encontrado</div>";
+    selIdx=folhas.indexOf(atual);destacar(true);}
+  function destacar(rolar){var rs=pn.querySelectorAll(".r119-f");rs.forEach(function(r,i){r.classList.toggle("sel",i===selIdx);});if(rolar&&rs[selIdx])rs[selIdx].scrollIntoView({block:"nearest"});}
+  function abrir(){if(!inp||inp.disabled)return;painel();montar();pn.classList.add("on");posicionar();}
+  function fechar(){if(pn)pn.classList.remove("on");}
+  var mudo=false;function escolher(cod){inp.value=cod;fechar();dica();mudo=true;try{inp.dispatchEvent(new Event("input"));inp.dispatchEvent(new Event("change"));}catch(e){}mudo=false;}
+  function dica(){var d=document.getElementById("r119-eap-dica");if(!d||!inp)return;var v=inp.value.trim(),i=idxDe(v);d.className="r119-dica";
+    if(!v){d.textContent="";return;}
+    if(i<0){d.className+=" err";d.textContent="Código não encontrado na EAP. Escolha um item da lista.";return;}
+    if(!escolhivel(i)){d.className+=" err";d.textContent=(E()[i].nivel||1)>4?"Item do nível "+E()[i].nivel+": só é permitido até o nível 4.":"⚠ "+v+" é uma SOMA de outros itens: o custo lançado aqui não entra no Real do Coletor Total. Escolha um item de baixo.";return;}
+    d.className+=" ok";d.textContent="✓ Soma no Real do Coletor Total em "+v+" - "+E()[i].descricao;}
+  function ligar(){inp=document.getElementById("em3-item-eap");if(!inp||inp.__r119)return;inp.__r119=1;inp.removeAttribute("list");
+    inp.addEventListener("focus",abrir);inp.addEventListener("click",abrir);
+    inp.addEventListener("input",function(){if(mudo)return;if(pn&&pn.classList.contains("on"))montar();else abrir();dica();});
+    inp.addEventListener("blur",function(){setTimeout(fechar,120);dica();});
+    inp.addEventListener("keydown",function(e){if(!pn||!pn.classList.contains("on")){if(e.key==="ArrowDown"){abrir();e.preventDefault();}return;}
+      if(e.key==="ArrowDown"){selIdx=Math.min(folhas.length-1,selIdx+1);destacar(true);e.preventDefault();}
+      else if(e.key==="ArrowUp"){selIdx=Math.max(0,selIdx-1);destacar(true);e.preventDefault();}
+      else if(e.key==="Enter"){if(folhas[selIdx]!=null){escolher(folhas[selIdx]);e.preventDefault();}else if(folhas.length===1){escolher(folhas[0]);e.preventDefault();}}
+      else if(e.key==="Escape"){fechar();e.stopPropagation();}});
+    window.addEventListener("resize",function(){if(pn&&pn.classList.contains("on"))posicionar();});
+    document.addEventListener("scroll",function(e){if(pn&&pn.classList.contains("on")&&!pn.contains(e.target))posicionar();},true);}
+  ligar();
+  /* ao abrir a janela de editar/novo item: liga e mostra a dica do valor atual */
+  var oPop=window.popularListaItemEAP;
+  window.popularListaItemEAP=function(){var r=oPop?oPop.apply(this,arguments):undefined;ligar();setTimeout(dica,0);return r;};
+  /* salvar: nao aceita item de soma */
+  var oSalvar=window.salvarEditIndireto;
+  if(typeof oSalvar==="function")window.salvarEditIndireto=function(){
+    var el=document.getElementById("em3-item-eap"),v=el?el.value.trim():"",i=idxDe(v);
+    if(v&&el&&!el.disabled&&i>=0&&!escolhivel(i)&&(E()[i].nivel||1)<=4){
+      var t="O item "+v+" ("+E()[i].descricao+") é uma soma de outros itens da EAP: o custo lançado nele não entra no Real do Coletor Total. Escolha um item de baixo na lista.";
+      try{janelaAviso(t,"erro");}catch(e){}
+      fechar();abrir();return;}
+    return oSalvar.apply(this,arguments);};
+  /* Classificacao EAP da aba (M.O.D, M.O.I, Seguros, Contingencia): itens de soma desativados */
+  var oAba=window.abrirClassifEapAba;
+  if(typeof oAba==="function")window.abrirClassifEapAba=function(){var r=oAba.apply(this,arguments);
+    var sel=document.getElementById("eap-aba-sel");
+    if(sel)Array.prototype.forEach.call(sel.options,function(o){var i=idxDe(o.value);if(o.value&&i>=0&&!escolhivel(i)&&!o.disabled){o.disabled=true;o.textContent+="  (soma — não classifica)";}});
+    return r;};
+  var oSet=window.eapAbaSet;
+  if(typeof oSet==="function")window.eapAbaSet=function(tipo,v){var i=idxDe(v);
+    if(v&&i>=0&&!escolhivel(i)){try{janelaAviso("O item "+v+" é uma soma de outros itens da EAP. Escolha um item de baixo.","erro");}catch(e){}return;}
+    return oSet.apply(this,arguments);};
+
+  /* Linhas ja lancadas em item de soma */
+  window.r119LinhasEmSoma=function(){var meses=mesesObra(),out=[];
+    (S.indiretoData||[]).forEach(function(it){if(it.composicaoPai||!it.itemEAP||!eapEhSomaCod(it.itemEAP))return;
+      var v=0;meses.forEach(function(m){v+=((it.qtdPorMes||{})[m]||0)*(it.valorUnit||0);});
+      var i=idxDe(it.itemEAP),x=E()[i],fora=(x.nivel||1)<=2||(typeof ehSubtotalForcado==="function"&&ehSubtotalForcado(x.item));
+      out.push({cat:it.categoria,desc:it.descricao||"-",eap:it.itemEAP,eapDesc:x.descricao,v:v,fora:fora});});
+    return out;};
+  window.r119VerLinhasEmSoma=function(){var l=r119LinhasEmSoma(),f=function(v){return "R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});};
+    var lab=function(c){return (typeof CAT_CFG!=="undefined"&&CAT_CFG[c]&&CAT_CFG[c].label)||c;};
+    var t="<div style='max-height:340px;overflow:auto'><table style='width:100%;border-collapse:collapse;font-size:12px'><tr style='background:#1e3a5f;color:#fff'><th style='padding:5px 8px;text-align:left'>Aba</th><th style='padding:5px 8px;text-align:left'>Linha</th><th style='padding:5px 8px;text-align:left'>Item de soma</th><th style='padding:5px 8px;text-align:right'>Valor</th></tr>"+
+      l.map(function(x){return "<tr style='border-bottom:1px solid #e2e8f0'><td style='padding:5px 8px'>"+h(lab(x.cat))+"</td><td style='padding:5px 8px'>"+h(x.desc)+"</td><td style='padding:5px 8px'>"+h(x.eap+" - "+x.eapDesc)+"</td><td style='padding:5px 8px;text-align:right;white-space:nowrap'>"+f(x.v)+(x.fora?"":" <span title='Este item soma o próprio valor junto com os de baixo'>*</span>")+"</td></tr>";}).join("")+"</table></div>"+
+      "<p style='font-size:11.5px;color:#64748b;margin-top:8px'>Para corrigir: abra a aba indicada, clique na engrenagem da linha e escolha um item de baixo em <b>Item EAP</b>.</p>";
+    try{janelaAviso(l.length+" linha(s) lançada(s) em item de soma da EAP","aviso");var tx=document.querySelector("#av-modal .av-txt");if(tx){tx.innerHTML="<b>"+l.length+" linha(s) lançada(s) em item de soma da EAP</b><br><br>"+t;tx.style.whiteSpace="normal";var cx=document.querySelector("#av-modal .av-cx");if(cx)cx.style.maxWidth="760px";}}catch(e){}};
+  var oCol=window.renderColetorTotal;
+  if(typeof oCol==="function")window.renderColetorTotal=function(){var r=oCol.apply(this,arguments);
+    try{var tb=document.getElementById("tb-coletor"),tab=tb&&tb.closest("table"),box=tab&&(tab.closest(".card,.bp,.panel")||tab.parentElement);
+      var ant=document.getElementById("r119-aviso-col");if(ant)ant.remove();
+      var l=r119LinhasEmSoma();if(l.length&&box){var fora=0;l.forEach(function(x){if(x.fora)fora+=x.v;});
+        var d=document.createElement("div");d.id="r119-aviso-col";d.className="r119-aviso";
+        d.innerHTML="&#9888; <span><b>"+l.length+" linha(s)</b> das abas de custo estão lançadas em item de <b>soma</b> da EAP"+(fora>0.004?": <b>R$ "+fora.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b> não entram no Real deste Coletor":"")+".</span><button type='button' onclick='r119VerLinhasEmSoma()'>Ver linhas</button>";
+        box.insertBefore(d,box.firstChild);}}catch(e){}
+    return r;};
+})();
 </script>
 </body>
 </html>
