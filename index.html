@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev110</title>
+<title>Controle de Custos de Obra — Rev111</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev110 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev111 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8316,7 +8316,7 @@ function saldoColAvisoCopia(el,msg){
 }
 function saldoColClique(v){return " data-v='"+v+"' onclick='saldoColAlternar(this)'";}
 function saldoColCabecalho(cat){
-  var cols=saldoColLista(cat);if(!cols.length)return {th1:"",th2:""};
+  var cols=saldoColListaVis(cat);if(!cols.length)return {th1:"",th2:""}; // Rev111: Ocultar/Reexibir por coluna
   var th1="<th rowspan='2' style='min-width:14px;background:#e2e8f0' title='Colunas de saldo'></th>",th2="";
   cols.forEach(function(c){
     var info=c.coladoEm?("Colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+(c.coladoPor?" por "+c.coladoPor:"")):"Saldo ainda não colado";
@@ -8333,7 +8333,7 @@ function saldoColCabecalho(cat){
 }
 // Celulas de uma linha: so a linha Real (principal) mostra o saldo; Previsto e itens de dentro da composicao ficam vazios
 function saldoColCelulas(cat,it,ehPrevisto,bg){
-  var cols=saldoColLista(cat);if(!cols.length)return "";
+  var cols=saldoColListaVis(cat);if(!cols.length)return ""; // Rev111
   var h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
     var v=(!ehPrevisto&&c.valores)?c.valores[it.id]:null; // Rev104: itens de composicao tambem mostram o proprio saldo
@@ -8350,7 +8350,7 @@ function saldoColCelulas(cat,it,ehPrevisto,bg){
   return h;
 }
 function saldoColGrupo(cat,idxs,corHead){
-  var cols=saldoColLista(cat);if(!cols.length)return "";
+  var cols=saldoColListaVis(cat);if(!cols.length)return ""; // Rev111
   var h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
     var t=0,d=0;idxs.forEach(function(ix){var it=S.indiretoData[ix],v=(c.valores&&it&&!it.composicaoPai)?c.valores[it.id]:null;if(v){t+=saldoColTravado(v);d+=saldoColTravado(v)-saldoColAtualDe(c,it,v);}});d=Math.round(d*100)/100;
@@ -8360,7 +8360,7 @@ function saldoColGrupo(cat,idxs,corHead){
 }
 // Rodape: soma do saldo das linhas da tabela (respeita o filtro, como o TOTAL ao lado)
 function saldoColRodape(cat,ehPrevisto){
-  var cols=saldoColLista(cat);if(!cols.length)return "";
+  var cols=saldoColListaVis(cat);if(!cols.length)return ""; // Rev111
   var bg=ehPrevisto?"#fefce8":"#f1f5f9",h="<td style='background:#e2e8f0'></td>";
   cols.forEach(function(c){
     var t=0,d=0;
@@ -8416,6 +8416,34 @@ async function saldoColColar(cat,colId){
   if(cong.length)registrarHistoricoEngCustos("Congelou o A distribuir da(s) coluna(s) de saldo "+cong.map(function(x){return "\""+x+"\"";}).join(", ")+" em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
   registrarHistoricoEngCustos("Colou o saldo na coluna \""+c.nome+"\" (até "+mlbl(c.corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat)+" - "+n+" linha(s)"+(prev?" ("+herd+" com o contrato herdado da coluna \""+prev.nome+"\")":""));
   renderIndiretoMatrix(cat);
+}
+// ===================== Rev111: modo de classificacao no Razao por composicao (por item / pelo total) =====================
+// "itens": no Razao so os itens da composicao recebem NF e a linha da composicao soma o real deles.
+// "total": so a linha da composicao recebe NF; os itens ficam sem real. NF classificada no lado que nao vale fica
+// DESCONSIDERADA (nao entra no custo, aparece em alerta no Razao) e volta a contar se o modo mudar de novo.
+function saldoColVisivelId(cat,id){try{var c=S.ocVis&&S.ocVis[cat];return !(c&&c.saldoOcultas&&c.saldoOcultas[id]);}catch(e){return true;}}
+function saldoColListaVis(cat){return saldoColLista(cat).filter(function(c){return saldoColVisivelId(cat,c.id);});} // Rev111: so as colunas de saldo marcadas no Ocultar/Reexibir
+function compModoClassif(comp){return comp&&comp.classifModo==="total"?"total":"itens";}
+function compSeloModo(comp){var t=compModoClassif(comp)==="total";return " <span class='r111-selo"+(t?" t":"")+"' title='Classificação no Razão: "+(t?"as NFs vão na linha da composição (pelo total)":"as NFs vão nos itens da composição (por item)")+". Mude pela engrenagem.'>"+(t?"NF pelo total":"NF por item")+"</span>";}
+function rzIdLinha(it,idx){return String(it&&it.id!=null?it.id:idx);}
+// Indice id -> linha, e define o modo das composicoes antigas uma unica vez (pelo lado em que ja ha NF; misturado/sem NF = por item)
+function rzIndice(){
+  var ix={},nf={},cps={};(S.indiretoData||[]).forEach(function(it,i){ix[rzIdLinha(it,i)]=it;if(it&&it.isComposicao)cps[it.compId]=it;});try{Object.defineProperty(ix,"__comps",{value:cps,enumerable:false});}catch(e){}
+  var falta=(S.indiretoData||[]).some(function(c){return c&&c.isComposicao&&!c.classifModo;});
+  if(falta){
+    (S.razaoDados||[]).forEach(function(r){if(r&&r.classificacaoRazaoId)nf[String(r.classificacaoRazaoId)]=1;});
+    S.indiretoData.forEach(function(c,ci){if(!c.isComposicao||c.classifModo)return;
+      var noTotal=!!nf[rzIdLinha(c,ci)],noItem=S.indiretoData.some(function(x,xi){return x.composicaoPai===c.compId&&nf[rzIdLinha(x,xi)];});
+      c.classifModo=(noTotal&&!noItem)?"total":"itens";});
+  }
+  return ix;
+}
+function rzCompDe(it,ix){if(!it||!it.composicaoPai)return null;if(ix&&ix.__comps)return ix.__comps[it.composicaoPai]||null;return (S.indiretoData||[]).find(function(c){return c.isComposicao&&c.compId===it.composicaoPai;})||null;}
+function rzClassifConsiderada(id,ix){
+  ix=ix||rzIndice();var it=ix[String(id)];if(!it)return true;
+  if(it.isComposicao)return compModoClassif(it)==="total";
+  if(it.composicaoPai){var c=rzCompDe(it,ix);if(c)return compModoClassif(c)==="itens";}
+  return true;
 }
 // Rev110: coluna colada de vigencia anterior mais proxima (a que a coluna c herda o contrato)
 function saldoColAnterior(cat,c){
@@ -8563,7 +8591,8 @@ function razaoRealMesAplicado(it,m){return !!S.razaoRealAte&&m<=S.razaoRealAte&&
 // {idDaLinha:{"AAAA-MM":custo}} somando as NFs classificadas
 function razaoMapaCusto(){
   var mapa={};
-  (S.razaoDados||[]).forEach(function(r){var id=r.classificacaoRazaoId;if(!id)return;var mm=saldoColMesRazao(r.competencia);if(!mm)return;var o=mapa[id]||(mapa[id]={});o[mm]=(o[mm]||0)-saldoColNumRazao(r.valor);});
+  var ix=(typeof rzIndice==="function")?rzIndice():null; // Rev111: NF desconsiderada pelo modo da composicao nao entra no custo
+  (S.razaoDados||[]).forEach(function(r){var id=r.classificacaoRazaoId;if(!id)return;if(ix&&!rzClassifConsiderada(id,ix))return;var mm=saldoColMesRazao(r.competencia);if(!mm)return;var o=mapa[id]||(mapa[id]={});o[mm]=(o[mm]||0)-saldoColNumRazao(r.valor);});
   return mapa;
 }
 function razaoAplicarRealItem(it,mapa){
@@ -8783,6 +8812,7 @@ function renderIndiretoMatrix(categoria){
         var menuComp=[
           {icon:"&#9998;",label:"Editar item",onclick:"abrirEditIndireto("+idx+")"},
           {icon:"&#128196;",label:"Contratos / Aditivos",onclick:"abrirContratosModal("+idx+")"},
+          {icon:"&#127991;",label:"Classificação no Razão: "+(compModoClassif(it)==="total"?"pelo total":"por item")+" (mudar)",onclick:"compMudarModoClassif("+idx+")"}, // Rev111
           {icon:"&#8617;",label:"Desfazer composição",onclick:"equipComposicaoReverter("+idx+")"},
           {icon:"&#128465;",label:"Excluir",onclick:"excluirItemIndireto("+idx+")",danger:true}
         ];
@@ -8792,7 +8822,7 @@ function renderIndiretoMatrix(categoria){
         var dragComp=" draggable='true' ondragstart=\"dragEquipStart(event,"+idx+")\" ondragover=\"allowDropEquip(event)\" ondragleave=\"dragLeaveEquip(event)\" ondrop=\"dropEquip(event,"+idx+")\"";
         var resComp=linhaPR(idx,it,(it.validado?"#f0fdf4":"#eff6ff"),false,false,dragComp,menuComp,true,iconVerItens,{expandido:!!it.mostrarPrevisto,onclick:"equipToggleChildPrevisto("+idx+")"});
         var dscOld="<span class='dsc' style='font-weight:600'>"+(it.descricao||"Item sem nome")+"</span>";
-        resComp.html=resComp.html.replace(dscOld,"<span class='dsc' style='font-weight:600'>&#128279; "+(it.descricao||"Item sem nome")+"</span>"+(it.modoEdicaoItens?" <span style=\"font-size:9.5px;color:#b45309\">(itens abaixo)</span>":""));
+        resComp.html=resComp.html.replace(dscOld,"<span class='dsc' style='font-weight:600'>&#128279; "+(it.descricao||"Item sem nome")+"</span>"+(it.modoEdicaoItens?" <span style=\"font-size:9.5px;color:#b45309\">(itens abaixo)</span>":"")+compSeloModo(it)); // Rev111: selo do modo de classificacao
         tb+=resComp.html;
         // Filhos da composicao (equipamentos originais): so aparecem quando o "+" acima foi clicado (modoEdicaoItens=true)
         if(it.modoEdicaoItens){
@@ -8940,10 +8970,12 @@ async function compilarSelecionadosEmComposicao(categoria){
   var nome=await perguntarApp("Nome/descricao para esta composição:","Composicao");
   if(nome===null)return;
   nome=nome.trim()||"Composicao";
+  var modoCl=await escolherModoClassifApp(nome);if(!modoCl)return; // Rev111: classificar no Razao pelos itens ou pelo total
   if(!await confirmarApp("Compilar "+idxs.length+" item(ns) selecionados em uma composição \""+nome+"\"?\n\nA linha da composição passa a ser a soma automática dos itens de baixo (Previsto e Real). Os itens continuam existindo e podem ser editados clicando no botão de alterar composição.\n\nIsso pode ser desfeito depois."))return;
   var compId="comp-"+Date.now()+"-"+Math.floor(Math.random()*1000);
   idxs.forEach(function(i){S.indiretoData[i].composicaoPai=compId;});
-  S.indiretoData.push({categoria:categoria,isComposicao:true,compId:compId,pedido:"",fornecedor:"",descricao:nome,valorUnit:1,itemEAP:chave,qtdPorMes:{},qtdPrevistoPorMes:{}});
+  S.indiretoData.push({categoria:categoria,isComposicao:true,compId:compId,pedido:"",fornecedor:"",descricao:nome,valorUnit:1,itemEAP:chave,qtdPorMes:{},qtdPrevistoPorMes:{},classifModo:modoCl});
+  registrarHistoricoEngCustos("Compilou "+idxs.length+" item(ns) na composição \""+nome+"\" (classificação no Razão: "+(modoCl==="total"?"pelo total":"por item")+")");
   recalcularComposicaoMacro(compId);
   S.compSelecaoAtiva={};
   renderTodasCategoriasIndireto();
@@ -8959,7 +8991,8 @@ async function equipComposicaoIniciar(fornecedor,chave,categoria){
   if(!await confirmarApp("Compilar "+idxs.length+" item(ns) de \""+fornecedor+"\" em uma composição?\n\nA linha da composição passa a ser a soma automática dos itens de baixo (Previsto e Real). Os itens continuam existindo e podem ser editados clicando no botão de alterar composição.\n\nIsso pode ser desfeito depois."))return;
   var compId="comp-"+Date.now()+"-"+Math.floor(Math.random()*1000);
   idxs.forEach(function(i){S.indiretoData[i].composicaoPai=compId;});
-  S.indiretoData.push({categoria:categoria,isComposicao:true,compId:compId,pedido:"",fornecedor:fornecedor,descricao:"Composição - "+fornecedor,valorUnit:1,itemEAP:chave,qtdPorMes:{},qtdPrevistoPorMes:{}});
+  var modoCl=await escolherModoClassifApp("Composição - "+fornecedor);if(!modoCl)return; // Rev111
+  S.indiretoData.push({categoria:categoria,isComposicao:true,compId:compId,pedido:"",fornecedor:fornecedor,descricao:"Composição - "+fornecedor,valorUnit:1,itemEAP:chave,qtdPorMes:{},qtdPrevistoPorMes:{},classifModo:modoCl});
   recalcularComposicaoMacro(compId);
   renderTodasCategoriasIndireto();
 }
@@ -9048,12 +9081,14 @@ function ocvMenu(btn,acao,k){
   if(k==="MOI")ops.push(["colunas","Colunas","Salário, encargos, adicionais, alojamento, VA/VR e HE",!S.moiMatColunasRecolhidas]); // Rev79: antigo Expandir/Recolher Colunas
   if(k==="MOD")ops.push(["colunas","Colunas","Regime, encargos, adicionais, VA/VR e HE",!S.modMatColunasRecolhidas]);
   ops.push(["qtd","Quantidade","Subcoluna Qtd de cada mês",c.qtd],["valor","Valor","Subcoluna Valor (R$) de cada mês",c.valor]);
+  var opsSld=(k!=="MOI"&&k!=="MOD"&&typeof saldoColLista==="function")?saldoColLista(k).map(function(sc){return ["saldo:"+sc.id,String(sc.nome||"Saldo").replace(/[<>&'"]/g,""),"Mostra ou esconde a coluna de saldo "+String(sc.nome||"").replace(/[<>&'"]/g,"")+" (Qtd Total, Valor Total e A distribuir)",saldoColVisivelId(k,sc.id)];}):[]; // Rev111: um interruptor por coluna de saldo
   var d=document.createElement("div");d.id="ocv-menu";d.className="ocv-ios";
-  d.innerHTML="<div class='ocv-tit'>Mostrar na tabela</div>"+ops.map(function(o){
+  var linOp=function(o){
     return "<button type='button' class='ocv-lin' title='"+o[2]+"' onclick=\"ocvAlternarOp(this,'"+k+"','"+o[0]+"',"+(o[3]?1:0)+")\">"+
       "<span class='ocv-txt'><b>"+o[1]+"</b></span>"+
       "<span class='ios-sw"+(o[3]?" on":"")+"' role='switch' aria-checked='"+(o[3]?"true":"false")+"'><i></i></span></button>";
-  }).join("");
+  };
+  d.innerHTML="<div class='ocv-tit'>Mostrar na tabela</div>"+ops.map(linOp).join("")+(opsSld.length?"<div class='ocv-tit' style='margin-top:6px;border-top:1px solid rgba(148,163,184,.35);padding-top:8px'>Colunas de saldo</div>"+opsSld.map(linOp).join(""):"");
   document.body.appendChild(d);
   var r=btn.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;
   d.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+"px";
@@ -9086,6 +9121,7 @@ function ocvAplicar(acao,k,o){
     else if(k==="MOD"){S.modMatColunasRecolhidas=!mostrar;renderCustoModMatrix();}
     return;
   }
+  if(String(o).indexOf("saldo:")===0){var cf=ocvCfg(k);cf.saldoOcultas=cf.saldoOcultas||{};var sid=String(o).slice(6);if(mostrar)delete cf.saldoOcultas[sid];else cf.saldoOcultas[sid]=true;ocvRender(k);return;} // Rev111: cada coluna de saldo
   var c=ocvCfg(k),outro=o==="qtd"?"valor":"qtd";
   if(!mostrar&&!c[outro]){alert("Quantidade e Valor não podem ficar ocultos ao mesmo tempo: pelo menos uma das colunas permanece visível em cada mês.");return;}
   c[o]=mostrar;ocvRender(k);
@@ -22228,5 +22264,117 @@ body.modo-view .r98-bt.on{cursor:default}
 .r107-lock:disabled{opacity:.45;cursor:not-allowed}
 body.modo-view .r107-lock{cursor:default;pointer-events:none}
 </style>
+<style id="rev111-composicao-classif">
+/* Rev111: modo de classificacao da composicao no Razao, NFs desconsideradas e escolha ao compilar */
+.r111-selo{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;line-height:16px;vertical-align:middle;background:#e0f2fe;color:#0c4a6e;border:1px solid #bae6fd;white-space:nowrap}
+.r111-selo.t{background:#ede9fe;color:#4c1d95;border-color:#ddd6fe}
+.r111-ops{display:grid;gap:8px;margin-top:12px}
+.r111-op{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;text-align:left}
+.r111-op:hover{border-color:#1e3a5f;background:#f8fafc}
+.r111-op:focus-visible{outline:2px solid #fdb913;outline-offset:1px}
+.r111-op.on{border-color:#1e3a5f;background:#eef2f7;box-shadow:inset 0 0 0 1px #1e3a5f}
+.r111-op i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #94a3b8;margin-top:2px;box-sizing:border-box}
+.r111-op.on i{border:5px solid #1e3a5f}
+.r111-op b{display:block;font-size:13px;color:#0f172a}
+.r111-op span{display:block;font-size:11.5px;color:#64748b;line-height:1.4;margin-top:2px}
+#r111-rz-alerta{margin:8px 0;padding:10px 12px;border:1px solid #fcd34d;background:#fffbeb;border-radius:8px;color:#78350f;font-size:12px;line-height:1.5}
+#r111-rz-alerta b.t{display:block;font-size:13px;color:#92400e}
+#r111-rz-alerta ul{margin:6px 0 4px 18px;padding:0}
+#r111-rz-alerta li{margin:1px 0}
+#razao-body tr.r111-desc td{background:#fff7ed!important;color:#9a3412}
+#razao-body tr.r111-desc select{border-color:#f59e0b!important;color:#9a3412!important}
+</style>
+<script id="rev111-composicao-classif-js">
+(function(){
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function brl(v){try{return fmt(v);}catch(e){return "R$ "+(Number(v)||0).toFixed(2);}}
+function custoNF(r){try{return Math.abs(saldoColNumRazao(r.valor));}catch(e){return Math.abs(Number(r&&r.valor)||0);}}
+function nomeLinha(it,ix){var c=it&&it.composicaoPai?rzCompDe(it,ix):null;return (c?(c.descricao||"Composição")+" › ":"")+(it&&it.descricao||"-");}
+// Janela ao compilar: classificar no Razao por item ou pelo total. Devolve "itens", "total" ou null (cancelou)
+window.escolherModoClassifApp=function(nome){
+  return new Promise(function(res){
+    var old=document.getElementById("dlg-app");if(old)old.remove();
+    var sel="itens",o=document.createElement("div");o.id="dlg-app";o.className="dlg-bg";
+    o.innerHTML="<div class='dlg-card' role='dialog' aria-modal='true'><div class='dlg-ico'><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='#1e3a5f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z' fill='#fdb913' fill-opacity='.25'/><circle cx='8' cy='8' r='1.6' fill='#1e3a5f'/></svg></div>"+
+      "<div class='dlg-tit'>Como classificar as NFs de \""+esc(nome)+"\" no Razão?</div>"+
+      "<div class='dlg-txt'>Vale para todas as linhas desta composição. Dá para mudar depois pela engrenagem da composição.</div>"+
+      "<div class='r111-ops' role='radiogroup'>"+
+      "<button type='button' class='r111-op on' role='radio' aria-checked='true' data-v='itens'><i></i><div><b>Por item</b><span>No Razão aparecem os itens da composição; cada NF vai no seu item e a linha da composição soma o real deles.</span></div></button>"+
+      "<button type='button' class='r111-op' role='radio' aria-checked='false' data-v='total'><i></i><div><b>Pelo total</b><span>No Razão aparece só a linha da composição; as NFs vão no valor total e os itens ficam sem real.</span></div></button>"+
+      "</div><div class='dlg-bts'><button type='button' class='dlg-cancel'>Cancelar</button><button type='button' class='dlg-ok'>Confirmar</button></div></div>";
+    document.body.appendChild(o);
+    var ops=o.querySelectorAll(".r111-op");
+    ops.forEach(function(b){b.onclick=function(){sel=b.getAttribute("data-v");ops.forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on?"true":"false");});};});
+    var fim=function(v){document.removeEventListener("keydown",tecla,true);o.classList.add("saindo");setTimeout(function(){o.remove();},160);res(v);};
+    o.querySelector(".dlg-ok").onclick=function(){fim(sel);};o.querySelector(".dlg-cancel").onclick=function(){fim(null);};
+    o.addEventListener("mousedown",function(e){if(e.target===o)fim(null);});
+    var tecla=function(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();fim(null);}else if(e.key==="Enter"&&!(e.target&&e.target.classList&&e.target.classList.contains("r111-op"))){e.preventDefault();e.stopPropagation();fim(sel);}};
+    document.addEventListener("keydown",tecla,true);
+    setTimeout(function(){ops[0].focus();},30);
+  });
+};
+// Engrenagem da composicao: muda o modo, avisando quantas NFs ficam desconsideradas e quantas voltam a contar
+window.compMudarModoClassif=async function(idx){
+  if(document.body.classList.contains("modo-view"))return;
+  var comp=S.indiretoData[idx];if(!comp||!comp.isComposicao)return;
+  var ix=rzIndice(),atual=compModoClassif(comp),novo=atual==="total"?"itens":"total",idComp=rzIdLinha(comp,idx),idsItens={};
+  S.indiretoData.forEach(function(x,xi){if(x.composicaoPai===comp.compId)idsItens[rzIdLinha(x,xi)]=1;});
+  var saem=[],voltam=[];
+  (S.razaoDados||[]).forEach(function(r){var id=String(r&&r.classificacaoRazaoId||"");if(!id)return;var noItem=!!idsItens[id],noComp=id===idComp;if(!noItem&&!noComp)return;
+    ((novo==="total"?noComp:noItem)?voltam:saem).push(r);});
+  var soma=function(a){return a.reduce(function(t,r){return t+custoNF(r);},0);};
+  var msg="Mudar a classificação de \""+(comp.descricao||"Composição")+"\" para "+(novo==="total"?"PELO TOTAL":"POR ITEM")+"?\n"+
+    (novo==="total"?"As NFs passam a ser classificadas na linha da composição; os itens ficam sem real.":"As NFs passam a ser classificadas em cada item; a linha da composição soma o real deles.")+
+    (saem.length?"\n\n⚠ "+saem.length+" NF(s) já classificada(s) "+(novo==="total"?"nos itens":"na linha da composição")+" ("+brl(soma(saem))+") serão desconsideradas do custo e vão aparecer em alerta no Razão.":"\n\nNenhuma NF classificada será desconsiderada.")+
+    (voltam.length?"\n\n"+voltam.length+" NF(s) que estavam desconsideradas voltam a contar ("+brl(soma(voltam))+").":"");
+  if(!await confirmarApp(msg))return;
+  comp.classifModo=novo;
+  if(S.razaoRealAte){if(typeof razaoRealAtualizar==="function")razaoRealAtualizar();else if(typeof razaoAplicarReal==="function")razaoAplicarReal();}
+  try{recalcularComposicaoMacro(comp.compId);}catch(e){}
+  try{if(typeof syncIndiretoNoColetor==="function")syncIndiretoNoColetor();}catch(e){}
+  registrarHistoricoEngCustos("Mudou a classificação no Razão da composição \""+(comp.descricao||"")+"\" para "+(novo==="total"?"pelo total":"por item")+(saem.length?" ("+saem.length+" NF(s) desconsiderada(s))":"")+(voltam.length?" ("+voltam.length+" NF(s) voltaram a contar)":""));
+  _editou=true;
+  renderIndiretoMatrix(comp.categoria);
+  try{if(typeof renderRazao==="function")renderRazao();}catch(e){}
+};
+// Opcoes da classificacao: some o lado que nao vale em cada composicao
+var oIt=window.razaoItensClassificacao;
+if(typeof oIt==="function")window.razaoItensClassificacao=function(){
+  var l=oIt.apply(this,arguments),ix=rzIndice();
+  return l.filter(function(o){var it=ix[String(o.id)];if(!it)return true;return rzClassifConsiderada(o.id,ix);});
+};
+// NF ja classificada no lado que nao vale: mostra a classificacao antiga marcada como desconsiderada
+var oOp=window.razaoOpcoesClassificacao;
+if(typeof oOp==="function")window.razaoOpcoesClassificacao=function(itens,selecionado){
+  var h=oOp.apply(this,arguments);if(!selecionado)return h;
+  var sid=String(selecionado);if((itens||[]).some(function(x){return String(x.id)===sid;}))return h;
+  var ix=rzIndice(),it=ix[sid];if(!it)return h;
+  var op="<option value='"+esc(sid)+"' selected>&#9888; Desconsiderada: "+esc(nomeLinha(it,ix))+"</option>";
+  var k=h.indexOf("</option>");return k<0?op+h:h.slice(0,k+9)+op+h.slice(k+9);
+};
+// Razao: alerta das NFs desconsideradas e destaque das linhas
+var oRz=window.renderRazao;
+if(typeof oRz==="function")window.renderRazao=function(){
+  var x=oRz.apply(this,arguments);
+  try{
+    var b=document.getElementById("razao-body");if(!b)return x;
+    var ix=rzIndice(),lista=[],set={};
+    (S.razaoDados||[]).forEach(function(r,i){if(r&&r.classificacaoRazaoId&&!rzClassifConsiderada(r.classificacaoRazaoId,ix)){lista.push({r:r,i:i});set[i]=1;}});
+    b.querySelectorAll("tr[data-i]").forEach(function(tr){var on=!!set[tr.getAttribute("data-i")];tr.classList.toggle("r111-desc",on);if(on)tr.title="NF desconsiderada do custo: a composição desta classificação está no outro modo (por item / pelo total).";});
+    var tab=b.closest("table"),alvo=tab&&tab.parentElement,al=document.getElementById("r111-rz-alerta");
+    if(!lista.length){if(al)al.remove();return x;}
+    if(!al&&alvo){al=document.createElement("div");al.id="r111-rz-alerta";alvo.parentElement.insertBefore(al,alvo);}
+    if(!al)return x;
+    var tot=lista.reduce(function(t,o){return t+custoNF(o.r);},0);
+    al.innerHTML="<b class='t'>&#9888; "+lista.length+" NF(s) desconsiderada(s) do custo ("+esc(brl(tot))+")</b>"+
+      "Estão classificadas no lado da composição que não vale no modo atual (por item / pelo total), por isso não entram no custo. Para voltarem a contar, reclassifique a NF ou mude o modo da composição pela engrenagem."+
+      "<ul>"+lista.slice(0,8).map(function(o){var it=ix[String(o.r.classificacaoRazaoId)],c=it&&(it.isComposicao?it:rzCompDe(it,ix));
+        return "<li>"+esc(o.r.documento||o.r.historico||"NF")+" &middot; "+esc(o.r.competencia||"")+" &middot; <b>"+esc(brl(custoNF(o.r)))+"</b> &rarr; "+esc(nomeLinha(it,ix))+(c?" <i>(composição "+(compModoClassif(c)==="total"?"pelo total":"por item")+")</i>":"")+"</li>";}).join("")+
+      (lista.length>8?"<li>… e mais "+(lista.length-8)+"</li>":"")+"</ul>";
+  }catch(e){console.error("Rev111 alerta Razao:",e);}
+  return x;
+};
+})();
+</script>
 </body>
 </html>
