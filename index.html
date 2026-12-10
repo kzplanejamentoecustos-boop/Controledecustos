@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev116</title>
+<title>Controle de Custos de Obra — Rev117</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev116 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev117 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -11761,7 +11761,8 @@ function coletorInputLive(el,item,campo){
   // Atualiza so a celula de saldo desta linha, sem re-renderizar a tabela (evita perder o foco do input); itens pai atualizam ao sair do campo
   var sfin=coletorSaldoCalc({orcado:it.orcado,rao:it.rao,real:it.real,satc:it.satc||0,replan:null}); // Rev72: conta escolhida (com Replan, atualiza ao sair do campo)
   var elSfin=document.getElementById("saldofin-"+item);
-  if(elSfin&&sfin!==null){elSfin.textContent=fmt(sfin);elSfin.style.color=sfin<0?"#dc2626":"#15803d";}
+  if(elSfin&&sfin!==null){elSfin.textContent=fmt(sfin);elSfin.style.color=sfin<0?"#dc2626":"#15803d";
+    var pp=coletorSaldoPartes({orcado:it.orcado,rao:it.rao,real:it.real,satc:it.satc||0,replan:null});if(pp){elSfin.setAttribute("data-sb",pp.base);elSfin.setAttribute("data-sc",pp.cons);}} // Rev117
 }
 function coletorInputBlur(){renderColetorTotal();}
 var COLETOR_NIVEL_COR={
@@ -11817,7 +11818,7 @@ function coletorRowHtml(it,nv,mostrarToggle,temFilhos,colapsado,realAgregado,rao
   var satcTxt=(it.satc||0)!==0?((it.satc<0?"-":"")+"R$ "+Math.abs(it.satc).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})):"";
   h+="<td style='padding:3px 4px;white-space:nowrap'><input type='text' inputmode='decimal' class='inp-sm' style='width:130px"+((it.satc||0)<0?";color:#dc2626":"")+"' value='"+satcTxt+"' onfocus=\"coletorSatcFoco('"+itq+"')\" oninput=\"coletorInputLive(this,'"+itq+"','satc')\" onblur=\"coletorSatcBlur('"+itq+"')\" title='"+(temFilhos?"Valor deste item; soma com o total dos itens abaixo. ":"Digite o saldo que ainda falta contratar. ")+"Para valor negativo (ex.: estorno), digite - antes do número.'>"+iconeNota+
     (temFilhos&&satcFilhos?"<div style='font-size:10px;color:#475569;margin-top:2px'>total c/ itens abaixo: <b>"+fmt(saldoContratar)+"</b></div>":"")+"</td>";
-  h+="<td id='saldofin-"+it.item+"' class='mono tr' style='color:"+(saldoFinal!==null&&saldoFinal<0?"#dc2626":"#15803d")+"'"+(saldoFinal===null?" title='Escolha um Replan na coluna Replan para fazer esta conta'":"")+">"+(saldoFinal===null?"-":fmt(saldoFinal))+"</td>";
+  h+="<td id='saldofin-"+it.item+"'"+coletorSaldoAttrs({orcado:it.orcado,rao:raoExibir,real:realExibir,satc:saldoContratar,replan:prevSalvo})+" class='mono tr' style='color:"+(saldoFinal!==null&&saldoFinal<0?"#dc2626":"#15803d")+"'"+(saldoFinal===null?" title='Escolha um Replan na coluna Replan para fazer esta conta'":"")+">"+(saldoFinal===null?"-":fmt(saldoFinal))+"</td>";
   // Rev71: coluna do previsto escolhido no cabecalho (vazia enquanto nenhum previsto estiver escolhido)
   h+="<td class='mono tr'"+(prevSalvo!==undefined&&prevSalvo!==null?" title='Replan: "+fmt(prevSalvo)+" | Real: "+fmt(realExibir)+" | Diferença (Replan - Real): "+fmt(prevSalvo-realExibir)+"'":"")+">"+(prevSalvo===undefined||prevSalvo===null?"":(prevSalvo?fmt(prevSalvo):"-"))+"</td>";
   h+="</tr>";
@@ -11918,6 +11919,17 @@ function coletorSaldoCalc(v){
   }
   return t;
 }
+// Rev117: partes da conta do Saldo para a barra: base = colunas que somam; consumo = colunas que subtraem
+function coletorSaldoPartes(v){
+  var f=coletorSaldoFormula(),b=0,c=0,lb=[],lc=[];
+  for(var i=0;i<SALDO_COLS.length;i++){var k=SALDO_COLS[i].k;if(!f[k])continue;
+    if(k==="replan"&&(v.replan===undefined||v.replan===null))return null;
+    if(f[k]>0){b+=v[k]||0;lb.push(SALDO_COLS[i].l);}else{c+=v[k]||0;lc.push(SALDO_COLS[i].l);}}
+  if(!lb.length||!lc.length)return null;
+  var j=function(l){return l.length>1?"("+l.join(" + ")+")":l[0];};return {base:b,cons:c,tb:j(lb),tc:j(lc)};
+}
+function coletorSaldoAttrs(v){var p=coletorSaldoPartes(v);if(!p)return " data-sb='' data-sc=''";
+  return " data-sb='"+p.base+"' data-sc='"+p.cons+"' data-tb='"+p.tb.replace(/'/g,"&#39;")+"' data-tc='"+p.tc.replace(/'/g,"&#39;")+"'";}
 function saldoFormulaAbrir(){
   window._saldoFormulaEdit=JSON.parse(JSON.stringify(coletorSaldoFormula()));
   document.getElementById("saldo-formula-atalhos").innerHTML=SALDO_ATALHOS.map(function(a,i){return "<button type='button' class='btn b-sm b-outline' style='margin:0 6px 6px 0' onclick='saldoFormulaAtalho("+i+")'>"+a.l+"</button>";}).join("");
@@ -20478,17 +20490,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
   }
 
-  /* 4. Coletor Total: barra Real / Orcado sob o Saldo (usa os valores ja exibidos) */
+  /* 4. Coletor Total: barra sob o Saldo. Rev117: segue a conta escolhida (consumo = colunas que subtraem / base = colunas que somam) */
   function num(s){s=(s||'').replace(/[^\d,.-]/g,'');if(!s)return 0;return parseFloat(s.replace(/\./g,'').replace(',','.'))||0;}
   function coletor(){
     var sec=document.getElementById('sec8');if(!sec||!sec.classList.contains('on'))return;
     sec.querySelectorAll('tbody tr').forEach(function(tr){
       var sal=tr.querySelector('[id^="saldofin-"]');if(!sal||!tr.children[2]||!tr.children[4])return;
-      var orc=num(tr.children[2].textContent);var ri=tr.children[4].querySelector('input');var real=num(ri?ri.value:tr.children[4].textContent);
       var bar=sal.querySelector('.r84-cons');
+      var sb=sal.getAttribute('data-sb'),orc,real,tt0;
+      if(sb!==null){if(sb===''){if(bar)bar.remove();return;}orc=parseFloat(sb)||0;real=parseFloat(sal.getAttribute('data-sc'))||0;tt0=(sal.getAttribute('data-tc')||'')+' ÷ '+(sal.getAttribute('data-tb')||'');}
+      else{orc=num(tr.children[2].textContent);var ri=tr.children[4].querySelector('input');real=num(ri?ri.value:tr.children[4].textContent);tt0='Real ÷ Orçado';}
       if(!orc){if(bar)bar.remove();return;}
-      var p=real/orc;var w=Math.min(100,Math.max(0,p*100)).toFixed(1)+'%';var cls='r84-cons'+(p>1?' over':'');
-      var tt='Real ÷ Orçado: '+(p*100).toFixed(1).replace('.',',')+'%';
+      var p=real/orc;var w=Math.min(100,Math.max(0,p*100)).toFixed(1)+'%';var cls='r84-cons'+(p>1.000001?' over':'');
+      var tt=tt0+': '+(p*100).toFixed(1).replace('.',',')+'%';
       if(!bar){bar=document.createElement('span');bar.innerHTML='<i></i>';sal.appendChild(bar);}
       if(bar.className!==cls)bar.className=cls;if(bar.title!==tt)bar.title=tt;if(bar.firstChild.style.width!==w)bar.firstChild.style.width=w;
     });
