@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev120</title>
+<title>Controle de Custos de Obra — Rev121</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev120 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev121 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -22817,6 +22817,96 @@ function popularListaRaoTravas(){
         d.innerHTML="&#9888; <span><b>"+l.length+" linha(s)</b> das abas de custo estão lançadas em item de <b>soma</b> da EAP"+(fora>0.004?": <b>R$ "+fora.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b> não entram no Real deste Coletor":"")+".</span><button type='button' onclick='r119VerLinhasEmSoma()'>Ver linhas</button>";
         box.insertBefore(d,box.firstChild);}}catch(e){}
     return r;};
+})();
+</script>
+
+<script id="rev121-coletor-previsto">
+/* Rev121 - Coletor Total ganha o Previsto e o Desvio do Prev x Real: botao + em cada item, opcoes Previstos/Desvios e So itens com desvio, Ver Previsto Salvo. Prev x Real sai do menu. */
+(function(){
+  var css=document.createElement("style");
+  css.textContent=".r121-pd{cursor:pointer;display:inline-block;width:14px;color:#b45309;font-weight:900;user-select:none}"+
+    ".r121-p td{background:#fffbeb!important;font-size:11px}.r121-p .r121-v{color:#b45309;font-weight:700}.r121-d td{background:#fafafa!important;font-size:11px}"+
+    ".r121-tag{display:inline-block;font-size:9.5px;font-weight:800;border-radius:3px;padding:0 5px;margin-right:6px;background:#fde68a;color:#92400e}.r121-tag.s{background:#e2e8f0;color:#334155}"+
+    ".r121-res{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;padding:7px 12px;margin:0 0 12px;font-size:12.5px;color:#78350f}.r121-res b{font-size:14px}";
+  document.head.appendChild(css);
+  function exp(){if(!S.colPrevExp||typeof S.colPrevExp!=="object")S.colPrevExp={};return S.colPrevExp;}
+  function algumAberto(){var e=exp();return Object.keys(e).some(function(k){return e[k];});}
+  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function corDv(d){return Math.abs(d)<0.005?"#94a3b8":d<0?"#dc2626":"#15803d";}
+  function fDv(d){return Math.abs(d)<0.005?"-":(d>0?"+":"")+fmt(d);}
+  window.colPrevToggle=function(cod){var e=exp();e[cod]=!e[cod];renderColetorTotal();};
+  window.colPrevTodos=function(on){var e={};if(on)(S.coletorEAP||[]).forEach(function(x){e[x.item]=true;});S.colPrevExp=e;renderColetorTotal();};
+  window.colPrevFiltroDesvio=function(){S.colFiltrarDesvio=!S.colFiltrarDesvio;renderColetorTotal();};
+  function itensComDesvio(ag,prev){var out={};(S.coletorEAP||[]).forEach(function(x,i){if(calcPrevistoItemProprio(x.item)===null)return;if(Math.abs((ag.real[i]||0)-(prev[i]||0))<0.01)return;out[x.item]=1;});return out;}
+
+  var oCol=window.renderColetorTotal;
+  window.renderColetorTotal=function(){
+    var filtro=!!S.colFiltrarDesvio,colAntes=S.coletorColapso;
+    if(filtro)S.coletorColapso={}; /* com o filtro, a lista mostra os itens com desvio mesmo dentro de niveis recolhidos */
+    var r;try{r=oCol.apply(this,arguments);}finally{if(filtro)S.coletorColapso=colAntes;}
+    try{posRender();}catch(e){console.error("Rev121 previsto no Coletor:",e);}
+    return r;};
+
+  function posRender(){
+    var tb=document.getElementById("tb-coletor"),th=document.querySelector("#thead-coletor tr");if(!tb||!th)return;
+    var ag=computeColetorAgregados(),prev=computeColetorAgregadosPrevisto(),idx={},e=exp();(S.coletorEAP||[]).forEach(function(x,i){idx[x.item]=i;});
+    var ncol=0;Array.prototype.forEach.call(th.children,function(c){ncol+=+(c.getAttribute("colspan")||1);});
+    var pReal=-1;Array.prototype.forEach.call(th.children,function(c,i){if(pReal<0&&/^Real\b/.test(c.textContent.trim()))pReal=i;});
+    var meses=S.coletorMostrarMeses?mesesObra():[],mR=null,mP=null;
+    var precisaMes=meses.length&&(algumAberto()||S.colFiltrarDesvio);
+    if(precisaMes){var dR=prepararRealMensalColetor(),dP=prepararPrevistoMensalColetor();mR={};mP={};meses.forEach(function(m){mR[m]=computeColetorRealPorMes(m,dR).real;mP[m]=computeColetorPrevistoPorMes(m,dP);});}
+    var comDv=S.colFiltrarDesvio?itensComDesvio(ag,prev):null,nDv=0;
+    Array.prototype.slice.call(tb.rows).forEach(function(tr){
+      var sf=tr.querySelector("td[id^='saldofin-']");if(!sf)return;var cod=sf.id.slice(9),i=idx[cod];if(i==null)return;
+      if(comDv&&!comDv[cod]){tr.remove();return;}
+      if(comDv)nDv++;
+      var aberto=!!(e[cod]||comDv);
+      var c0=tr.cells[0];if(c0&&!c0.querySelector(".r121-pd")){var sp=document.createElement("span");sp.className="r121-pd";sp.title=aberto?"Recolher Previsto/Desvio":"Mostrar Previsto/Desvio";sp.innerHTML=aberto?"&#8722;":"&#43;";
+        sp.setAttribute("onclick","event.stopPropagation();colPrevToggle('"+cod.replace(/'/g,"\\'")+"')");c0.insertBefore(sp,c0.firstChild);}
+      if(!aberto||pReal<0)return;
+      var p=prev[i]||0,rl=ag.real[i]||0,d=p-rl,x=S.coletorEAP[i],pad=c0?c0.style.paddingLeft:"6px";
+      function linha(cls,rotulo,valor,cor,mesVal){var h="<td style='padding-left:"+pad+";font-family:monospace;color:"+cor+";font-weight:700'><span style='display:inline-block;width:28px'></span>"+esc(cod)+"</td><td>"+rotulo+"</td>";
+        for(var k=2;k<pReal;k++)h+="<td></td>";
+        h+="<td class='mono tr' style='color:"+cor+";font-weight:700'>"+valor+"</td>";
+        var col=pReal+1;meses.forEach(function(m){h+=mesVal(m);col++;});
+        for(;col<ncol;col++)h+="<td></td>";
+        var t=document.createElement("tr");t.className=cls;t.innerHTML=h;return t;}
+      var lp=linha("r121-p","<span class='r121-tag'>PREVISTO</span>"+esc(x.descricao),fmt(p),"#b45309",function(m){var v=mP?(mP[m][i]||0):0;return "<td class='mono tr' style='color:"+(v?"#b45309":"#fde68a")+"'>"+(v?fmt(v):"-")+"</td>";});
+      var ld=linha("r121-d","<span class='r121-tag s'>DESVIO</span>Previsto &minus; Real"+(d<-0.004?" &#9650; real acima":d>0.004?" &#9660; real abaixo":""),fDv(d),corDv(d),function(m){var v=mP&&mR?((mP[m][i]||0)-(mR[m][i]||0)):0;return "<td class='mono tr' style='color:"+corDv(v)+"'>"+fDv(v)+"</td>";});
+      tr.parentNode.insertBefore(lp,tr);tr.parentNode.insertBefore(ld,tr.nextSibling);
+    });
+    if(comDv&&!nDv){tb.innerHTML="<tr><td colspan='"+ncol+"' style='text-align:center;color:#15803d;padding:20px'>&#9989; Nenhum item com desvio entre Previsto e Real</td></tr>";}
+    var cnt=document.getElementById("coletor-cnt");if(cnt&&comDv)cnt.textContent=nDv+" item(ns) com desvio, de "+S.coletorEAP.length;
+    resumo(ag,prev);rodape(ag,prev,pReal,ncol,meses,mR,mP);botaoPrevisto();
+  }
+  function totalRaiz(arr){var min=Math.min.apply(null,S.coletorEAP.map(function(x){return x.nivel||1;})),t=0;S.coletorEAP.forEach(function(x,i){if((x.nivel||1)===min)t+=arr[i]||0;});return t;}
+  function nomePrev(){if(S.previstoVisualizandoId){var sn=(S.previstosSalvos||[]).find(function(x){return x.id===S.previstoVisualizandoId;});if(sn)return sn.nome;}return "Previsto atual (ao vivo)";}
+  function resumo(ag,prev){var cc=document.getElementById("coletor-cards");if(!cc)return;var el=document.getElementById("r121-res");
+    if(!el){el=document.createElement("div");el.id="r121-res";el.className="r121-res";cc.parentNode.insertBefore(el,cc.nextSibling);}
+    var tp=totalRaiz(prev),trl=totalRaiz(ag.real),d=tp-trl;
+    el.innerHTML="<span>Previsto <small>("+esc(nomePrev())+")</small>: <b>"+fmt(tp)+"</b></span><span>Desvio (Previsto &minus; Real): <b style='color:"+corDv(d)+"'>"+fDv(d)+"</b></span><span>Desvio %: <b style='color:"+corDv(d)+"'>"+(tp>0?(d/tp*100).toFixed(1).replace(".",",")+"%":"\u2014")+"</b></span><span style='color:#92400e'>"+(Math.abs(d)<0.005?"Sem desvio":d<0?"Real acima do previsto":"Real abaixo do previsto")+"</span>";}
+  function rodape(ag,prev,pReal,ncol,meses,mR,mP){var tf=document.getElementById("tfoot-coletor");if(!tf||pReal<0||!(algumAberto()||S.colFiltrarDesvio))return;
+    var min=Math.min.apply(null,S.coletorEAP.map(function(x){return x.nivel||1;})),tp=totalRaiz(prev),trl=totalRaiz(ag.real),d=tp-trl;
+    function lin(cls,rot,val,cor,fm){var h="<td colspan='"+pReal+"' style='color:"+cor+"'>"+rot+"</td><td class='mono tr' style='color:"+cor+";font-weight:700'>"+val+"</td>";var col=pReal+1;
+      meses.forEach(function(m){h+=fm(m);col++;});for(;col<ncol;col++)h+="<td></td>";var t=document.createElement("tr");t.className=cls;t.innerHTML=h;return t;}
+    function somaM(mat,m){var t=0;S.coletorEAP.forEach(function(x,i){if((x.nivel||1)===min)t+=(mat&&mat[m]&&mat[m][i])||0;});return t;}
+    tf.appendChild(lin("r121-p","TOTAL PREVISTO",fmt(tp),"#b45309",function(m){var v=somaM(mP,m);return "<td class='mono tr' style='color:#b45309'>"+(v?fmt(v):"-")+"</td>";}));
+    tf.appendChild(lin("r121-d","TOTAL DESVIO (Previsto &minus; Real)",fDv(d),corDv(d),function(m){var v=somaM(mP,m)-somaM(mR,m);return "<td class='mono tr' style='color:"+corDv(v)+"'>"+fDv(v)+"</td>";}));}
+  function botaoPrevisto(){if(document.getElementById("r121-btn-prev"))return;var bus=document.getElementById("flt-busca-coletor");if(!bus)return;
+    var b=document.createElement("button");b.id="r121-btn-prev";b.type="button";b.className="btn b-sm view-ok";b.style.cssText="background:#1e40af;color:#fff;border:none";b.title="Escolhe qual previsto aparece nas linhas PREVISTO/DESVIO (o atual ao vivo, ou um previsto salvo)";
+    b.innerHTML="&#128065; Ver Previsto Salvo";b.onclick=function(){abrirVerPrevistoModal();};bus.parentNode.insertBefore(b,bus);}
+  /* opcoes no Ocultar/Reexibir do Coletor */
+  var oMenuA=window.menuAcoes;
+  if(typeof oMenuA==="function")window.menuAcoes=function(btn,tit,itens,id){
+    if(id==="menuColetor"&&Array.isArray(itens)&&!itens.some(function(x){return x&&x.r121;})){itens=itens.slice();var ab=algumAberto();
+      var k=itens.findIndex(function(x){return x&&/^Meses/.test(x.t||"");});var novo={t:"Previstos/Desvios",sw:true,on:ab,acao:"colPrevTodos("+(ab?"false":"true")+")",dica:"Linhas de Previsto e Desvio de cada item",r121:1};
+      if(k>=0)itens.splice(k,0,novo);else itens.push(novo);
+      itens.push({t:"S\u00f3 itens com desvio",sw:true,on:!!S.colFiltrarDesvio,acao:"colPrevFiltroDesvio()",dica:"Mostra apenas os itens em que o Real difere do Previsto, j\u00e1 abertos",r121:1});}
+    return oMenuA.call(this,btn,tit,itens,id);};
+  /* Prev x Real sai do menu: quem abrir a aba cai no Coletor */
+  var oSet=window.setTab;window.setTab=function(i){if(i===16)i=8;return oSet.call(this,i);};
+  function tirarMenu(){var mi=document.querySelector(".ctl-item[data-idx='16']");if(mi)mi.style.display="none";}
+  if(document.readyState!=="loading")tirarMenu();else document.addEventListener("DOMContentLoaded",tirarMenu);
 })();
 </script>
 </body>
