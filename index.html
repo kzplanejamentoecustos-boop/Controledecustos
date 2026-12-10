@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev108</title>
+<title>Controle de Custos de Obra — Rev109</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev108 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev109 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8339,7 +8339,7 @@ function saldoColCelulas(cat,it,ehPrevisto,bg){
     if(!v){h+="<td style='border-left:2px solid #cbd5e1;background:"+bg+"'></td><td style='background:"+bg+"'></td><td style='background:"+bg+"'></td>";return;}
     var trav=saldoColTravado(v),atual=saldoColAtualDe(c,it,v),dif=Math.round((trav-atual)*100)/100;
     var tit="Travado em "+(c.coladoEm?new Date(c.coladoEm).toLocaleDateString("pt-BR"):"-")+": "+fmt(trav)+" | "+(c.congeladoEm?"Total da linha congelado em "+new Date(c.congeladoEm).toLocaleDateString("pt-BR"):"Total atual da linha")+": "+fmt(atual)+" | A distribuir: "+fmt(dif);
-    h+="<td class='mono tr' title='"+tit+"' style='border-left:2px solid #cbd5e1;background:#f8fafc;color:#1e3a5f;font-size:11px;text-align:center'>"+(saldoColQtdTravada(v)?fmtQtdBR(saldoColQtdTravada(v))+unidadeTxt(it):"-")+"</td>";
+    h+="<td class='mono tr' title='"+saldoColEsc(saldoColContaTxt(it,v))+" | "+tit+"' style='border-left:2px solid #cbd5e1;background:#f8fafc;color:#1e3a5f;font-size:11px;text-align:center'>"+(saldoColQtdTravada(v)?fmtQtdBR(saldoColQtdTravada(v))+unidadeTxt(it):"-")+"</td>";
     h+="<td class='mono tr' title='"+tit+" (clique para ver todas as casas decimais e copiar)'"+(trav?saldoColClique(trav):"")+" style='cursor:pointer;background:#f8fafc;color:#1e3a5f;font-weight:700;font-size:11px'>"+(trav?fmt(trav):"-")+"</td>";
     // Rev95: residuo menor que 1 centavo (ex.: 0,004) nao some mais como "-": aparece como "< R$ 0,01" em ambar,
     // pois o grupo e o rodape somam a diferenca exata e varios residuos juntos formam centavos (ex.: R$ 0,02 no grupo)
@@ -8412,8 +8412,55 @@ async function saldoColColar(cat,colId){
 // Rev102/104: previsto travado de uma linha em todos os meses (nos meses ja reais, o previsto digitado antes)
 function saldoColPrevistoItem(it,meses){
   normIndireto(it);var dig=it.qtdDigitadoPorMes||{},qtdTot=0,total=0;
-  (meses||mesesObra()).forEach(function(m){var q=(m in dig)?(Number(dig[m])||0):(it.qtdPorMes[m]||0);qtdTot+=q;total+=q*it.valorUnit;});
-  return {qtdTotal:Math.round(qtdTot*10000)/10000,total:Math.round(total*100)/100};
+  var det=[]; // Rev109: conta mes a mes guardada junto (aparece ao passar o mouse na Qtd Total da coluna de saldo)
+  (meses||mesesObra()).forEach(function(m){var g=(m in dig),q=g?(Number(dig[m])||0):(it.qtdPorMes[m]||0);qtdTot+=q;total+=q*it.valorUnit;if(Math.abs(q)>1e-9)det.push([m,Math.round(q*10000)/10000,g?1:0]);});
+  return {qtdTotal:Math.round(qtdTot*10000)/10000,total:Math.round(total*100)/100,det:det};
+}
+// Rev109: texto da conta mes a mes do Colar saldo
+function saldoColContaTxt(it,v){
+  if(!v||!Array.isArray(v.det))return "Conta mês a mês: cole novamente esta coluna para ver.";
+  if(!v.det.length)return "Conta do Colar: nenhum mês com quantidade.";
+  return "Conta do Colar: "+v.det.map(function(d){return mlbl(d[0])+" "+fmtQtdBR(d[1])+(d[2]?" (previsto guardado do mês real)":"");}).join(" + ")+" = "+fmtQtdBR(saldoColQtdTravada(v))+unidadeTxt(it);
+}
+// Rev109: o previsto guardado de um mes ja real passa a ser o que foi gasto nele (o saldo nao gasto foi levado para
+// frente pelo Redistribuir; sem isso, o Colar contava a mesma quantidade duas vezes). Devolve quantos meses mudaram.
+function saldoColAjustarGuardadoItem(it,ate){ // ate (opcional): so os meses ate ele
+  normIndireto(it);var dig=it.qtdDigitadoPorMes,n=0;if(!dig)return 0;
+  Object.keys(dig).forEach(function(m){if(!razaoRealMesAplicado(it,m)||(ate&&m>ate))return;var r=it.qtdPorMes[m]||0;if(Math.abs((Number(dig[m])||0)-r)>1e-9){dig[m]=r;n++;}});
+  return n;
+}
+// Rev109: correcao da base para linhas redistribuidas antes desta revisao (so o Administrador)
+// Pelo historico: ate que mes o Real do Razao ja estava aplicado na ultima redistribuicao (so esses meses tiveram o
+// saldo nao gasto levado para frente; meses que viraram real depois guardam um previsto que ainda vale)
+function saldoColLimiteRedistrib(){
+  var lbl2k=function(t){var x=/([A-Za-zçÇ]{3})\/(\d{2})/.exec(t||"");if(!x)return "";var i=MN.map(function(n){return String(n).toLowerCase();}).indexOf(x[1].toLowerCase());return i<0?"":("20"+x[2]+"-"+String(i+1).padStart(2,"0"));};
+  var real="",lim="";
+  (S.historicoEngCustos||[]).forEach(function(h){var a=String(h&&h.acao||"");
+    if(/^Aplicou o real do Raz/.test(a)){var k=lbl2k(a.split(" até ").pop());if(k)real=k;}
+    else if(/^Redistribuiu pelo cronograma/.test(a)){var c=lbl2k(a.split("mantendo os meses até").pop());var l=real&&c?(real<c?real:c):(real||c);if(l&&l>lim)lim=l;}
+  });
+  if(lim&&S.razaoRealAte&&lim>S.razaoRealAte)lim=S.razaoRealAte;
+  return lim;
+}
+async function saldoColCorrigirGuardado(){
+  if(document.body.classList.contains("modo-view"))return;
+  var ate=saldoColLimiteRedistrib();
+  if(!ate){await confirmarApp("Nada para corrigir\nO histórico não mostra nenhuma redistribuição pelo cronograma feita com meses já reais.");return;}
+  var vinc=function(x){return !!x&&Array.isArray(x.cronoVinc)&&x.cronoVinc.length>0;};
+  var alvo=S.indiretoData.filter(function(it){
+    if(it.isComposicao||!it.qtdDigitadoPorMes||!razaoRealElegivel(it))return false;
+    var pai=it.composicaoPai?S.indiretoData.find(function(x){return x.isComposicao&&x.compId===it.composicaoPai;}):null;
+    if(!vinc(it)&&!vinc(pai))return false;
+    return Object.keys(it.qtdDigitadoPorMes).some(function(m){return m<=ate&&razaoRealMesAplicado(it,m)&&Math.abs((Number(it.qtdDigitadoPorMes[m])||0)-(it.qtdPorMes[m]||0))>1e-9;});
+  });
+  if(!alvo.length){await confirmarApp("Nada para corrigir\nNenhuma linha vinculada ao cronograma tem previsto guardado diferente do real nos meses já reais.");return;}
+  if(!await confirmarAdminApp("Corrigir o previsto guardado de "+alvo.length+" linha(s) vinculada(s) ao cronograma?\nNos meses até "+mlbl(ate)+" (já eram Real do Razão na última redistribuição), o previsto guardado passa a ser o que foi gasto no mês, porque o saldo não gasto foi levado para frente pelo Redistribuir. Os meses que viraram real depois continuam como estão. Depois, use Colar novamente nas colunas de saldo."))return;
+  var cats={},meses=0;
+  alvo.forEach(function(it){meses+=saldoColAjustarGuardadoItem(it,ate);cats[it.categoria]=1;});
+  registrarHistoricoEngCustos("Corrigiu, com autorização do Administrador, o previsto guardado dos meses reais até "+mlbl(ate)+" de "+alvo.length+" linha(s) vinculada(s) ao cronograma ("+meses+" mês(es)) - "+Object.keys(cats).map(function(c){return CAT_CFG[c]?CAT_CFG[c].label:c;}).join(", "));
+  _editou=true;
+  Object.keys(cats).forEach(function(c){try{renderIndiretoMatrix(c);}catch(e){}});
+  await confirmarApp("Previsto guardado corrigido\n"+alvo.length+" linha(s) corrigida(s). Agora clique em Colar novamente nas colunas de saldo para refazer a conta.");
 }
 // Rev104: a linha da composicao trava a soma do que foi travado nos itens dela
 function saldoColSomarComposicoes(cat,val){
@@ -20841,6 +20888,7 @@ window.r87RedistAbrir=function(cat){
     "<div id='r87-red-resumo' style='font-size:12px;color:#334155;flex:1;min-width:220px'></div></div>"+
     "<div style='max-height:52vh;overflow:auto;border:1px solid #e2e8f0;border-radius:6px'><table id='r87-red-tab'></table></div>"+
     "<div style='display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap'><span style='flex:1;font-size:11px;color:#64748b'>Passe o mouse em <b>Novo futuro</b> para ver os valores de cada mês.</span>"+
+    "<button class='btn b-outline r87-so-edicao' title='Somente o Administrador: corrige o previsto guardado dos meses reais das linhas já redistribuídas (evita contar duas vezes no Colar saldo)' onclick='saldoColCorrigirGuardado()'>&#128295; Corrigir previsto guardado</button>"+
     "<button class='btn b-outline r87-so-edicao' id='r87-red-desf' style='display:none' onclick='r87RedistDesfazer()'>&#8630; Desfazer a última</button>"+
     "<button class='btn b-outline' onclick=\"document.getElementById('r87-modal-red').classList.remove('on')\">Fechar</button>"+
     "<button class='btn b-blue r87-so-edicao' onclick='r87RedistAplicar()'>Aplicar nas linhas marcadas</button></div>";
@@ -20888,13 +20936,14 @@ window.r87RedistAplicar=async function(){
   var corte=_rCorte;
   if(!await confirmarApp("Redistribuir "+sel.length+" linha(s) pelo cronograma?\nOs meses depois de "+mlbl(corte)+" dessas linhas serão substituídos pela nova distribuição."))return;
   var desf={corte:corte,itens:[]},cats={},comps={},guardado={};
-  function guardar(x){if(guardado[x.id])return;guardado[x.id]=1;desf.itens.push({id:x.id,q:JSON.parse(JSON.stringify(x.qtdPorMes||{}))});}
+  function guardar(x){if(guardado[x.id])return;guardado[x.id]=1;desf.itens.push({id:x.id,q:JSON.parse(JSON.stringify(x.qtdPorMes||{})),dig:x.qtdDigitadoPorMes?JSON.parse(JSON.stringify(x.qtdDigitadoPorMes)):null});}
   sel.forEach(function(p){
     cats[p.it.categoria]=1;if(p.it.isComposicao){guardar(p.it);comps[p.it.compId]=1;}
     p.alvos.forEach(function(a){
       var it=a.it;normIndireto(it);guardar(it);
       mesesObra().forEach(function(m){if(m>corte&&!razaoRealMesAplicado(it,m)&&!trav(it,m))delete it.qtdPorMes[m];});
       Object.keys(a.novo).forEach(function(m){if(a.novo[m]>0&&!razaoRealMesAplicado(it,m)&&!trav(it,m))it.qtdPorMes[m]=a.novo[m]/it.valorUnit;});
+      if(typeof saldoColAjustarGuardadoItem==="function")saldoColAjustarGuardadoItem(it); // Rev109: o nao gasto dos meses reais foi levado para frente
       if(it.composicaoPai){var pai=compPai(it);if(pai){guardar(pai);comps[it.composicaoPai]=1;}}
     });
   });
@@ -20911,7 +20960,7 @@ window.r87RedistDesfazer=async function(){
   if(soLeitura()||!_rDesfazer)return;
   if(!await confirmarApp("Desfazer a última redistribuição ("+_rDesfazer.itens.length+" linha(s))? Os meses voltam aos valores de antes."))return;
   var cats={};
-  _rDesfazer.itens.forEach(function(x){var it=S.indiretoData.find(function(y){return y.id===x.id;});if(!it)return;it.qtdPorMes=x.q;cats[it.categoria]=1;});
+  _rDesfazer.itens.forEach(function(x){var it=S.indiretoData.find(function(y){return y.id===x.id;});if(!it)return;it.qtdPorMes=x.q;if(x.dig!==undefined){if(x.dig)it.qtdDigitadoPorMes=x.dig;else delete it.qtdDigitadoPorMes;}cats[it.categoria]=1;});
   _rDesfazer=null;
   if(typeof syncIndiretoNoColetor==="function")syncIndiretoNoColetor();
   Object.keys(cats).forEach(redesenhar);
