@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev114</title>
+<title>Controle de Custos de Obra — Rev115</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev114 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev115 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -18807,7 +18807,9 @@ function alApresCfg(pag){
       (S.indiretoData || []).forEach(function (it) { if (it.itemEAP !== x.item || it.composicaoPai) return; var c = (it.contratos || []).reduce(function (t, k) { return t + (+k.valor || 0); }, 0); if (c) comp = (comp || 0) + c; });
       return { item: x.item, descricao: x.descricao, orc: orc, comp: comp, realiz: realiz, aInc: eac - realiz, eac: eac, desvio: orc - eac };
     }).filter(function (t) { return Math.abs(t.orc) + Math.abs(t.eac) >= 0.005; }).sort(function (a, b) { return Math.abs(b.desvio) - Math.abs(a.desvio); });
-    var termTot = { orc: 0, comp: 0, realiz: 0, aInc: 0, eac: 0 }; termino.forEach(function (t) { termTot.orc += t.orc; termTot.comp += t.comp || 0; termTot.realiz += t.realiz; termTot.aInc += t.aInc; termTot.eac += t.eac; }); termTot.desvio = termTot.orc - termTot.eac;
+    // Rev115: soma so os itens de nivel mais alto da lista (o item pai ja inclui os filhos; antes somava os dois)
+    var termRaiz = termino.filter(function (t) { return !termino.some(function (u) { return u !== t && String(t.item).indexOf(String(u.item) + ".") === 0; }); });
+    var termTot = { orc: 0, comp: 0, realiz: 0, aInc: 0, eac: 0 }; termRaiz.forEach(function (t) { termTot.orc += t.orc; termTot.comp += t.comp || 0; termTot.realiz += t.realiz; termTot.aInc += t.aInc; termTot.eac += t.eac; }); termTot.desvio = termTot.orc - termTot.eac;
     // proximos 3 meses depois da data de corte
     var prox = todos.filter(function (m) { return m > corte; }).slice(0, 3).map(function (m) {
       var t = totMeses([m]), ef = efDe(m), lin = [];
@@ -18918,6 +18920,7 @@ function alApresCfg(pag){
     function h1(t) { cap++; B.push({ t: "h1", txt: cap + ". " + t }); }
     function corS(d) { return d < 0 ? "neg" : d > 0 ? "pos" : ""; }
     B.push({ t: "capa" });
+    B.push({ t: "painel" }); // Rev115: painel executivo (so no PDF)
     B.push({ t: "sumario" });
     // 1. resumo executivo: conclusao, farol, o que explica, decisoes e proximos passos
     h1("Resumo executivo");
@@ -18962,6 +18965,7 @@ function alApresCfg(pag){
     h1("Desvios por item da EAP" + (ems ? " — " + A.periodo + " (mês e acumulado)" : ""));
     var rel = A.itens.filter(function (x) { return x.relevante; }), outros = A.itens.filter(function (x) { return !x.relevante && (Math.abs(x.desvio) >= 0.005 || (ems && Math.abs(x.desvioAc) >= 0.005) || !A.opc.soDesvios); });
     B.push({ t: "manchete", txt: T.maiores(A) });
+    B.push({ t: "svg", tit: "Os 10 maiores desvios", html: svgDesvios(folhasEAP(A.itens), 10) }); // Rev115
     if (!rel.length) B.push({ t: "p", html: "Nenhum item com desvio relevante (acima de " + A.cfg.limPct + "% ou " + R$(A.cfg.limRs) + ")." });
     else {
       var cab = ems ? ["Item EAP", "Previsto mês", "Real mês", "Desvio mês", "Desvio acumulado"] : ["Item EAP", "Previsto", "Real", "Desvio", "%"];
@@ -18982,6 +18986,7 @@ function alApresCfg(pag){
     // 6. previsao no termino
     h1("Previsão no término");
     B.push({ t: "manchete", txt: T.termino(A) });
+    B.push({ t: "svg", tit: "Previsão no término × Orçado — 10 maiores itens", html: svgBullet(folhasEAP(A.termino), 10) }); // Rev115
     B.push({ t: "tabela", cab: ["Item EAP", "Orçado (Previsto)", "Comprometido", "Realizado", "A incorrer", "Previsão no término", "Desvio previsto"], al: ["l", "r", "r", "r", "r", "r", "r"], pequena: true,
       linhas: A.termino.slice(0, A.opc.soDesvios ? 20 : 60).map(function (t) { return { cel: [t.item + " " + t.descricao, R$(t.orc), t.comp == null ? "—" : R$(t.comp), R$(t.realiz), R$(t.aInc), R$(t.eac), { v: sinal(t.desvio), cor: corS(t.desvio) }] }; }).concat([{ forte: true, cel: ["Total dos itens", R$(A.termTot.orc), R$(A.termTot.comp), R$(A.termTot.realiz), R$(A.termTot.aInc), R$(A.termTot.eac), { v: sinal(A.termTot.desvio), cor: corS(A.termTot.desvio) }] }]),
       nota: "Comprometido = contratos e aditivos lançados nas linhas · Realizado = até " + mlbl(A.corte) + " · A incorrer = projeção dos meses seguintes · Previsão no término = realizado + a incorrer." });
@@ -19002,6 +19007,7 @@ function alApresCfg(pag){
     // 9. proximos 3 meses
     h1("Próximos meses");
     B.push({ t: "manchete", txt: T.prox(A) });
+    B.push({ t: "svg", tit: "Custo projetado × Previsto nos próximos meses", html: svgColunas(A.prox) }); // Rev115
     if (A.prox.length) {
       B.push({ t: "tabela", cab: ["Mês", "Situação", "Custo projetado", "Previsto", "Efetivo projetado", "Efetivo previsto"], al: ["l", "l", "r", "r", "r", "r"], linhas: A.prox.map(function (p) { return { cel: [mlbl(p.mes), p.realizado ? "Realizado" : "Projeção", R$(p.proj), R$(p.prev), Math.round(p.ef).toLocaleString("pt-BR"), Math.round(p.efP).toLocaleString("pt-BR")] }; }) });
       A.prox.forEach(function (p) { if (p.maiores.length) B.push({ t: "p", html: "<b>" + mlbl(p.mes) + "</b> — maiores gastos: " + p.maiores.map(function (l) { return esc(l.nome) + " (" + curto(l.v) + (l.contratado ? "" : ", sem contrato") + ")"; }).join("; ") + "." }); });
@@ -19066,6 +19072,100 @@ function alApresCfg(pag){
     bar(cols - 1, 0, A.tot.real, "#1e3a5f", "Real", curto(A.tot.real));
     return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'><line x1='0' x2='" + W + "' y1='" + y(0) + "' y2='" + y(0) + "' stroke='#cbd5e1'/>" + g + "</svg><div class='leg'><span><i style='background:#dc2626'></i>Aumento (acima do previsto)</span><span><i style='background:#16a34a'></i>Redução (abaixo do previsto)</span></div>";
   }
+  /* ---------------- Rev115: graficos do painel executivo e dos capitulos (so no PDF) ---------------- */
+  function folhasEAP(term) { term = term || []; return term.filter(function (t) { return !term.some(function (u) { return u !== t && String(u.item).indexOf(String(t.item) + ".") === 0; }); }); }
+  function pctN(v, t) { return t ? Math.max(0, Math.min(100, v / t * 100)) : 0; }
+  // barras divergentes: desvio de cada item (vermelho = acima do previsto, verde = abaixo)
+  function svgDesvios(itens, n, cw) {
+    var l = itens.filter(function (x) { return Math.abs(x.desvio) >= 0.005; }).sort(function (a, b) { return Math.abs(b.desvio) - Math.abs(a.desvio); }).slice(0, n || 8);
+    if (!l.length) return "";
+    var W = cw || 680, lh = 24, H = l.length * lh + 26, L = cw ? 150 : 230, C = L + (W - L - 20) / 2, mx = 0, nc = cw ? 24 : 38;
+    l.forEach(function (x) { mx = Math.max(mx, Math.abs(x.desvio)); });
+    var half = (W - L - 20) / 2 - (cw ? 52 : 70), g = "<line x1='" + C + "' x2='" + C + "' y1='4' y2='" + (H - 18) + "' stroke='#94a3b8'/>";
+    l.forEach(function (x, i) {
+      var y0 = 6 + i * lh, w = half * Math.abs(x.desvio) / mx, neg = x.desvio < 0, cor = neg ? "#dc2626" : "#16a34a";
+      g += "<text x='" + (L - 10) + "' y='" + (y0 + 13) + "' font-size='10' text-anchor='end' fill='#334155'>" + esc(String(x.item + " " + x.descricao).slice(0, nc)) + "</text>";
+      g += "<rect x='" + (neg ? C : C - w) + "' y='" + y0 + "' width='" + Math.max(1.5, w) + "' height='16' rx='3' fill='" + cor + "'/>";
+      g += "<text x='" + (neg ? C + w + 5 : C - w - 5) + "' y='" + (y0 + 12) + "' font-size='9.5' font-weight='700' text-anchor='" + (neg ? "start" : "end") + "' fill='" + cor + "'>" + (neg ? "−" : "+") + curto(Math.abs(x.desvio)).replace("-", "") + "</text>";
+    });
+    g += "<text x='" + (C - 8) + "' y='" + (H - 4) + "' font-size='9' text-anchor='end' fill='#15803d'>◀ abaixo do previsto</text><text x='" + (C + 8) + "' y='" + (H - 4) + "' font-size='9' fill='#b91c1c'>acima do previsto ▶</text>";
+    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg>";
+  }
+  // bullet: barra = previsao no termino (realizado escuro + a incorrer claro); marca = orcado (Previsto)
+  function svgBullet(lin, n, cw) {
+    var l = (lin || []).filter(function (t) { return Math.abs(t.eac) + Math.abs(t.orc) >= 0.005; }).sort(function (a, b) { return Math.max(b.eac, b.orc) - Math.max(a.eac, a.orc); }).slice(0, n || 10);
+    if (!l.length) return "";
+    var W = cw || 680, lh = 26, H = l.length * lh + 8, L = cw ? 100 : 230, mx = 0, nc = cw ? 16 : 38;
+    l.forEach(function (t) { mx = Math.max(mx, t.eac, t.orc); }); if (!mx) return "";
+    var s = function (v) { return (W - L - (cw ? 66 : 90)) * Math.max(0, v) / mx; }, g = "";
+    l.forEach(function (t, i) {
+      var y0 = 4 + i * lh, acima = t.eac > t.orc + 0.005;
+      g += "<text x='" + (L - 10) + "' y='" + (y0 + 13) + "' font-size='10' text-anchor='end' fill='#334155'>" + esc(String((t.item ? t.item + " " : "") + t.descricao).slice(0, nc)) + "</text>";
+      g += "<rect x='" + L + "' y='" + (y0 + 2) + "' width='" + s(Math.max(t.eac, t.orc)) + "' height='14' rx='3' fill='#f1f5f9'/>";
+      g += "<rect x='" + L + "' y='" + (y0 + 2) + "' width='" + s(t.realiz || 0) + "' height='14' rx='3' fill='#1e3a5f'/>";
+      g += "<rect x='" + (L + s(t.realiz || 0)) + "' y='" + (y0 + 2) + "' width='" + s(t.aInc || 0) + "' height='14' fill='" + (acima ? "#fca5a5" : "#93c5fd") + "'/>";
+      if (t.orc > 0) g += "<rect x='" + (L + s(t.orc) - 1.5) + "' y='" + (y0 - 1) + "' width='3' height='20' fill='#f59e0b'/>";
+      g += "<text x='" + (L + s(Math.max(t.eac, t.orc)) + 6) + "' y='" + (y0 + 13) + "' font-size='9.5' font-weight='700' fill='" + (acima ? "#dc2626" : "#15803d") + "'>" + curto(t.eac) + "</text>";
+    });
+    if (cw) return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg><div class='leg'><span><i style='background:#fca5a5'></i>No término</span><span><i style='background:#f59e0b;width:3px'></i>Previsto</span></div>";
+    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg>" +
+      "<div class='leg'><span><i style='background:#1e3a5f'></i>Realizado</span><span><i style='background:#93c5fd'></i>A incorrer (dentro do previsto)</span><span><i style='background:#fca5a5'></i>A incorrer (acima do previsto)</span><span><i style='background:#f59e0b;width:3px'></i>Orçado (Previsto)</span></div>";
+  }
+  // colunas: proximos meses (custo projetado x previsto)
+  function svgColunas(lista) {
+    if (!lista.length) return "";
+    var W = 680, H = 190, Bm = 34, T = 18, mx = 0, cw = (W - 20) / lista.length, bw = Math.min(46, cw * 0.32);
+    lista.forEach(function (p) { mx = Math.max(mx, p.proj || 0, p.prev || 0); }); if (!mx) return "";
+    var y = function (v) { return T + (H - T - Bm) * (1 - Math.max(0, v) / mx); }, g = "<line x1='10' x2='" + (W - 10) + "' y1='" + y(0) + "' y2='" + y(0) + "' stroke='#cbd5e1'/>";
+    lista.forEach(function (p, i) {
+      var cx = 10 + i * cw + cw / 2;
+      g += "<rect x='" + (cx - bw - 2) + "' y='" + y(p.prev || 0) + "' width='" + bw + "' height='" + (y(0) - y(p.prev || 0)) + "' rx='3' fill='#f59e0b'/>";
+      g += "<rect x='" + (cx + 2) + "' y='" + y(p.proj || 0) + "' width='" + bw + "' height='" + (y(0) - y(p.proj || 0)) + "' rx='3' fill='" + (p.realizado ? "#1e3a5f" : "#3b82f6") + "'/>";
+      g += "<text x='" + (cx + 2 + bw / 2) + "' y='" + (y(p.proj || 0) - 4) + "' font-size='9.5' font-weight='700' text-anchor='middle' fill='#1e3a5f'>" + curto(p.proj || 0) + "</text>";
+      g += "<text x='" + cx + "' y='" + (H - 14) + "' font-size='10.5' text-anchor='middle' fill='#334155' font-weight='600'>" + mlbl(p.mes) + "</text>";
+    });
+    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img'>" + g + "</svg><div class='leg'><span><i style='background:#f59e0b'></i>Previsto</span><span><i style='background:#3b82f6'></i>Custo projetado</span><span><i style='background:#1e3a5f'></i>Realizado</span></div>";
+  }
+  // anel (donut) de percentual
+  function svgAnel(p, cor, rot) {
+    var r = 30, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p || 0));
+    return "<svg viewBox='0 0 80 80' width='74' height='74' role='img'><circle cx='40' cy='40' r='" + r + "' fill='none' stroke='#e2e8f0' stroke-width='9'/>" +
+      "<circle cx='40' cy='40' r='" + r + "' fill='none' stroke='" + cor + "' stroke-width='9' stroke-linecap='round' stroke-dasharray='" + (c * v / 100).toFixed(1) + " " + c.toFixed(1) + "' transform='rotate(-90 40 40)'/>" +
+      "<text x='40' y='44' font-size='14' font-weight='800' text-anchor='middle' fill='#0f172a'>" + Math.round(v) + "%</text></svg><div class='an-r'>" + esc(rot) + "</div>";
+  }
+  // Painel executivo: uma pagina com o essencial para a gerencia
+  function painelHtml(A) {
+    // so os itens finais da EAP (sem filhos), para nao somar pai e filho juntos
+    var tt = A.termTot || { realiz: 0 };
+    var e = A.evm || {}, eac = A.custoReal, orc = A.tot.prev;
+    var realiz = tt.realiz || 0, vac = orc - eac, marg = A.margem;
+    var fisPct = e.fis != null ? (e.fis > 1 ? e.fis : e.fis * 100) : null;
+    var corM = marg == null ? "#64748b" : marg < (A.cfg.margemMin || 5) ? "#dc2626" : marg < (A.cfg.margemMin || 5) + 5 ? "#f59e0b" : "#16a34a";
+    var card = function (rot, val, sub, cls, extra) { return "<div class='pk " + (cls || "") + "'><span>" + esc(rot) + "</span><b>" + esc(val) + "</b><em>" + sub + "</em>" + (extra || "") + "</div>"; };
+    var barra = function (p, cor) { return "<div class='pb'><i style='width:" + p.toFixed(1) + "%;background:" + cor + "'></i></div>"; };
+    var h = "<section class='painel'><div class='ph'><div><div class='pt'>Painel executivo de custos</div><div class='po'>" + esc(A.obra) + (A.sub ? " · " + esc(A.sub) : "") + "</div></div>" +
+      "<div class='pd'><b>" + (A.mes ? esc(A.periodo) : "Toda a obra") + "</b><span>Real até " + esc(A.realAte || mlbl(A.corte)) + " · gerado em " + esc(A.gerado) + "</span></div></div>";
+    h += "<div class='pman'>" + esc(T.resumo(A)) + "</div>";
+    if (e.avisos && e.avisos.length) h += "<div class='pq'><b>⚠ Qualidade dos dados:</b> " + e.avisos.map(esc).join(" ") + "</div>";
+    h += "<div class='pks'>" +
+      card("Valor do contrato", curto(A.contrato), "receita contratada") +
+      card("Custo no término", curto(eac), "realizado + a incorrer · " + (Math.abs(vac) < 0.005 ? "igual ao orçado" : (vac < 0 ? "<span class='neg'>" + curto(-vac) + " acima do orçado</span>" : "<span class='pos'>" + curto(vac) + " abaixo do orçado</span>")), vac < 0 ? "ruim" : "") +
+      card("Lucro previsto", curto(A.lucro), "margem <b style='color:" + corM + "'>" + (marg == null ? "—" : marg.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%") + "</b>", A.lucro < 0 ? "ruim" : "bom") +
+      card("Realizado até o corte", curto(realiz), pctN(realiz, eac).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% do custo no término", "", barra(pctN(realiz, eac), "#1e3a5f")) +
+      card("Receita medida", curto(A.medido), pctN(A.medido, A.contrato).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% do contrato", "", barra(pctN(A.medido, A.contrato), "#0d9488")) +
+      card("Avanço físico", fisPct == null ? "—" : fisPct.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%", "informado no Dashboard", "", barra(fisPct || 0, "#f59e0b")) +
+      "</div>";
+    h += "<div class='far'>" + A.farol.map(function (f) { var cor = "#" + CORF[f.cor]; return "<div class='fc' style='border-top-color:" + cor + "'><div class='fr'><span><i style='background:" + cor + "'></i>" + esc(f.n) + "</span><span class='" + f.tend.c + "'>" + esc(f.tend.t) + "</span></div><b style='color:" + (f.cor === "cinza" ? "#475569" : cor) + "'>" + esc(f.v) + "</b></div>"; }).join("") + "</div>";
+    var nat = Object.keys(A.nat).map(function (k) { var o = A.nat[k]; return { descricao: o.n, item: "", orc: o.prev, eac: o.real, realiz: 0, aInc: o.real }; });
+    h += "<div class='pg2'><figure><figcaption>Custo no término × Previsto por natureza</figcaption>" + svgBullet(nat, 8, 400) + "</figure>" +
+      "<figure><figcaption>Maiores desvios por item da EAP</figcaption>" + svgDesvios(folhasEAP(A.itens), 6, 400) + "</figure></div>";
+    h += "<figure class='pcs'><figcaption>Curva S — custo acumulado e receita medida</figcaption>" + svgCurva(A) + "</figure>";
+    var al = (A.alertas || []).slice().sort(function (a, b) { return Math.abs(b.valor || 0) - Math.abs(a.valor || 0); }).slice(0, 3);
+    if (al.length) h += "<div class='pal'><div class='palt'>Alertas principais (" + A.alertas.length + " no total)</div>" + al.map(function (a) { return "<div class='pai " + (a.nivel === "alto" ? "alto" : "") + "'><b>" + esc(a.titulo || "") + "</b><span>" + esc(semHtml(a.texto || "").split(/\.\s/).slice(0, 2).join(". ").slice(0, 170)) + "</span>" + (a.valor != null ? "<em>" + curto(a.valor) + "</em>" : "") + "</div>"; }).join("") + "</div>";
+    var dec = linhasTexto((A.coment || {}).decisoes);
+    if (dec.length) h += "<div class='pdc'><b>Decisões necessárias</b><ul>" + dec.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul></div>";
+    return h + "</section>";
+  }
   /* ---------------- relatorio em PDF (pagina para imprimir / salvar PDF) ---------------- */
   function relatorioHtml(A, B) {
     var caps = B.filter(function (b) { return b.t === "h1"; }).map(function (b) { return b.txt; });
@@ -19079,6 +19179,8 @@ function alApresCfg(pag){
       else if (b.t === "manchete") corpo += "<div class='man'>" + esc(b.txt) + "</div>";
       else if (b.t === "lista") corpo += "<ul class='" + (b.destaque ? "dec" : "") + "'>" + b.itens.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>";
       else if (b.t === "farol") corpo += "<div class='far'>" + b.itens.map(function (f) { var cor = "#" + CORF[f.cor]; return "<div class='fc' style='border-top-color:" + cor + "'><div class='fr'><span><i style='background:" + cor + "'></i>" + esc(f.n) + "</span><span class='" + f.tend.c + "'>" + esc(f.tend.t) + "</span></div><b style='color:" + (f.cor === "cinza" ? "#475569" : cor) + "'>" + esc(f.v) + "</b><small>" + esc(f.sub) + "</small></div>"; }).join("") + "</div>";
+      else if (b.t === "painel") corpo += painelHtml(A); // Rev115
+      else if (b.t === "svg") corpo += b.html ? "<figure><figcaption>" + esc(b.tit) + "</figcaption>" + b.html + "</figure>" : ""; // Rev115
       else if (b.t === "p") corpo += "<p>" + b.html + "</p>";
       else if (b.t === "nota") corpo += "<div class='nota'>" + b.html + "</div>";
       else if (b.t === "coment") corpo += "<div class='com'><b>💬 " + esc(b.rot) + ":</b> " + esc(b.txt) + "</div>";
@@ -19102,6 +19204,12 @@ function alApresCfg(pag){
       "figure{margin:14px 0;page-break-inside:avoid}figcaption{font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}.leg{display:flex;gap:16px;font-size:10.5px;color:#475569;margin-top:4px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}" +
       ".man{font-size:16px;font-weight:800;color:#1e3a5f;margin:4px 0 12px;line-height:1.35}ul{font-size:12.5px;line-height:1.6;margin:6px 0 10px;padding-left:20px}ul.dec{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px 8px 28px}" +
       ".far{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.fc{border:1px solid #e2e8f0;border-top:5px solid;border-radius:10px;padding:8px 10px;background:#f8fafc}.fr{display:flex;justify-content:space-between;font-size:9.5px;color:#64748b;text-transform:uppercase}.fr i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.fc b{display:block;font-size:18px;margin-top:3px}.fc small{font-size:10px;color:#475569}" +
+      ".painel{page-break-after:always}.ph{display:flex;justify-content:space-between;align-items:flex-end;background:#1e3a5f;color:#fff;border-radius:10px;padding:14px 18px;border-bottom:4px solid #fdb913}.pt{font-size:20px;font-weight:800}.po{font-size:12.5px;opacity:.85;margin-top:2px}.pd{text-align:right}.pd b{display:block;font-size:15px;color:#fdb913}.pd span{font-size:10.5px;opacity:.85}" +
+      ".pman{font-size:15px;font-weight:800;color:#1e3a5f;margin:12px 0 8px;line-height:1.35}.pq{border:1px solid #fcd34d;background:#fffbeb;color:#78350f;border-radius:8px;padding:8px 12px;font-size:11.5px;line-height:1.5;margin:8px 0}" +
+      ".pks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.pk{border:1px solid #e2e8f0;border-left:5px solid #1e3a5f;border-radius:10px;padding:9px 12px;background:#fff}.pk.ruim{border-left-color:#dc2626}.pk.bom{border-left-color:#16a34a}.pk>span{display:block;font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.3px}.pk b{display:block;font-size:20px;color:#0f172a;margin:2px 0}.pk em{display:block;font-style:normal;font-size:10.5px;color:#475569}" +
+      ".pb{height:6px;background:#e2e8f0;border-radius:6px;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;border-radius:6px}.pg2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pg2 figure{margin:8px 0}.pcs svg{max-height:190px}.pks{margin:8px 0}.pk b{font-size:18px}" +
+      ".pal{border:1px solid #fecaca;border-radius:10px;padding:8px 10px;margin-top:8px;background:#fff}.palt{font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;margin-bottom:4px}.pai{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:5px 0;border-top:1px solid #fee2e2;font-size:10.5px}.pai:first-of-type{border-top:0}.pai b{color:#0f172a}.pai span{grid-column:1;color:#475569}.pai em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;color:#dc2626;font-size:12px}" +
+      ".pdc{border:1px solid #fecaca;background:#fef2f2;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:11.5px}.pdc ul{margin:4px 0 0}.an-r{font-size:10px;color:#64748b;text-align:center}" +
       "@media print{body{background:#fff}.barra{display:none}.folha{box-shadow:none;max-width:none;padding:0}a{color:inherit}}";
     return "<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Relatório de Custos — " + esc(A.obra) + " — " + esc(A.periodo) + "</title><style>" + css + "</style></head><body>" +
       "<div class='barra'>Relatório pronto. <button onclick='window.print()'>🖨 Salvar PDF</button><span style='opacity:.8;font-size:12px'>Na janela de impressão, escolha <b>Salvar como PDF</b>.</span></div><div class='folha'>" + corpo + "</div></body></html>";
