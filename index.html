@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev112</title>
+<title>Controle de Custos de Obra — Rev113</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev112 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev113 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -22400,6 +22400,44 @@ window.addEventListener("mousedown",function(e){var tr=e.target.closest&&e.targe
 window.addEventListener("focusin",function(e){encher(e.target);},true);
 window.addEventListener("keydown",function(e){var t=e.target;if(t&&t.tagName==="SELECT")encher(t);if(!(e.ctrlKey||e.metaKey))return;if((e.key||"").toLowerCase()!=="v")return;
   var tr=document.querySelector("#razao-body tr.rz-ativa");if(tr)encherLinha(tr);},true);
+})();
+</script>
+<script id="rev113-razao-por-partes-js">
+/* Rev113: o Razao mostra as NFs aos poucos - as primeiras 300 na hora e mais 300 a cada vez que a rolagem chega
+   perto do fim (ou no botao "Mostrar mais"). Filtros, contador, totais, classificacao e atalhos continuam valendo para todas
+   as NFs; so o desenho na tela e feito por partes, porque desenhar milhares de linhas de uma vez travava o controle. */
+(function(){
+var LOTE=300,pend=[],obs=null;
+function body(){return document.getElementById("razao-body");}
+function sentinela(){return document.getElementById("rz113-mais");}
+function atualizarSentinela(){var s=sentinela(),b=body();if(!b)return;
+  if(!pend.length){if(s)s.remove();return;}
+  if(!s){s=document.createElement("tr");s.id="rz113-mais";}
+  var vis=b.querySelectorAll("tr[data-i]").length;
+  s.innerHTML="<td colspan='40' style='padding:10px 12px;text-align:center;background:#f8fafc;color:#475569;font-size:12px'>Mostrando "+vis.toLocaleString("pt-BR")+" de "+(vis+pend.length).toLocaleString("pt-BR")+" NF(s) desta lista. Role para carregar mais "+
+    "<button type='button' class='btn' style='margin-left:8px;height:26px;padding:0 10px;font-size:12px' onclick='razaoMostrarMais(true)'>Mostrar mais</button></td>";
+  b.appendChild(s);
+  if(obs){obs.disconnect();obs.observe(s);}
+}
+window.razaoMostrarMais=function(tudo){var b=body();if(!b||!pend.length)return;var s=sentinela();
+  var n=tudo===true?LOTE*3:LOTE,frag=document.createDocumentFragment();pend.splice(0,n).forEach(function(tr){frag.appendChild(tr);});
+  if(s)b.insertBefore(frag,s);else b.appendChild(frag);atualizarSentinela();};
+// mostra ate a linha indicada (atalhos, Desfazer, Enter na ultima linha visivel)
+window.razaoMostrarAte=function(i){var b=body();if(!b)return null;var k=0;
+  while(pend.length&&!b.querySelector('tr[data-i="'+i+'"]')&&k++<200)razaoMostrarMais();
+  return b.querySelector('tr[data-i="'+i+'"]');};
+if("IntersectionObserver" in window)obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)razaoMostrarMais();});},{rootMargin:"600px 0px"});
+var oRz=window.renderRazao;
+if(typeof oRz==="function")window.renderRazao=function(){
+  var x=oRz.apply(this,arguments);
+  try{var b=body();pend=[];if(!b)return x;var linhas=b.querySelectorAll(":scope > tr");
+    if(linhas.length>LOTE+50){for(var j=LOTE;j<linhas.length;j++){pend.push(linhas[j]);}pend.forEach(function(tr){tr.remove();});}
+    atualizarSentinela();
+  }catch(e){console.error("Rev113 Razao por partes:",e);}
+  return x;};
+// Enter na ultima linha visivel: carrega a proxima parte antes do atalho mover para baixo
+window.addEventListener("keydown",function(e){if(e.key!=="Enter"||!pend.length)return;var b=body();if(!b)return;
+  var at=b.querySelector("tr.rz-ativa");if(at&&at.nextElementSibling&&at.nextElementSibling.id==="rz113-mais")razaoMostrarMais();},true);
 })();
 </script>
 </body>
