@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev111</title>
+<title>Controle de Custos de Obra — Rev112</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev111 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev112 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -22374,6 +22374,32 @@ if(typeof oRz==="function")window.renderRazao=function(){
   }catch(e){console.error("Rev111 alerta Razao:",e);}
   return x;
 };
+})();
+</script>
+<script id="rev112-razao-rapido-js">
+/* Rev112: Razao rapido - cada linha da tabela de NFs nasce com a lista de classificacao "curta" (so a opcao escolhida).
+   A lista completa (~300 itens) e montada so na linha em que o usuario clica, foca (Enter) ou cola (Ctrl+V).
+   Antes, 300 NFs x 300 itens = 90 mil opcoes criadas a cada vez que o Razao abria, o que travava o controle. */
+(function(){
+var cacheItens=null,mapa=null;
+function idx(itens){if(itens!==cacheItens){cacheItens=itens;mapa={};(itens||[]).forEach(function(o){mapa[String(o.id)]=o;});}return mapa;}
+function curta(itens,sel){var m=idx(itens),o=sel?m[String(sel)]:null;return window.razaoOpcoesClassificacao(o?[o]:[],sel);}
+function comCurta(fn){return function(){var real=window.razaoOpcoesClassificacao,lc=window.__rzListaCurta;window.__rzListaCurta=true;
+  var ativo=function(itens,sel){window.razaoOpcoesClassificacao=real;try{return curta(itens,sel);}finally{window.razaoOpcoesClassificacao=ativo;}};
+  window.razaoOpcoesClassificacao=ativo;try{return fn.apply(this,arguments);}finally{window.razaoOpcoesClassificacao=real;window.__rzListaCurta=lc;}};}
+function encher(sel){
+  if(!sel||sel.tagName!=="SELECT"||sel.getAttribute("data-rz-cheia"))return;
+  if(!sel.closest("#razao-body,#rzc-body"))return;
+  var v=sel.value,itens=cacheItens||((typeof razaoItensClassificacao==="function")?razaoItensClassificacao():[]);
+  sel.innerHTML=window.razaoOpcoesClassificacao(itens,v);sel.value=v;sel.setAttribute("data-rz-cheia","1");
+}
+function encherLinha(tr){if(tr)tr.querySelectorAll("select").forEach(encher);}
+["renderRazao","renderClassificarRazao"].forEach(function(n){var o=window[n];if(typeof o==="function")window[n]=comCurta(o);});
+// Clique em qualquer ponto da linha (antes do atalho de selecao da linha), foco pelo Enter/Tab e Ctrl+V na linha ativa
+window.addEventListener("mousedown",function(e){var tr=e.target.closest&&e.target.closest("#razao-body tr[data-i],#rzc-body tr");if(tr)encherLinha(tr);},true);
+window.addEventListener("focusin",function(e){encher(e.target);},true);
+window.addEventListener("keydown",function(e){var t=e.target;if(t&&t.tagName==="SELECT")encher(t);if(!(e.ctrlKey||e.metaKey))return;if((e.key||"").toLowerCase()!=="v")return;
+  var tr=document.querySelector("#razao-body tr.rz-ativa");if(tr)encherLinha(tr);},true);
 })();
 </script>
 </body>
