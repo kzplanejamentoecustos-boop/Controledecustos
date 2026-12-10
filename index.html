@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev119</title>
+<title>Controle de Custos de Obra — Rev120</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev119 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev120 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -7370,7 +7370,9 @@ function abcItensFonte(fonte){
   var incInd=function(cat){S.indiretoData.forEach(function(it){normIndireto(it);if(it.categoria!==cat||it.composicaoPai)return;
     var q=0;meses.forEach(function(m){q+=it.qtdPorMes[m]||0;});var v=q*(it.valorUnit||0);if(!(v>0))return;
     l.push({key:"i:"+it.id,aba:abcRotuloFonte(cat),desc:it.descricao||"-",forn:it.fornecedor||"-",unit:it.valorUnit||0,qtd:q,unidade:it.unidade||"",valor:v,incorrido:inc[String(it.id)]||0,it:it});});};
-  var incMo=function(tp){moLista(tp).forEach(function(x){moNorm(tp,x);var cu=moCustoUn(tp,x),q=0;meses.forEach(function(m){q+=(x.qtdPorMes&&x.qtdPorMes[m])||0;});var v=q*cu;if(!(v>0))return;
+  /* Rev120: meses com Real do Razao entram numa linha "M.O.D/M.O.I real acumulado"; nas pessoas so os meses sem real (projetado) */
+  var incMo=function(tp){var rz=abcMoReal(tp,meses);if(rz.valor>0.004)l.push({key:tp+":real",aba:abcRotuloFonte(tp),desc:(tp==="mod"?"M.O.D":"M.O.I")+" real acumulado",forn:"Razão até "+mlbl(S.razaoRealAte),unit:rz.valor,qtd:1,unidade:"vb",valor:rz.valor,incorrido:rz.incorrido,it:null,realMO:true});
+    moLista(tp).forEach(function(x){moNorm(tp,x);var cu=moCustoUn(tp,x),q=0;meses.forEach(function(m){if(!abcMesRealMO(m))q+=(x.qtdPorMes&&x.qtdPorMes[m])||0;});var v=q*cu;if(!(v>0))return;
     l.push({key:tp+":"+x.id,aba:abcRotuloFonte(tp),desc:tp==="mod"?(x.funcao||"-"):(x.nome||x.cargo||"-"),forn:tp==="moi"?(x.cargo||"-"):"-",unit:cu,qtd:q,unidade:"pessoa-m\u00eas",valor:v,incorrido:null,it:null,desmob:!!x.desmobilizado});});};
   var lista=fonte==="total"?cfg.cats:[fonte];
   lista.forEach(function(k){if(k==="mod"||k==="moi")incMo(k);else incInd(k);});
@@ -7380,6 +7382,11 @@ function abcItensFonte(fonte){
   return {itens:l,total:tot,cfg:cfg};
 }
 function abcLista(){return abcItensFonte("total");} // compatibilidade
+// Rev120: mes com Real do Razao aplicado na mao de obra (mesma regra do Dashboard / Custo M.O.D / M.O.I)
+function abcMesRealMO(m){return typeof moRzAtivo==="function"?moRzAtivo(m):(!!S.razaoRealAte&&!!m&&m<=S.razaoRealAte);}
+function abcMoReal(tp,meses){var R=typeof moRzMapa==="function"?moRzMapa():null,v=0,inc=0,ate=abcMesIncorrido();if(!R)return {valor:0,incorrido:0};
+  (meses||mesesObra()).forEach(function(m){if(!abcMesRealMO(m))return;var x=(R[tp]&&R[tp][m])||0;v+=x;if(m<=ate)inc+=x;});
+  return {valor:Math.round(v*100)/100,incorrido:Math.round(inc*100)/100};}
 function abcSetLimite(){
   var cfg=abcCfgFonte(ABC_FONTE),a=parseFloat(document.getElementById("abc-lim-a").value),b=parseFloat(document.getElementById("abc-lim-b").value);
   if(!(a>0&&a<100)||!(b>a&&b<=100)){alert("Limites inv\u00e1lidos: A deve ser entre 1 e 99 e B maior que A (at\u00e9 100).");renderCurvaAbc();return;}
@@ -7406,11 +7413,11 @@ function renderCurvaAbc(){
     var it=x.it,cor=ABC_COR[x.classe];res[x.classe].n++;res[x.classe].v+=x.valor;totInc+=x.incorrido||0;
     var fil=it?abcFilhos(it):[],aberto=!!ABC_ABERTOS[x.key];
     var btn=fil.length?"<span onclick=\"abcToggleComp('"+String(x.key).replace(/'/g,"")+"')\" title='"+(aberto?"Recolher":"Expandir")+" composi\u00e7\u00e3o' style='cursor:pointer;display:inline-block;width:18px;height:18px;line-height:16px;text-align:center;border:1px solid #93c5fd;border-radius:4px;background:#eff6ff;color:#1d4ed8;font-weight:800;margin-right:5px'>"+(aberto?"\u2212":"+")+"</span>":"";
-    h+="<tr"+(it&&it.isComposicao?" style='background:#eff6ff'":(x.desmob?" style='opacity:.75'":""))+"><td class='tc' style='color:#64748b'>"+(i+1)+"</td><td class='tc'><span style='display:inline-block;min-width:22px;font-weight:800;border-radius:5px;padding:1px 6px;color:"+cor[0]+";background:"+cor[1]+"'>"+x.classe+"</span></td>"+
+    h+="<tr"+(x.realMO?" style='background:#ecfdf5' title='Soma das NFs de mão de obra classificadas no Razão nos meses com Real aplicado. As pessoas abaixo mostram só os meses projetados.'":it&&it.isComposicao?" style='background:#eff6ff'":(x.desmob?" style='opacity:.75'":""))+"><td class='tc' style='color:#64748b'>"+(i+1)+"</td><td class='tc'><span style='display:inline-block;min-width:22px;font-weight:800;border-radius:5px;padding:1px 6px;color:"+cor[0]+";background:"+cor[1]+"'>"+x.classe+"</span></td>"+
       (colAba?"<td style='color:#64748b;font-size:11.5px'>"+esc(x.aba)+"</td>":"")+
       "<td style='font-weight:600'>"+btn+(it&&it.isComposicao?"&#128279; ":"")+esc(x.desc)+(fil.length?" <span style='font-size:10px;color:#64748b;font-weight:400'>("+fil.length+" itens)</span>":"")+(x.desmob?" <span style='font-size:10px;color:#64748b;font-weight:400'>(desmobilizado)</span>":"")+"</td><td style='color:#64748b;white-space:normal;max-width:180px'>"+esc(x.forn)+"</td>"+
       "<td class='mono tr'>"+fmt(x.unit)+"</td><td class='mono tr'>"+fmtQtdBR(x.qtd)+"</td><td class='tc' style='color:#475569;font-weight:600'>"+esc(x.unidade||"-")+"</td><td class='mono tr' style='font-weight:700'>"+fmt(x.valor)+"</td>"+
-      (x.incorrido===null?"<td class='mono tr' style='color:#94a3b8' title='Mão de obra: o Razão não é classificado por linha'>-</td>":"<td class='mono tr' title='"+(x.valor>0?fmtPctBR(x.incorrido/x.valor*100)+"% do Valor Total":"")+"'>"+(x.incorrido?fmt(x.incorrido):"-")+"</td>")+ // Rev74
+      (x.incorrido===null?"<td class='mono tr' style='color:#94a3b8' title='Mão de obra projetada: ainda sem Real do Razão'>-</td>":"<td class='mono tr' title='"+(x.valor>0?fmtPctBR(x.incorrido/x.valor*100)+"% do Valor Total":"")+"'>"+(x.incorrido?fmt(x.incorrido):"-")+"</td>")+ // Rev74
       "<td class='mono tr'>"+fmtPctBR(x.pct)+"%</td><td class='mono tr' style='color:#475569'>"+fmtPctBR(x.acum)+"%</td></tr>";
     if(aberto)fil.forEach(function(ch){normIndireto(ch);var qv=abcQtdValor(ch);
       h+="<tr style='background:"+COR_COMP_FILHO+";font-size:12px'><td></td><td></td>"+(colAba?"<td style='color:#94a3b8;font-size:11px'>"+esc(x.aba)+"</td>":"")+
@@ -7501,10 +7508,11 @@ function abcModLista(){
   var cfg=abcModCfg(),meses=mesesObra(),l=[];
   S.modData.forEach(function(fn){
     normMod(fn);var cu=custoUnitMOD(fn),custoUn=cu.base+cu.alojVal+cu.vavrVal; // mesmo custo unitario da aba Custo M.O.D
-    var q=0;meses.forEach(function(m){q+=fn.qtdPorMes[m]||0;});
+    var q=0;meses.forEach(function(m){if(!abcMesRealMO(m))q+=fn.qtdPorMes[m]||0;}); // Rev120: so meses sem Real do Razao
     var v=q*custoUn;if(!(v>0))return;
     l.push({fn:fn,custoUn:custoUn,qtd:q,valor:v});
   });
+  var rz=abcMoReal("mod",meses);if(rz.valor>0.004)l.push({fn:{funcao:"M.O.D real acumulado (Razão até "+mlbl(S.razaoRealAte)+")",salario:null},custoUn:rz.valor,qtd:1,valor:rz.valor,realMO:true});
   l.sort(function(a,b){return b.valor-a.valor;});
   var tot=0;l.forEach(function(x){tot+=x.valor;});
   var acum=0;l.forEach(function(x){var ant=tot>0?acum/tot*100:0;acum+=x.valor;x.pct=tot>0?x.valor/tot*100:0;x.acum=tot>0?acum/tot*100:0;x.classe=ant<cfg.limA?"A":(ant<cfg.limB?"B":"C");});
@@ -7522,8 +7530,8 @@ function renderCurvaAbcMod(){
   var h="",res={A:{n:0,v:0},B:{n:0,v:0},C:{n:0,v:0}};
   r.itens.forEach(function(x,i){
     var fn=x.fn,cor=ABC_COR[x.classe];res[x.classe].n++;res[x.classe].v+=x.valor;
-    h+="<tr"+(fn.desmobilizado?" style='opacity:.75' title='Desmobilizado'":"")+"><td class='tc' style='color:#94a3b8'>"+(i+1)+"</td><td class='tc'><span style='display:inline-block;min-width:22px;font-weight:800;border-radius:5px;padding:1px 6px;color:"+cor[0]+";background:"+cor[1]+"'>"+x.classe+"</span></td>"+
-      "<td style='font-weight:600'>"+esc(fn.funcao||"-")+(fn.desmobilizado?" <span style='font-size:10px;color:#64748b;font-weight:400'>(desmobilizado)</span>":"")+"</td><td class='mono tr'>"+fmt(fn.salario||0)+"</td>"+
+    h+="<tr"+(x.realMO?" style='background:#ecfdf5' title='Soma das NFs de M.O.D classificadas no Razão nos meses com Real aplicado. As funções abaixo mostram só os meses projetados.'":fn.desmobilizado?" style='opacity:.75' title='Desmobilizado'":"")+"><td class='tc' style='color:#94a3b8'>"+(i+1)+"</td><td class='tc'><span style='display:inline-block;min-width:22px;font-weight:800;border-radius:5px;padding:1px 6px;color:"+cor[0]+";background:"+cor[1]+"'>"+x.classe+"</span></td>"+
+      "<td style='font-weight:600'>"+esc(fn.funcao||"-")+(fn.desmobilizado?" <span style='font-size:10px;color:#64748b;font-weight:400'>(desmobilizado)</span>":"")+"</td><td class='mono tr'>"+(x.realMO?"-":fmt(fn.salario||0))+"</td>"+
       "<td class='mono tr'>"+fmt(x.custoUn)+"</td><td class='mono tr'>"+fmtQtdBR(x.qtd)+"</td><td class='mono tr' style='font-weight:700'>"+fmt(x.valor)+"</td>"+
       "<td class='mono tr'>"+fmtPctBR(x.pct)+"%</td><td class='mono tr' style='color:#475569'>"+fmtPctBR(x.acum)+"%</td></tr>";
   });
