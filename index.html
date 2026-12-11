@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev121</title>
+<title>Controle de Custos de Obra — Rev122</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev121 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev122 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8540,7 +8540,9 @@ function saldoColSomarComposicoes(cat,val){
   S.indiretoData.forEach(function(cp){
     if(!cp.isComposicao||cp.categoria!==cat)return;var t=0,tem=false;
     S.indiretoData.forEach(function(x){if(x.composicaoPai===cp.compId&&val[x.id]){tem=true;t+=saldoColTravado(val[x.id]);}});
-    if(tem){t=Math.round(t*100)/100;val[cp.id]={qtdTotal:Math.round(t/(cp.valorUnit||1)*10000)/10000,total:t};}
+    if(!tem)return;
+    if(val[cp.id]&&val[cp.id].herdadoDe)return; // Rev122: contrato herdado da coluna anterior (Rev110) nao e trocado pela soma dos previstos
+    t=Math.round(t*100)/100;val[cp.id]=Object.assign({},val[cp.id]||{},{qtdTotal:Math.round(t/(cp.valorUnit||1)*10000)/10000,total:t}); // Rev122: mantem os demais campos da linha
   });
 }
 // Rev105: colunas ja coladas antes da Rev104 nao tinham os itens de composicao. O Atualizar completa SO os itens sem
@@ -8548,7 +8550,9 @@ function saldoColSomarComposicoes(cat,val){
 function saldoColCompletarItens(cat){
   var nomes=[];
   saldoColLista(cat).forEach(function(c){
-    if(!c.valores||!c.coladoEm)return;var novos=0,meses=mesesObra();
+    if(!c.valores||!c.coladoEm)return;
+    if(c.congeladoEm)return; // Rev122: coluna congelada (cadeado fechado ou mes fechado) nao muda; antes o Atualizar refazia a linha da composicao e o A distribuir dela
+    var novos=0,meses=mesesObra();
     S.indiretoData.forEach(function(cp){
       if(!cp.isComposicao||cp.categoria!==cat)return;
       S.indiretoData.forEach(function(x){if(x.composicaoPai===cp.compId&&!c.valores[x.id]){c.valores[x.id]=saldoColPrevistoItem(x,meses);novos++;}});
@@ -9020,8 +9024,9 @@ async function equipComposicaoIniciar(fornecedor,chave,categoria){
   if(idxs.length<2)return;
   if(!await confirmarApp("Compilar "+idxs.length+" item(ns) de \""+fornecedor+"\" em uma composição?\n\nA linha da composição passa a ser a soma automática dos itens de baixo (Previsto e Real). Os itens continuam existindo e podem ser editados clicando no botão de alterar composição.\n\nIsso pode ser desfeito depois."))return;
   var compId="comp-"+Date.now()+"-"+Math.floor(Math.random()*1000);
-  idxs.forEach(function(i){S.indiretoData[i].composicaoPai=compId;});
+  // Rev122: pergunta o modo ANTES de ligar os itens; se cancelar, nada muda (antes os itens ficavam presos a uma composicao inexistente e sumiam)
   var modoCl=await escolherModoClassifApp("Composição - "+fornecedor);if(!modoCl)return; // Rev111
+  idxs.forEach(function(i){S.indiretoData[i].composicaoPai=compId;});
   S.indiretoData.push({categoria:categoria,isComposicao:true,compId:compId,pedido:"",fornecedor:fornecedor,descricao:"Composição - "+fornecedor,valorUnit:1,itemEAP:chave,qtdPorMes:{},qtdPrevistoPorMes:{},classifModo:modoCl});
   recalcularComposicaoMacro(compId);
   renderTodasCategoriasIndireto();
@@ -13809,7 +13814,7 @@ document.addEventListener('keydown',function(e){
 function razaoAplicarColunasOcultas(){document.querySelectorAll('[data-rcol]').forEach(function(el){el.classList.remove('razao-col-hidden');});var a=(window.S&&Array.isArray(S.razaoColunasOcultas))?S.razaoColunasOcultas:[];a.forEach(function(k){document.querySelectorAll('[data-rcol="'+k+'"]').forEach(function(el){el.classList.add('razao-col-hidden');});});}
 window.razaoAbrirFiltro=function(ev,k){ev.stopPropagation();var p=document.getElementById('razao-filter-pop'),c=COLS.find(function(x){return x.k===k;})||{k:'__classif',l:'Classificação'},vals=Array.from(new Set(dados().filter(function(r){return passa(r,k);}).map(function(r){return rzVal(r,k);}))).sort(function(a,b){return a.localeCompare(b,'pt-BR',{numeric:true});}),sel=filtros[k]?new Set(filtros[k]):new Set(vals);p.dataset.col=k;p._vals=vals;p._sel=sel;p.innerHTML='<b>Filtrar: '+c.l+'</b><input type="text" placeholder="Pesquisar..." oninput="razaoPesquisarOpcoes(this.value)"><label style="font-size:12px"><input id="razao-todos" type="checkbox" '+(sel.size===vals.length?'checked':'')+' onchange="razaoMarcarTodos(this.checked)"> Selecionar tudo</label><div id="razao-filter-list" class="razao-filter-list"></div><div class="razao-filter-actions"><button class="btn b-sm" onclick="razaoLimparColuna()">Limpar</button><button class="btn b-pri b-sm" onclick="razaoAplicarFiltro()">Aplicar</button></div>';var r=ev.currentTarget.getBoundingClientRect();p.style.display='block';p.style.left=Math.min(r.left,innerWidth-295)+'px';p.style.top=Math.min(r.bottom+4,innerHeight-435)+'px';razaoPesquisarOpcoes('');};
 /* Rev80: a pesquisa do filtro vale como no Excel - Aplicar filtra so os itens encontrados e marcados; Selecionar tudo age so sobre eles */function rzVisiveis(p){var q=p._q||'';return p._vals.filter(function(v){return !q||norm(v).includes(q);});}window.razaoPesquisarOpcoes=function(q){var p=document.getElementById('razao-filter-pop'),l=document.getElementById('razao-filter-list');p._qRaw=q||'';q=norm(q);p._q=q;var visV=rzVisiveis(p);var tg=document.getElementById('razao-todos');if(tg)tg.checked=visV.length>0&&visV.every(function(v){return p._sel.has(v);});l.innerHTML=visV.map(function(v){return '<label><input type="checkbox" '+(p._sel.has(v)?'checked':'')+' data-v="'+esc(v)+'" onchange="razaoToggleValor(this)"><span>'+(v?esc(v):(p.dataset.col==='__classif'?'<b style="color:#b45309">(Não classificados)</b>':'(Vazios)'))+'</span></label>';}).join('');};
-window.razaoToggleValor=function(e){var p=document.getElementById('razao-filter-pop'),v=e.getAttribute('data-v');e.checked?p._sel.add(v):p._sel.delete(v);};window.razaoMarcarTodos=function(on){var p=document.getElementById('razao-filter-pop');rzVisiveis(p).forEach(function(v){on?p._sel.add(v):p._sel.delete(v);});razaoPesquisarOpcoes(p._qRaw||'');};window.razaoAplicarFiltro=function(){var p=document.getElementById('razao-filter-pop'),k=p.dataset.col,sel=p._q?new Set(rzVisiveis(p).filter(function(v){return p._sel.has(v);})):new Set(p._sel);if(!sel.size){rzAviso('Marque pelo menos um item para filtrar.','#b45309');return;}sel.size===p._vals.length?delete filtros[k]:filtros[k]=sel;p.style.display='none';renderRazao();};window.razaoLimparColuna=function(){var p=document.getElementById('razao-filter-pop');delete filtros[p.dataset.col];p.style.display='none';renderRazao();};window.razaoLimparFiltros=function(){filtros={};document.getElementById('razao-filter-pop').style.display='none';renderRazao();};window.razaoAtualizarContador=function(nVis){var el=document.getElementById('razao-cnt');if(!el)return;var all=dados();if(nVis==null)nVis=document.querySelectorAll('#razao-body tr[data-i]').length;var nCl=all.filter(function(r){return !!r.classificacaoRazaoId;}).length;el.textContent='('+nVis+' de '+all.length+' registro(s) · '+nCl+' classificadas, '+(all.length-nCl)+' pendentes · '+razaoMemoriaQtd()+' na memória)';el.title='Memória permanente: classificações guardadas que voltam sozinhas nas próximas importações, mesmo depois de excluir os dados do Razão.';};window.razaoFiltrarPendentes=function(){filtros={__classif:new Set([''])};var p=document.getElementById('razao-filter-pop');if(p)p.style.display='none';renderRazao();};window.razaoLimparDados=async function(){if(await confirmarApp('Deseja excluir todos os dados importados do Razão?\n\nAs classificações continuam memorizadas ('+razaoMemoriaQtd()+') e voltam sozinhas na próxima importação.')){razaoMemoriaSync();S.razaoDados=[];S.razaoArquivoNome='';filtros={};renderRazao();}};
+window.razaoToggleValor=function(e){var p=document.getElementById('razao-filter-pop'),v=e.getAttribute('data-v');e.checked?p._sel.add(v):p._sel.delete(v);};window.razaoMarcarTodos=function(on){var p=document.getElementById('razao-filter-pop');rzVisiveis(p).forEach(function(v){on?p._sel.add(v):p._sel.delete(v);});razaoPesquisarOpcoes(p._qRaw||'');};window.razaoAplicarFiltro=function(){var p=document.getElementById('razao-filter-pop'),k=p.dataset.col,sel=p._q?new Set(rzVisiveis(p).filter(function(v){return p._sel.has(v);})):new Set(p._sel);if(!sel.size){rzAviso('Marque pelo menos um item para filtrar.','#b45309');return;}sel.size===p._vals.length?delete filtros[k]:filtros[k]=sel;p.style.display='none';renderRazao();};window.razaoLimparColuna=function(){var p=document.getElementById('razao-filter-pop');delete filtros[p.dataset.col];p.style.display='none';renderRazao();};window.razaoLimparFiltros=function(){filtros={};document.getElementById('razao-filter-pop').style.display='none';renderRazao();};window.razaoAtualizarContador=function(nVis){var el=document.getElementById('razao-cnt');if(!el)return;var all=dados();if(nVis==null)nVis=(typeof window.razaoLinhasI==='function')?window.razaoLinhasI().length:document.querySelectorAll('#razao-body tr[data-i]').length; /* Rev122: conta tambem as NFs ainda nao desenhadas (Rev113) */var nCl=all.filter(function(r){return !!r.classificacaoRazaoId;}).length;el.textContent='('+nVis+' de '+all.length+' registro(s) · '+nCl+' classificadas, '+(all.length-nCl)+' pendentes · '+razaoMemoriaQtd()+' na memória)';el.title='Memória permanente: classificações guardadas que voltam sozinhas nas próximas importações, mesmo depois de excluir os dados do Razão.';};window.razaoFiltrarPendentes=function(){filtros={__classif:new Set([''])};var p=document.getElementById('razao-filter-pop');if(p)p.style.display='none';renderRazao();};window.razaoLimparDados=async function(){if(await confirmarApp('Deseja excluir todos os dados importados do Razão?\n\nAs classificações continuam memorizadas ('+razaoMemoriaQtd()+') e voltam sozinhas na próxima importação.')){razaoMemoriaSync();S.razaoDados=[];S.razaoArquivoNome='';filtros={};renderRazao();}};
 document.addEventListener('click',function(e){var p=document.getElementById('razao-filter-pop');if(p&&p.style.display!=='none'&&!p.contains(e.target))p.style.display='none';});
 var inp=document.getElementById('inp-razao');if(inp)inp.addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});var ws=wb.Sheets['Documentos']||wb.Sheets[wb.SheetNames[0]],m=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});var hi=-1;for(var z=0;z<Math.min(m.length,30);z++){var ns=m[z].map(norm);if(ns.indexOf('competencia')>=0&&ns.indexOf('natureza')>=0&&ns.indexOf('gerador')>=0&&ns.indexOf('historico')>=0){hi=z;break;}}if(hi<0)throw new Error('Não encontrei o cabeçalho do relatório.');var cab=m[hi],idx={documento:cabIdx(cab,'Documento'),competencia:cabIdx(cab,'Competência'),natureza:cabIdx(cab,'Natureza'),gerador:cabIdx(cab,'Gerador'),valor:cabIdx(cab,'Valor'),historico:cabIdx(cab,'Histórico'),centroCusto:cabIdx(cab,'Centro de custo')};var falt=Object.keys(idx).filter(function(k){return idx[k]<0;});if(falt.length)throw new Error('Colunas não encontradas: '+falt.join(', '));var iConta=cabIdx(cab,'Conta'),iEntrada=cabIdx(cab,'Data de entrada');
 /* Rev68: ignora a linha "Soma:" do rodape (so tem valor, sem competencia/natureza/gerador) e guarda Conta e Data de entrada */
@@ -13897,7 +13902,7 @@ window.razaoSugestaoHtml=function(){return '';}; /* sem dica por linha: a classi
 /* ===== Classificar automaticamente: monta a lista do que seria classificado e so grava o que for aprovado ===== */
 var LOTE=null; // {itens:[{i,id,conf,motivo,exemplo,alternativa}], anterior:[{i,id,txt}]}
 function linhasAlvo(){ // notas pendentes que estao na tela (respeita os filtros da aba)
-  return Array.from(document.querySelectorAll('#razao-body tr[data-i]')).map(function(tr){return +tr.getAttribute('data-i');})
+  return ((typeof window.razaoLinhasI==='function')?window.razaoLinhasI():Array.from(document.querySelectorAll('#razao-body tr[data-i]')).map(function(tr){return +tr.getAttribute('data-i');})) /* Rev122: todas as NFs da lista filtrada, nao so as 300 desenhadas */
     .filter(function(i){var r=S.razaoDados[i];return r&&!r.classificacaoRazaoId;});
 }
 function fecharRevisao(){var m=document.getElementById('rzr-modal');if(m)m.remove();}
@@ -22604,6 +22609,8 @@ window.addEventListener("keydown",function(e){var t=e.target;if(t&&t.tagName==="
    as NFs; so o desenho na tela e feito por partes, porque desenhar milhares de linhas de uma vez travava o controle. */
 (function(){
 var LOTE=300,pend=[],obs=null;
+// Rev122: indices de TODAS as NFs da lista filtrada (desenhadas + ainda nao desenhadas), na ordem da tela
+window.razaoLinhasI=function(){var b=document.getElementById("razao-body"),a=[];if(b)b.querySelectorAll("tr[data-i]").forEach(function(tr){a.push(+tr.getAttribute("data-i"));});pend.forEach(function(tr){var v=tr.getAttribute&&tr.getAttribute("data-i");if(v!==null&&v!==undefined)a.push(+v);});return a;};
 function body(){return document.getElementById("razao-body");}
 function sentinela(){return document.getElementById("rz113-mais");}
 function atualizarSentinela(){var s=sentinela(),b=body();if(!b)return;
