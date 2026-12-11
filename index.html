@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev122</title>
+<title>Controle de Custos de Obra — Rev123</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev122 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev123 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -2804,6 +2804,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <p class="em3-sec" style="margin-top:14px" title="Os adicionais s&atilde;o aplicados s&oacute; sobre o regime CLT">&#10133; Adicionais <span style="font-weight:400;color:#94a3b8">(s&oacute; CLT)</span></p>
       <div class="mx-ads">
           <label class="mx-ad" title="Insalubridade (% sobre o sal&aacute;rio; padr&atilde;o 25%)"><input type="checkbox" id="em2-insal-ativo" onchange="aplicarPercPadrao(this,'em2-insal-perc',25)"><span>Insalubridade</span><input type="number" step="0.01" id="em2-insal-perc" placeholder="% sal&aacute;rio"></label>
+          <label class="mx-ad" title="Adicional de transfer&ecirc;ncia (% sobre o sal&aacute;rio)"><input type="checkbox" id="em2-transf-ativo"><span>Transfer&ecirc;ncia</span><input type="number" step="0.01" id="em2-transf-perc" placeholder="% sal&aacute;rio"></label><!-- Rev123 -->
           <label class="mx-ad" title="Adicional noturno (% sobre o sal&aacute;rio; padr&atilde;o 20%)"><input type="checkbox" id="em2-noturno-ativo" onchange="aplicarPercPadrao(this,'em2-noturno-perc',20)"><span>Noturno</span><input type="number" step="0.01" id="em2-noturno-perc" placeholder="% sal&aacute;rio"></label>
           <label class="mx-ad" title="Quantidade de horas por m&ecirc;s com adicional de 70%"><span style="margin-left:22px">Hora adic. 70%</span><input type="number" step="0.01" id="em2-hora70" placeholder="h/m&ecirc;s"></label>
           <label class="mx-ad" title="Quantidade de horas por m&ecirc;s com adicional de 100%"><span style="margin-left:22px">Hora adic. 100%</span><input type="number" step="0.01" id="em2-hora100" placeholder="h/m&ecirc;s"></label>
@@ -3851,6 +3852,7 @@ function custoUnit(sal,regime,tipo,alojado){var cat=tipo==="MOI"?"moi":"mod",heV
 function normMod(fn){
   if(!fn.id)fn.id=gerarId("mod");
   if(!fn.insalubridade)fn.insalubridade={ativo:false,percentual:0};
+  if(!fn.transferencia)fn.transferencia={ativo:false,percentual:0}; // Rev123: adicional de transferencia tambem na M.O.D.
   if(!fn.noturno)fn.noturno={ativo:false,percentual:0};
   if(fn.alojado===undefined)fn.alojado=false;
   if(!fn.alojamento)fn.alojamento=fn.alojado?"Familiar":"N/A"; // migracao: dado antigo (so sim/nao) vira "Familiar" por padrao
@@ -4109,7 +4111,7 @@ function alojValidarSelecao(prefix){
   }
   return true;
 }
-// Custo unitario MOD com adicionais (Insalubridade/Noturno)
+// Custo unitario MOD com adicionais (Insalubridade/Transferencia/Noturno) - Rev123: Transferencia
 function custoUnitMOD(fn){
   normMod(fn);
   var exN=heExtraNoturno(fn)/100; // Rev42: trabalho noturno (+20 p.p. em toda HE)
@@ -4123,6 +4125,7 @@ function custoUnitMOD(fn){
   var adicionais=0,adicSal=0;
   if(fn.regime==="CLT"){
     if(fn.insalubridade.ativo)adicSal+=fn.salario*(parseFloat(fn.insalubridade.percentual)||0)/100;
+    if(fn.transferencia.ativo)adicSal+=fn.salario*(parseFloat(fn.transferencia.percentual)||0)/100; // Rev123
     if(fn.noturno.ativo)adicSal+=fn.salario*(parseFloat(fn.noturno.percentual)||0)/100;
   }
   var baseEncargos=fn.salario+adicSal+heVal+hAdc70Val+hAdc100Val;
@@ -4659,7 +4662,7 @@ function abrirCalcMod(idx){
   var passo=2;
   if(fn.regime==="CLT"){
     // Rev40: encargos sobre Salario + adicionais (Insalubridade/Noturno)
-    var adicSalMod=(fn.insalubridade.ativo?fn.salario*(parseFloat(fn.insalubridade.percentual)||0)/100:0)+(fn.noturno.ativo?fn.salario*(parseFloat(fn.noturno.percentual)||0)/100:0);
+    var adicSalMod=(fn.insalubridade.ativo?fn.salario*(parseFloat(fn.insalubridade.percentual)||0)/100:0)+(fn.transferencia.ativo?fn.salario*(parseFloat(fn.transferencia.percentual)||0)/100:0)+(fn.noturno.ativo?fn.salario*(parseFloat(fn.noturno.percentual)||0)/100:0);
     var baseEncMod=cu.baseEncargos; // Rev41: Salario + Adicionais + HE
     var encVal=baseEncMod*(getFENCAtual()-1);
     h+=calcLinha("Encargos ("+((getFENCAtual()-1)*100).toFixed(2)+"%) s/ Sal\u00e1rio + Adicionais + HE ("+fmt(baseEncMod)+")",fmt(encVal));
@@ -4674,6 +4677,7 @@ function abrirCalcMod(idx){
     h+=calcSecHeader(passo+". Adicionais Individuais");passo++;
     var temAdic=false;
     if(fn.insalubridade.ativo){h+=calcLinha("Insalubridade ("+fn.insalubridade.percentual+"%)",fmt(fn.salario*(parseFloat(fn.insalubridade.percentual)||0)/100));temAdic=true;}
+    if(fn.transferencia.ativo){h+=calcLinha("Transferência ("+fn.transferencia.percentual+"%)",fmt(fn.salario*(parseFloat(fn.transferencia.percentual)||0)/100));temAdic=true;} // Rev123
     if(fn.noturno.ativo){h+=calcLinha("Noturno ("+fn.noturno.percentual+"%)",fmt(fn.salario*(parseFloat(fn.noturno.percentual)||0)/100));temAdic=true;}
     if(ehHorista&&(parseFloat(fn.horaAdc70)||0)>0){h+=calcLinha("Hora Adicional "+(70+heNotMemo)+"% ("+fn.horaAdc70+"h x "+fmt(vh)+" x "+(1.70+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc70Val));temAdic=true;}
     if(ehHorista&&(parseFloat(fn.horaAdc100)||0)>0){h+=calcLinha("Hora Adicional "+(100+heNotMemo)+"% ("+fn.horaAdc100+"h x "+fmt(vh)+" x "+(2.00+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc100Val));temAdic=true;}
@@ -4957,6 +4961,13 @@ function calcTotalTransferenciaObra(){
     var valorMes=p.salario*(parseFloat(p.transferencia.percentual)||0)/100*getFENCAtual()*fm; // Rev40: com encargos
     meses.forEach(function(m){var q=p.qtdPorMes[m]||0;total+=q*valorMes;});
   }
+  // Rev123: a M.O.D. tambem tem adicional de transferencia (mesma conta: salario x % x encargos x coeficientes)
+  for(var j=0;j<S.modData.length;j++){
+    var fn=S.modData[j];normMod(fn);
+    if(fn.regime!=="CLT"||!fn.transferencia.ativo)continue;
+    var vMes=fn.salario*(parseFloat(fn.transferencia.percentual)||0)/100*getFENCAtual()*fm;
+    meses.forEach(function(m){var q=fn.qtdPorMes[m]||0;total+=q*vMes;});
+  }
   return total;
 }
 function calcTotalAlimentacaoObra(){
@@ -5167,7 +5178,7 @@ function renderResumoMOCards(){
     card("pu","Custo Total M.O.I",fmt(totMoi),"Salario+Encargos+Insalub.+Transf.+Noturno+HE")+
     card("or","Alojamento - Moradia (MOD+MOI)",fmt(totMoradia),"já incluso nos totais acima")+
     card("gr","Alimentação (Alim.Alojado+VA/VR)",fmt(totAlim),alimCobreVavr()?"contado no Custo Indireto (só visualização nas pessoas)":(alimCobreAlojado()?"alim. alojada no Custo Indireto; VA/VR segue nas pessoas":"MOD+MOI, já incluso acima"))+
-    card("ye","Transferência (MOI)",fmt(totTransf),"já incluso no total M.O.I")+
+    card("ye","Transferência (M.O.D + M.O.I)",fmt(totTransf),"já incluso nos totais M.O.D e M.O.I") /* Rev123 */+
     card("re","Custo Total (MOD+MOI)",fmt(totGeral),meses.length+" meses de obra");
   // Mantem o item 001.003.001 e 001.003.002 da EAP sincronizados, mesmo se o Coletor Total nao estiver aberto
   // 001.003.001 vinculado apenas aos cards "Custo Total M.O.D" + "Custo Total M.O.I" (nao usa a soma dos 5 cards)
@@ -5541,6 +5552,7 @@ function novaFuncaoMod(){
   document.getElementById("em2-insal-ativo").checked=false;
   document.getElementById("em2-insal-perc").value=0;
   document.getElementById("em2-noturno-ativo").checked=false;
+  document.getElementById("em2-transf-ativo").checked=false;document.getElementById("em2-transf-perc").value=0; // Rev123
   document.getElementById("em2-trabnot").checked=false; // Rev42
   document.getElementById("em2-noturno-perc").value=0;
   document.getElementById("em2-hora70").value=0;
@@ -5589,6 +5601,7 @@ function abrirEditMod(idx){
   document.getElementById("em2-insal-ativo").checked=fn.insalubridade.ativo;
   document.getElementById("em2-insal-perc").value=fn.insalubridade.percentual||0;
   document.getElementById("em2-noturno-ativo").checked=fn.noturno.ativo;
+  document.getElementById("em2-transf-ativo").checked=fn.transferencia.ativo;document.getElementById("em2-transf-perc").value=fn.transferencia.percentual||0; // Rev123
   document.getElementById("em2-trabnot").checked=!!fn.trabNoturno; // Rev42
   document.getElementById("em2-noturno-perc").value=fn.noturno.percentual||0;
   document.getElementById("em2-hora70").value=fn.horaAdc70||0;
@@ -5662,6 +5675,7 @@ function salvarEditMod(){
   fn.insalubridade={ativo:document.getElementById("em2-insal-ativo").checked,percentual:parseFloat(document.getElementById("em2-insal-perc").value)||0};
   fn.trabNoturno=document.getElementById("em2-trabnot").checked; // Rev42
   fn.noturno={ativo:document.getElementById("em2-noturno-ativo").checked,percentual:parseFloat(document.getElementById("em2-noturno-perc").value)||0};
+  fn.transferencia={ativo:document.getElementById("em2-transf-ativo").checked,percentual:parseFloat(document.getElementById("em2-transf-perc").value)||0}; // Rev123
   fn.horaAdc70=parseFloat(document.getElementById("em2-hora70").value)||0;
   fn.horaAdc100=parseFloat(document.getElementById("em2-hora100").value)||0;
   fn.alojamento=document.getElementById("em2-alojamento").value;
@@ -5728,7 +5742,7 @@ async function exportarModeloModExcel(comDados){
     await carregarExcelJS();
     var wb=new ExcelJS.Workbook();wb.creator="Controle de Custos de Obra";wb.created=new Date();
     var ws=wb.addWorksheet("Modelo M.O.D.",{views:[{state:"frozen",xSplit:1,ySplit:1}]});
-    var cab=[["Função",32],["Salário (R$)",15],["Regime",10],["Tipo de Hora",14],["Alojamento",14],["Moradia customizada (R$)",22],["Insalubridade (%)",16],["Adicional Noturno (%)",20],["Hora Adicional 70% (h/mês)",24],["Hora Adicional 100% (h/mês)",25],["Desmobilizado",15]];
+    var cab=[["Função",32],["Salário (R$)",15],["Regime",10],["Tipo de Hora",14],["Alojamento",14],["Moradia customizada (R$)",22],["Insalubridade (%)",16],["Adicional de Transferência (%)",24],["Adicional Noturno (%)",20],["Hora Adicional 70% (h/mês)",24],["Hora Adicional 100% (h/mês)",25],["Desmobilizado",15]];
     var NFIX=cab.length,linhaCab=[];
     cab.forEach(function(x,i){linhaCab.push(x[0]);ws.getColumn(i+1).width=x[1];});
     meses.forEach(function(m,i){var p=m.split("-");linhaCab.push(p[1]+"/"+p[0]);ws.getColumn(NFIX+i+1).width=9;});
@@ -5744,7 +5758,7 @@ async function exportarModeloModExcel(comDados){
         normMod(fn);
         var linha=[fn.funcao,fn.salario,fn.regime,fn.regime==="CLT"?(fn.tipoHora==="mensalista"?"Mensalista":"Horista"):"",nomeAloj[fn.alojamento]||"N/A",
           (fn.moradiaCustom&&fn.moradiaCustom.ativo&&fn.moradiaCustom.valor>0)?fn.moradiaCustom.valor:"",
-          fn.insalubridade.ativo?fn.insalubridade.percentual:"",fn.noturno.ativo?fn.noturno.percentual:"",
+          fn.insalubridade.ativo?fn.insalubridade.percentual:"",fn.transferencia.ativo?fn.transferencia.percentual:"",fn.noturno.ativo?fn.noturno.percentual:"",
           fn.horaAdc70||"",fn.horaAdc100||"",fn.desmobilizado?"Sim":"Não"];
         meses.forEach(function(m){linha.push(fn.qtdPorMes[m]||"");});
         ws.addRow(linha);
@@ -5812,6 +5826,7 @@ function analisarPlanilhaModExterno(arr){
     else if(/^alojamento/.test(n))mapa.alojamento=ci;
     else if(/^moradia/.test(n))mapa.moradia=ci;
     else if(/^insalubridade/.test(n))mapa.insal=ci;
+    else if(n.indexOf("transfer")>=0)mapa.transf=ci; // Rev123
     else if(n.indexOf("noturno")>=0)mapa.noturno=ci;
     else if(/^hora/.test(n)&&/\b70\b/.test(n))mapa.h70=ci;
     else if(/^hora/.test(n)&&/\b100\b/.test(n))mapa.h100=ci;
@@ -5850,6 +5865,8 @@ function analisarPlanilhaModExterno(arr){
     var ins=modLerNum(cel(row,mapa.insal)),not=modLerNum(cel(row,mapa.noturno));
     if(ins!==undefined){if(isNaN(ins)||ins<0||ins>100){res.erros.push("Linha "+L+" ("+funcao+"): Insalubridade (%) inválida (0 a 100).");continue;}d.insalubridade={ativo:ins>0,percentual:ins};}
     if(not!==undefined){if(isNaN(not)||not<0||not>100){res.erros.push("Linha "+L+" ("+funcao+"): Adicional Noturno (%) inválido (0 a 100).");continue;}d.noturno={ativo:not>0,percentual:not};}
+    var trf=modLerNum(cel(row,mapa.transf)); // Rev123
+    if(trf!==undefined){if(isNaN(trf)||trf<0||trf>100){res.erros.push("Linha "+L+" ("+funcao+"): Adicional de Transferência (%) inválido (0 a 100).");continue;}d.transferencia={ativo:trf>0,percentual:trf};}
     var h70=modLerNum(cel(row,mapa.h70)),h100=modLerNum(cel(row,mapa.h100));
     if(h70!==undefined){if(isNaN(h70)||h70<0){res.erros.push("Linha "+L+" ("+funcao+"): Hora Adicional 70% inválida.");continue;}d.horaAdc70=h70;}
     if(h100!==undefined){if(isNaN(h100)||h100<0){res.erros.push("Linha "+L+" ("+funcao+"): Hora Adicional 100% inválida.");continue;}d.horaAdc100=h100;}
@@ -5933,7 +5950,7 @@ function confirmarImportModExterno(){
     if(!fn){fn={qtdPorMes:{}};S.modData.push(fn);novas++;}else atualizadas++;
     normMod(fn);
     var d=op.dados,antesDesmob=!!fn.desmobilizado;
-    ["funcao","salario","regime","tipoHora","alojamento","moradiaCustom","insalubridade","noturno","horaAdc70","horaAdc100","desmobilizado"].forEach(function(k){if(d[k]!==undefined)fn[k]=d[k];});
+    ["funcao","salario","regime","tipoHora","alojamento","moradiaCustom","insalubridade","transferencia","noturno","horaAdc70","horaAdc100","desmobilizado"].forEach(function(k){if(d[k]!==undefined)fn[k]=d[k];});
     if(!fn.regime)fn.regime="CLT";
     Object.keys(d.meses).forEach(function(m){if(d.meses[m]>0)fn.qtdPorMes[m]=d.meses[m];else delete fn.qtdPorMes[m];});
     normMod(fn);
@@ -6011,7 +6028,7 @@ function renderCustoModMatrix(){
   var th1="<tr style='color:#fff'>";
   th1+="<th rowspan='2' style='position:sticky;left:0;z-index:11;background:"+PAL.base+";min-width:160px'>Função"+avModFunc+"</th>";
   th1+="<th rowspan='2' style='position:sticky;left:160px;z-index:11;background:"+PAL.base+";min-width:90px;text-align:right;border-right:2px solid #4a7fb5'>Salário</th>";
-  th1+="<th rowspan='2' style='min-width:70px;background:#475569'>Regime</th><th rowspan='2' style='min-width:70px;text-align:right;background:#475569'>Encargos</th><th rowspan='2' style='min-width:70px;background:#475569'>Insalub.</th><th rowspan='2' style='min-width:70px;background:#475569'>Noturno</th><th rowspan='2' style='min-width:80px;text-align:right;background:#475569'>VA/VR"+avModVavr+"</th>"+["semana","fimSemana"].map(function(dia,di){var lbl=dia==="semana"?"HE Semana":"HE Fim de Semana"; /* Rev70: varia por Funcao - EAP */return "<th rowspan='2' style='min-width:110px;text-align:right;background:#475569"+(di===1?";border-right:2px solid #4a7fb5":"")+"' title='Horas configuradas na aba Eng.Custos para esta faixa'>"+lbl+"</th>";}).join("");
+  th1+="<th rowspan='2' style='min-width:70px;background:#475569'>Regime</th><th rowspan='2' style='min-width:70px;text-align:right;background:#475569'>Encargos</th><th rowspan='2' style='min-width:70px;background:#475569'>Insalub.</th><th rowspan='2' style='min-width:70px;background:#475569'>Transf.</th><th rowspan='2' style='min-width:70px;background:#475569'>Noturno</th><th rowspan='2' style='min-width:80px;text-align:right;background:#475569'>VA/VR"+avModVavr+"</th>"+["semana","fimSemana"].map(function(dia,di){var lbl=dia==="semana"?"HE Semana":"HE Fim de Semana"; /* Rev70: varia por Funcao - EAP */return "<th rowspan='2' style='min-width:110px;text-align:right;background:#475569"+(di===1?";border-right:2px solid #4a7fb5":"")+"' title='Horas configuradas na aba Eng.Custos para esta faixa'>"+lbl+"</th>";}).join("");
   var th2="<tr style='color:#fff'>";
   for(var mi=0;mi<meses.length;mi++){
     var m=meses[mi],mbg=corMesHead(m);
@@ -6063,7 +6080,7 @@ function renderCustoModMatrix(){
     tb+="<td style='"+sC(1,rowBg)+"font-family:monospace;text-align:right'>"+fmt(fn.salario)+"</td>";
     var ehHoristaMod=(fn.regime==="CLT"&&fn.tipoHora==="horista");
     var horasHEMod=["semana","fimSemana"].map(function(dia,di){var h=ehHoristaMod?heModHorasPond(fn,dia):0;return "<td class='mono tr'"+(di===1?" style='border-right:2px solid #e2e8f0'":"")+(ehHoristaMod?" title='"+escAttrObs(heModTitulo(fn,dia))+"'":"")+">"+(h>0?fmtQtdBR(h)+"h":"-")+"</td>";}).join(""); // Rev70: horas medias ponderadas pela distribuicao
-    tb+="<td>"+bdg(fn.regime==="PJ"?"pu":"bl",fn.regime)+"</td><td class='mono tr' style='font-size:11px'>"+encPct+"</td><td class='tc'>"+(fn.insalubridade.ativo?bdg("or",fn.insalubridade.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='tc'>"+(fn.noturno.ativo?bdg("or",fn.noturno.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='mono tr'>"+alimCelulaInfo(cu.vavrAtiva,cu.vavrVal,cu.vavrInfo)+"</td>"+horasHEMod;
+    tb+="<td>"+bdg(fn.regime==="PJ"?"pu":"bl",fn.regime)+"</td><td class='mono tr' style='font-size:11px'>"+encPct+"</td><td class='tc'>"+(fn.insalubridade.ativo?bdg("or",fn.insalubridade.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='tc'>"+(fn.transferencia.ativo?bdg("or",fn.transferencia.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='tc'>"+(fn.noturno.ativo?bdg("or",fn.noturno.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='mono tr'>"+alimCelulaInfo(cu.vavrAtiva,cu.vavrVal,cu.vavrInfo)+"</td>"+horasHEMod;
     tb+=linhaMeses;
     tb+="<td id='modrow-qtd-"+idx+"' data-r1='1' class='mono tr' style='position:sticky;right:110px;z-index:2;background:"+rowBg+";border-left:2px solid #e2e8f0;font-weight:700;text-align:center;color:#334155'>"+(qtdRow>0?qtdRow:"-")+"</td>";
     tb+="<td id='modrow-tot-"+idx+"' style='position:sticky;right:0;z-index:2;background:"+rowBg+";border-left:2px solid #e2e8f0;font-weight:700;color:#1e3a8a' class='mono tr'>"+fmt(totRow)+"</td>";
@@ -6086,24 +6103,24 @@ function renderCustoModMatrix(){
       tb+="<tr style='background:"+bgP+"'>";
       tb+="<td style='"+sC(0,bgP)+"font-size:11px;color:#b45309;font-weight:700'>"+iconLockP+"PREVISTO - "+fn.funcao+"</td>";
       tb+="<td style='"+sC(1,bgP)+"text-align:right;padding:2px 3px'>"+custoUnitCelP+"</td>";
-      tb+="<td colspan='7' style='background:"+bgP+";border-right:2px solid #e2e8f0'></td>";
+      tb+="<td colspan='8' style='background:"+bgP+";border-right:2px solid #e2e8f0'></td>"; /* Rev123: +1 coluna (Transf.) */
       tb+=linhaMesesP;
       tb+="<td data-r1='1' class='mono tr' style='position:sticky;right:110px;z-index:2;background:"+bgP+";border-left:2px solid #e2e8f0;font-weight:700;text-align:center;color:#b45309'>"+(qtdRowP>0?qtdRowP:"-")+"</td>";
       tb+="<td class='mono tr' style='position:sticky;right:0;z-index:2;background:"+bgP+";border-left:2px solid #e2e8f0;font-weight:700;color:#b45309'>"+(totRowP>0?fmt(totRowP):"-")+"</td>";
       tb+="</tr>";
     }
   }
-  tbody.innerHTML=tb||"<tr><td colspan='"+(9+meses.length*2+2)+"' style='text-align:center;padding:20px;color:#94a3b8'>Nenhuma função MOD cadastrada</td></tr>";
+  tbody.innerHTML=tb||"<tr><td colspan='"+(10+meses.length*2+2)+"' style='text-align:center;padding:20px;color:#94a3b8'>Nenhuma função MOD cadastrada</td></tr>";
   var tf="<tr style='background:#fefce8;font-weight:700'>";
   tf+="<td style='"+sC(0,"#fefce8")+"color:#b45309'>TOTAL PREVISTO</td><td style='"+sC(1,"#fefce8")+"border-right:2px solid #e2e8f0'></td>";
-  tf+="<td></td><td></td><td></td><td></td><td></td><td></td><td style='border-right:2px solid #e2e8f0'></td>";
+  tf+="<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td style='border-right:2px solid #e2e8f0'></td>";
   meses.forEach(function(m){tf+="<td colspan='2' class='mono tr' style='font-size:11px;border-left:1px solid #e2e8f0;color:#b45309'>"+(totMesPrevisto[m]>0?fmt(totMesPrevisto[m]):"-")+"</td>";});
   tf+="<td data-r1='1' class='mono tr' style='position:sticky;right:110px;z-index:2;background:"+"#fefce8"+";border-left:2px solid #e2e8f0;font-weight:700;text-align:center;color:#b45309'>"+(totQtdPrevMod>0?totQtdPrevMod:"-")+"</td>";
   tf+="<td style='position:sticky;right:0;z-index:2;background:#fefce8;border-left:2px solid #e2e8f0;color:#b45309'>"+fmt(totGeralPrevisto)+"</td>";
   tf+="</tr>";
   tf+="<tr style='background:#f1f5f9;font-weight:700'>";
   tf+="<td style='"+sC(0,"#f1f5f9")+"'>TOTAL REAL</td><td style='"+sC(1,"#f1f5f9")+"border-right:2px solid #e2e8f0'></td>";
-  tf+="<td></td><td></td><td></td><td></td><td></td><td></td><td style='border-right:2px solid #e2e8f0'></td>";
+  tf+="<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td style='border-right:2px solid #e2e8f0'></td>";
   meses.forEach(function(m){
     tf+="<td id='modcolqtd-tot-"+m+"' class='mono tr' style='font-size:11px;border-left:1px solid #e2e8f0'>"+(totQtdMesMod[m]>0?totQtdMesMod[m]:"-")+"</td>";
     tf+="<td id='modcol-tot-"+m+"' class='mono tr' style='font-size:11px'>"+(totMes[m]>0?fmt(totMes[m]):"-")+"</td>";
@@ -9188,10 +9205,10 @@ function ocvAplicarTabela(tb,c){
     if(n>=x[2])x[0].style.display="none";else x[0].colSpan=x[2]-n;
   });
 }
-// Rev79: Custo M.O.D - recolhe as colunas de composicao (Regime ate HE Fim de Semana = colunas 3 a 9 da tabela), mantendo Funcao e Salario
+// Rev79: Custo M.O.D - recolhe as colunas de composicao (Regime ate HE Fim de Semana = colunas 3 a 10 da tabela, Rev123), mantendo Funcao e Salario
 function ocvRecolherColunasMod(){
   var tb=document.getElementById("modmat-thead");tb=tb&&tb.closest("table");if(!tb)return;
-  var rows=tb.rows,grid=[],ini=[],DE=2,ATE=8;
+  var rows=tb.rows,grid=[],ini=[],DE=2,ATE=9; /* Rev123: +1 coluna (Transf.) */
   for(var r=0;r<rows.length;r++){
     var col=0,cells=rows[r].cells;grid[r]=grid[r]||[];
     for(var i=0;i<cells.length;i++){
