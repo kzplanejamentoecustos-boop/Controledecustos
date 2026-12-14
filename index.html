@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev125</title>
+<title>Controle de Custos de Obra — Rev126</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev125 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev126 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -23420,7 +23420,7 @@ function popularListaRaoTravas(){
   var css=document.createElement("style");
   css.textContent=".r121-pd{cursor:pointer;display:inline-block;width:14px;color:#b45309;font-weight:900;user-select:none}"+
     ".r121-p td{background:#fffbeb!important;font-size:11px}.r121-p .r121-v{color:#b45309;font-weight:700}.r121-d td{background:#fafafa!important;font-size:11px}"+
-    ".r121-tag{display:inline-block;font-size:9.5px;font-weight:800;border-radius:3px;padding:0 5px;margin-right:6px;background:#fde68a;color:#92400e}.r121-tag.s{background:#e2e8f0;color:#334155}"+
+    ".r121-h td{background:#185FA5!important;color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-top:2px solid #185FA5;border-left:2px solid #185FA5;border-right:2px solid #185FA5}"+".r121-h .r121-bd{display:inline-block;margin-left:10px;border-radius:4px;padding:1px 9px;font-weight:700;font-size:11.5px}"+".r121-blk>td:first-child{border-left:2px solid #185FA5!important}.r121-blk>td:last-child{border-right:2px solid #185FA5!important}.r121-d.r121-blk>td{border-bottom:2px solid #185FA5!important}"+".r121-pc{display:block;font-size:10px;opacity:.85;font-weight:600}"+".r121-tag{display:inline-block;font-size:9.5px;font-weight:800;border-radius:3px;padding:0 5px;margin-right:6px;background:#fde68a;color:#92400e}.r121-tag.s{background:#e2e8f0;color:#334155}"+
     ".r121-res{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;padding:7px 12px;margin:0 0 12px;font-size:12.5px;color:#78350f}.r121-res b{font-size:14px}";
   document.head.appendChild(css);
   function exp(){if(!S.colPrevExp||typeof S.colPrevExp!=="object")S.colPrevExp={};return S.colPrevExp;}
@@ -23428,6 +23428,7 @@ function popularListaRaoTravas(){
   function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function corDv(d){return Math.abs(d)<0.005?"#94a3b8":d<0?"#dc2626":"#15803d";}
   function fDv(d){return Math.abs(d)<0.005?"-":(d>0?"+":"")+fmt(d);}
+  function fPc(d,p){if(Math.abs(d)<0.005)return "";if(!p)return "<span class='r121-pc'>\u2014</span>";return "<span class='r121-pc'>("+(d>0?"+":"")+(d/p*100).toFixed(1).replace(".",",")+"%)</span>";}
   window.colPrevToggle=function(cod){var e=exp();e[cod]=!e[cod];renderColetorTotal();};
   window.colPrevTodos=function(on){var e={};if(on)(S.coletorEAP||[]).forEach(function(x){e[x.item]=true;});S.colPrevExp=e;renderColetorTotal();};
   window.colPrevFiltroDesvio=function(){S.colFiltrarDesvio=!S.colFiltrarDesvio;renderColetorTotal();};
@@ -23464,10 +23465,10 @@ function popularListaRaoTravas(){
         h+="<td class='mono tr' style='color:"+cor+";font-weight:700'>"+valor+"</td>";
         var col=pReal+1;meses.forEach(function(m){h+=mesVal(m);col++;});
         for(;col<ncol;col++)h+="<td></td>";
-        var t=document.createElement("tr");t.className=cls;t.innerHTML=h;return t;}
+        var t=document.createElement("tr");t.className=cls+" r121-blk";t.innerHTML=h;return t;}
       var lp=linha("r121-p","<span class='r121-tag'>PREVISTO</span>"+esc(x.descricao),fmt(p),"#b45309",function(m){var v=mP?(mP[m][i]||0):0;return "<td class='mono tr' style='color:"+(v?"#b45309":"#fde68a")+"'>"+(v?fmt(v):"-")+"</td>";});
-      var ld=linha("r121-d","<span class='r121-tag s'>DESVIO</span>Previsto &minus; Real"+(d<-0.004?" &#9650; real acima":d>0.004?" &#9660; real abaixo":""),fDv(d),corDv(d),function(m){var v=mP&&mR?((mP[m][i]||0)-(mR[m][i]||0)):0;return "<td class='mono tr' style='color:"+corDv(v)+"'>"+fDv(v)+"</td>";});
-      tr.parentNode.insertBefore(lp,tr);tr.parentNode.insertBefore(ld,tr.nextSibling);
+      var ld=linha("r121-d","<span class='r121-tag s'>DESVIO</span>Previsto &minus; Real"+(d<-0.004?" &#9650; real acima":d>0.004?" &#9660; real abaixo":""),fDv(d)+fPc(d,p),corDv(d),function(m){var pm=mP?(mP[m][i]||0):0,v=mP&&mR?(pm-(mR[m][i]||0)):0;return "<td class='mono tr' style='color:"+corDv(v)+"'>"+fDv(v)+fPc(v,pm)+"</td>";});
+      var hd=document.createElement("tr");hd.className="r121-h";var bdc=Math.abs(d)<0.005?"background:#e2e8f0;color:#334155":d<0?"background:#FCEBEB;color:#A32D2D":"background:#EAF3DE;color:#27500A";hd.innerHTML="<td colspan='"+ncol+"'>Previsto &times; Real \u2014 Item "+esc(cod)+" \u00b7 "+esc(x.descricao)+"<span class='r121-bd' style='"+bdc+"'>Desvio "+fDv(d)+(p&&Math.abs(d)>=0.005?" ("+(d>0?"+":"")+(d/p*100).toFixed(1).replace(".",",")+"%)":"")+"</span></td>";tr.classList.add("r121-blk");tr.parentNode.insertBefore(hd,tr);tr.parentNode.insertBefore(lp,tr);tr.parentNode.insertBefore(ld,tr.nextSibling);
     });
     if(comDv&&!nDv){tb.innerHTML="<tr><td colspan='"+ncol+"' style='text-align:center;color:#15803d;padding:20px'>&#9989; Nenhum item com desvio entre Previsto e Real</td></tr>";}
     var cnt=document.getElementById("coletor-cnt");if(cnt&&comDv)cnt.textContent=nDv+" item(ns) com desvio, de "+S.coletorEAP.length;
@@ -23485,7 +23486,7 @@ function popularListaRaoTravas(){
       meses.forEach(function(m){h+=fm(m);col++;});for(;col<ncol;col++)h+="<td></td>";var t=document.createElement("tr");t.className=cls;t.innerHTML=h;return t;}
     function somaM(mat,m){var t=0;S.coletorEAP.forEach(function(x,i){if((x.nivel||1)===min)t+=(mat&&mat[m]&&mat[m][i])||0;});return t;}
     tf.appendChild(lin("r121-p","TOTAL PREVISTO",fmt(tp),"#b45309",function(m){var v=somaM(mP,m);return "<td class='mono tr' style='color:#b45309'>"+(v?fmt(v):"-")+"</td>";}));
-    tf.appendChild(lin("r121-d","TOTAL DESVIO (Previsto &minus; Real)",fDv(d),corDv(d),function(m){var v=somaM(mP,m)-somaM(mR,m);return "<td class='mono tr' style='color:"+corDv(v)+"'>"+fDv(v)+"</td>";}));}
+    tf.appendChild(lin("r121-d","TOTAL DESVIO (Previsto &minus; Real)",fDv(d)+fPc(d,tp),corDv(d),function(m){var pm=somaM(mP,m),v=pm-somaM(mR,m);return "<td class='mono tr' style='color:"+corDv(v)+"'>"+fDv(v)+fPc(v,pm)+"</td>";}));}
   function botaoPrevisto(){if(document.getElementById("r121-btn-prev"))return;var bus=document.getElementById("flt-busca-coletor");if(!bus)return;
     var b=document.createElement("button");b.id="r121-btn-prev";b.type="button";b.className="btn b-sm view-ok";b.style.cssText="background:#1e40af;color:#fff;border:none";b.title="Escolhe qual previsto aparece nas linhas PREVISTO/DESVIO (o atual ao vivo, ou um previsto salvo)";
     b.innerHTML="&#128065; Ver Previsto Salvo";b.onclick=function(){abrirVerPrevistoModal();};bus.parentNode.insertBefore(b,bus);}
