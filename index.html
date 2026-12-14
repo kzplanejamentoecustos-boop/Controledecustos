@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev124</title>
+<title>Controle de Custos de Obra — Rev125</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev124 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev125 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -1662,6 +1662,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Indireto')">&#10133; Novo Item</button>
         <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Indireto')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
+        <button class="btn b-sm" style="background:#5b21b6;color:#fff;border:none" onclick="mdcAbrirPainel()" title="Contratos e aditivos do Controle de Medição: vínculo com as linhas de custo">&#128279; Contratos da Medição</button><!-- Rev125 -->
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Indireto')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Indireto')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1688,6 +1689,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Servico')">&#10133; Novo Item</button>
         <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Servico')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
+        <button class="btn b-sm" style="background:#5b21b6;color:#fff;border:none" onclick="mdcAbrirPainel()" title="Contratos e aditivos do Controle de Medição: vínculo com as linhas de custo">&#128279; Contratos da Medição</button><!-- Rev125 -->
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Servico')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Servico')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1714,6 +1716,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Material')">&#10133; Novo Item</button>
         <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Material')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
+        <button class="btn b-sm" style="background:#5b21b6;color:#fff;border:none" onclick="mdcAbrirPainel()" title="Contratos e aditivos do Controle de Medição: vínculo com as linhas de custo">&#128279; Contratos da Medição</button><!-- Rev125 -->
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Material')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Material')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1740,6 +1743,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Equipamento')">&#10133; Novo Item</button>
         <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Equipamento')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
+        <button class="btn b-sm" style="background:#5b21b6;color:#fff;border:none" onclick="mdcAbrirPainel()" title="Contratos e aditivos do Controle de Medição: vínculo com as linhas de custo">&#128279; Contratos da Medição</button><!-- Rev125 -->
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Equipamento')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Equipamento')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -2972,13 +2976,17 @@ label:has(>#ctr-distratado){justify-content:space-between}
   </div>
 </div>
 <div class="modal-bg" id="modal-contratos">
-  <div class="modal" style="max-width:540px">
+  <div class="modal" style="max-width:620px">
     <div class="mh"><h3>Contratos e Aditivos</h3><button class="mc" onclick="document.getElementById('modal-contratos').classList.remove('on')">X</button></div>
     <div class="mb">
       <input type="hidden" id="ctr-idx">
       <p id="ctr-item-nome" style="font-size:12px;color:#64748b;margin-bottom:12px;font-weight:600"></p>
       <div id="ctr-lista"></div>
-      <button type="button" class="btn b-outline b-sm" onclick="adicionarContratoRow()" style="margin-top:4px">&#10133; Adicionar contrato / aditivo</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+        <button type="button" class="btn b-outline b-sm" onclick="adicionarContratoRow()">&#10133; Adicionar contrato / aditivo</button>
+        <button type="button" class="btn b-outline b-sm" onclick="mdcModalEscolher()" title="Traz o valor do contrato e dos aditivos cadastrados no Controle de Medição">&#128279; Vincular contrato do Controle de Medição</button><!-- Rev125 -->
+      </div>
+      <div id="mdc-ctr-escolha" style="display:none;margin-top:8px;padding:8px;border:1px dashed #93c5fd;border-radius:8px;background:#f8fbff"></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#334155;margin:14px 0 4px;padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer">
         <input type="checkbox" id="ctr-distratado" style="width:16px;height:16px;accent-color:#64748b">
         <span>&#128683; Marcar como <b>Distratado</b> (contrato encerrado)</span>
@@ -3359,7 +3367,7 @@ function criarEstadoProjetoVazio(nome,local,ini,fim){
   S.obraIni=ini;S.obraFim=fim;S.mesSel="";
   S.aloj={vlrAlimentacao:0,diasMes:26,vlrMoradia:0,vlrVaVr:0};
   S.salMOD={};
-  S.modData=[];S.moiData=[];S.indiretoData=[];S.saldoColunas={};S.razaoDados=[];S.razaoArquivoNome="";S.razaoRealAte="";
+  S.modData=[];S.moiData=[];S.indiretoData=[];S.saldoColunas={};S.razaoDados=[];S.razaoArquivoNome="";S.razaoRealAte="";S.medicaoRef=null; /* Rev125 */
   S.cronograma=[];S.pedidos=[];S.pedidosCompra=[];S.distPedidos={};S.ccosPed=[];S.distMensal={};S.medicoes={};S.escopos={};S.razaoMO={};
   S.filtPed={ccos:null,busca:"",saldo:"todos"};S.pagPed=0;
   S.coletorEAP=[];S.receitaEAP=[];S.eapMOD="";S.eapMOI="";S.eapSEG="";S.eapCONTG=null;S.contingenciaReplans=[];S.coletorColapso={};S.coletorNivelAtivo=null;S.coletorBusca="";S.coletorMostrarMeses=false;S.coletorSyncedCodes=[];S.coletorSubtotais=[];S.raoTravas=[];S.raoTravaAtiva=null;
@@ -6302,11 +6310,12 @@ function abrirContratosModal(idx){
   var lista=document.getElementById("ctr-lista");
   lista.innerHTML="";
   var contratos=(it.contratos&&it.contratos.length)?it.contratos:[{numero:"",valor:0}];
-  contratos.forEach(function(c){adicionarContratoRow(c.numero,c.valor,c.anexoNome,c.anexoDataUrl,c.anexoId);});
+  contratos.forEach(function(c){adicionarContratoRow(c.numero,c.valor,c.anexoNome,c.anexoDataUrl,c.anexoId,c.medicaoId?{medicaoId:c.medicaoId,medicaoItens:c.medicaoItens}:null);}); // Rev125: contrato vinculado ao Controle de Medicao
+  var mdcBox=document.getElementById("mdc-ctr-escolha");if(mdcBox)mdcBox.style.display="none";
   atualizarCtrTotal();
   document.getElementById("modal-contratos").classList.add("on");
 }
-function adicionarContratoRow(numero,valor,anexoNome,anexoDataUrl,anexoId){
+function adicionarContratoRow(numero,valor,anexoNome,anexoDataUrl,anexoId,med){
   var lista=document.getElementById("ctr-lista");
   var div=document.createElement("div");
   div.className="ctr-row";
@@ -6321,6 +6330,7 @@ function adicionarContratoRow(numero,valor,anexoNome,anexoDataUrl,anexoId){
     "<div class='ctr-anexo-wrap' style='width:100%;display:flex;align-items:center;gap:8px'></div>";
   lista.appendChild(div);
   atualizarLinhaAnexoContrato(div);
+  if(med&&med.medicaoId&&typeof mdcMontarLinhaModal==="function")mdcMontarLinhaModal(div,med); // Rev125
 }
 // Converte a data URL (base64) salva em um Blob e abre numa nova aba - evita o bloqueio que navegadores como Chrome
 // aplicam a links "data:" diretos, que costumam simplesmente nao abrir nada ao clicar.
@@ -6411,9 +6421,18 @@ function salvarContratos(){
     var anexoNome=row.dataset.anexoNome||"";
     var anexoDataUrl=row.dataset.anexoDataUrl||"";
     var anexoId=row.dataset.anexoId||"";
+    if(row.dataset.med&&typeof mdcAplicar==="function"){ // Rev125: contrato vinculado ao Controle de Medicao
+      var med=JSON.parse(row.dataset.med),c={numero:numero,valor:valor,anexoNome:anexoNome,anexoDataUrl:anexoDataUrl,anexoId:anexoId,medicaoId:med.medicaoId,medicaoItens:med.medicaoItens};
+      var ant=(it.contratos||[]).filter(function(x){return x.medicaoId===med.medicaoId;})[0];
+      var ctM=mdcCt(med.medicaoId);if(ctM)mdcAplicar(c,ctM);else if(ant)["medicaoOrig","medicaoAd","medicaoNAd","medicaoFornecedor","lidoEm"].forEach(function(p){if(ant[p]!==undefined)c[p]=ant[p];});
+      contratos.push(c);return;
+    }
     if(numero||valor>0||anexoNome)contratos.push({numero:numero,valor:valor,anexoNome:anexoNome,anexoDataUrl:anexoDataUrl,anexoId:anexoId});
   });
+  var vAntes=(it.contratos||[]).filter(function(x){return x.medicaoId;}).map(function(x){return x.medicaoId+":"+JSON.stringify(x.medicaoItens);}).join("|"),vDepois=contratos.filter(function(x){return x.medicaoId;}).map(function(x){return x.medicaoId+":"+JSON.stringify(x.medicaoItens);}).join("|");
+  if(vAntes!==vDepois&&typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Alterou o vínculo da linha \""+(it.descricao||"Item")+"\" com contratos do Controle de Medição"); // Rev125
   it.contratos=contratos;
+  if(typeof mdcResolverSobreposicao==="function")mdcResolverSobreposicao(idx); // Rev125
   it.contratoDistratado=document.getElementById("ctr-distratado").checked;
   document.getElementById("modal-contratos").classList.remove("on");
   renderIndiretoMatrix(it.categoria);
@@ -8882,6 +8901,14 @@ function renderIndiretoMatrix(categoria){
     }else{
       celContrato=totContrato>0?("&#9989; "+fmt(totContrato)):"<span style='color:#cbd5e1'>-</span>";
       tituloContrato=totContrato>0?(it.contratos.length+" contrato(s)/aditivo(s) lancado(s)"):"Sem contrato lançado";
+      var vincMed=(it.contratos||[]).filter(function(c){return c.medicaoId;}); // Rev125: contrato vinculado ao Controle de Medicao
+      if(vincMed.length){
+        var difMed=Math.round((totRowReal-totContrato)*100)/100,adMed=vincMed.reduce(function(t,c){return t+(+c.medicaoAd||0);},0);
+        var alertaMed=Math.abs(difMed)>=1;
+        celContrato="&#128279; "+fmt(totContrato)+(alertaMed?" <span style='color:"+(difMed>0?"#b91c1c":"#b45309")+";font-weight:800'>&#9888;</span>":"");
+        tituloContrato="Vinculado ao Controle de Medição: "+vincMed.map(function(c){return (c.medicaoFornecedor||"")+" "+fmt(c.medicaoOrig||0)+(c.medicaoNAd?" + "+c.medicaoNAd+" aditivo(s) "+fmt(c.medicaoAd||0):"");}).join("; ")+
+          (vincMed.length<it.contratos.length?" (+ contrato digitado)":"")+" | Contratado total "+fmt(totContrato)+" | Total da linha "+fmt(totRowReal)+(alertaMed?" | Diferença "+(difMed>0?"+":"")+fmt(difMed)+(difMed>0?" (custo acima do contrato)":" (custo abaixo do contrato)"):" | confere");
+      }
     }
     var h="";
     var cursorSt=dragAttrs?"cursor:grab;":"";
@@ -12742,7 +12769,7 @@ document.getElementById("inp-razao-mo").onchange=function(e){
 };
 document.getElementById("inp-crono").onchange=function(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:"array",cellDates:false}),sn=wb.SheetNames[0];for(var i=0;i<wb.SheetNames.length;i++){var n=wb.SheetNames[i].toLowerCase();if(n.indexOf("task")>=0||n.indexOf("tarefa")>=0){sn=wb.SheetNames[i];break;}}var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:""}),hi=0;for(var i=0;i<Math.min(8,rows.length);i++){if(rows[i].filter(function(c){return String(c).trim().length>1;}).length>=2){hi=i;break;}}var FMP={nome:["nome","name","task name"],inicio:["inicio","start"],fim:["termino","fim","finish"],pct:["concluido","complete"],nivel:["nivel","level","outline"],duracao:["duracao","duration","dias"],custo:["custo","cost","baseline"],pedido:["pedido","pc","ordem"]},hdrs=rows[hi].map(function(h){return String(h).trim();}),hmap={};for(var h2=0;h2<hdrs.length;h2++){var h=hdrs[h2].toLowerCase(),fks=Object.keys(FMP);for(var fi=0;fi<fks.length;fi++){if(hmap[fks[fi]]===undefined){var ks=FMP[fks[fi]];for(var ki=0;ki<ks.length;ki++){if(h.indexOf(ks[ki])>=0){hmap[fks[fi]]=h2;break;}}}}}var pDate=function(v){if(!v)return null;if(typeof v==="number"){var d=XLSX.SSF.parse_date_code(v);if(d)return new Date(d.y,d.m-1,d.d);}var s=String(v).trim(),m1=s.match(/(\d{2})\/(\d{2})\/(\d{4})/);if(m1)return new Date(+m1[3],+m1[2]-1,+m1[1]);var m2=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m2)return new Date(+m2[1],+m2[2]-1,+m2[3]);return null;},ts=[];for(var ri=hi+1;ri<rows.length;ri++){var row=rows[ri],nm=hmap.nome!==undefined?String(row[hmap.nome]||"").trim():"";if(!nm)continue;var ini=hmap.inicio!==undefined?pDate(row[hmap.inicio]):null,fim=hmap.fim!==undefined?pDate(row[hmap.fim]):null,pct=parseFloat(String(hmap.pct!==undefined?row[hmap.pct]:0).replace("%","").replace(",","."))||0;if(pct>1)pct=pct/100;var nv=hmap.nivel!==undefined?parseInt(row[hmap.nivel])||1:1,dur=parseFloat(String(hmap.duracao!==undefined?row[hmap.duracao]:"").replace(/[^0-9.]/g,""))||0;if(!dur&&ini&&fim)dur=Math.round((fim-ini)/86400000);var custo=hmap.custo!==undefined?parseFloat(row[hmap.custo])||0:0,pedido=hmap.pedido!==undefined?String(row[hmap.pedido]||"").trim():"",mesIni=ini?mkM(ini.getFullYear(),ini.getMonth()+1):null,mesFim=fim?mkM(fim.getFullYear(),fim.getMonth()+1):null,st="Não Iniciado";if(pct>=1)st="Concluido";else if(pct>0)st="Em Andamento";else if(ini&&ini<=TODAY)st="Atrasado";ts.push({nome:nm,inicio:ini?ini.toLocaleDateString("pt-BR"):"-",fim:fim?fim.toLocaleDateString("pt-BR"):"-",mesIni:mesIni,mesFim:mesFim,duracao:dur,pct:pct,nivel:nv,status:st,custo:custo,pedido:pedido});}S.cronograma=ts;S.cronogramaOrigem={tipo:"MS Project",arquivo:f.name,em:new Date().toISOString()};renderCrono();renderDRE();renderDash();renderImportStatus();}catch(ex){console.error(ex);alert("Não foi possível ler o cronograma do MS Project: "+ex.message);}};reader.readAsArrayBuffer(f);e.target.value="";};
 document.getElementById("inp-pedidos").onchange=function(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:""}),norm=function(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,"");},get=function(r){var terms=[].slice.call(arguments,1);var k=Object.keys(r).find(function(k){return terms.some(function(t){return norm(k).indexOf(t)>=0;});});return k?r[k]:"";},pd=[];for(var i=0;i<rows.length;i++){var r=rows[i];pd.push({id:i,pedido:String(get(r,"pedido","pc","numero","order")||"").trim(),descricao:String(get(r,"descricao","desc","item","material")||"").trim(),fornecedor:String(get(r,"fornecedor","supplier")||"").trim(),etapa:String(get(r,"etapa","fase","atividade","tarefa","task")||"").trim(),valor:parseFloat(String(get(r,"valor","value","custo","cost","total")||"0").replace(/[^\d.,]/g,"").replace(",","."))||0,status:String(get(r,"status","situacao")||"").trim(),data:String(get(r,"data","date","emissao")||"").trim()});}S.pedidos=pd.filter(function(p){return p.pedido||p.descricao;});renderCrono();renderDRE();renderDash();}catch(ex){console.error(ex);}};reader.readAsArrayBuffer(f);e.target.value="";};
-function montarDadosCompletos(){sincronizarAlojamentoIndireto();return {version:52,nuvemFirebase:nuvemParaExportar(),exportadoEm:new Date().toISOString(),projetoId:S.projetoId||"legado",projNome:S.projNome,projSub:S.projSub,projLocal:S.projLocal,logoB64:S.logoB64,obraIni:S.obraIni,obraFim:S.obraFim,mult:S.mult,he:S.he,aloj:S.aloj,salMOD:S.salMOD,modData:S.modData,moiData:S.moiData,indiretoData:S.indiretoData,cronograma:S.cronograma,cronogramaOrigem:S.cronogramaOrigem||null,pedidos:S.pedidos,pedidosCompra:S.pedidosCompra,distMensal:S.distMensal,medicoes:S.medicoes,escopos:S.escopos,razaoMO:S.razaoMO,coletorEAP:S.coletorEAP,receitaEAP:S.receitaEAP||[],receitaEAPPropria:!!S.receitaEAPPropria,eapMOD:S.eapMOD||"",eapMOI:S.eapMOI||"",eapSEG:S.eapSEG||"",contingenciaReplans:S.contingenciaReplans||[],eapCONTG:(typeof S.eapCONTG==="string"?S.eapCONTG:null),coletorColapso:S.coletorColapso,coletorNivelAtivo:S.coletorNivelAtivo,coletorSyncedCodes:S.coletorSyncedCodes,encargos:S.encargos,equipeEng:acEquipeParaExportar(),acCofre:S.acCofre||null,coletorSubtotais:S.coletorSubtotais,raoTravas:S.raoTravas||[],raoTravaAtiva:S.raoTravaAtiva||null,dreReceitaData:S.dreReceitaData,dreImpostoPct:S.dreImpostoPct,previstosSalvos:S.previstosSalvos||[],previstoVisualizandoId:(S.previstoVisualizandoId!==undefined?S.previstoVisualizandoId:null),historicoEngCustos:S.historicoEngCustos||[],mesCustoVigente:S.mesCustoVigente||null,classificacaoColunas:S.classificacaoColunas||[],classificacaoLinhas:S.classificacaoLinhas||[],receitaVenda:S.receitaVenda||{},receitaMedicoes:S.receitaMedicoes||[],receitaValoresMedicao:S.receitaValoresMedicao||{},receitaFaturamentoDireto:S.receitaFaturamentoDireto||{},receitaProxId:S.receitaProxId||1,avancoFisicoPct:(S.avancoFisicoPct===undefined?null:S.avancoFisicoPct),dashOrigem:S.dashOrigem||{},fdPrevisto:(S.fdPrevisto===undefined?null:S.fdPrevisto),fdConsumido:(S.fdConsumido===undefined?null:S.fdConsumido),adtValor:(S.adtValor===undefined?null:S.adtValor),adtDescontado:(S.adtDescontado===undefined?null:S.adtDescontado),obraDataInicio:S.obraDataInicio||"",obraPrazoDias:(S.obraPrazoDias===undefined?null:S.obraPrazoDias),dreGer:S.dreGer||null,classificacoes:S.classificacoes||{},unidadesMedida:S.unidadesMedida||[],abcCfg:S.abcCfg||null,abcCfgs:S.abcCfgs||null,abcModCfg:S.abcModCfg,alertasCfg:S.alertasCfg||null||null,takeInOut:S.takeInOut||[],receitaImportadoDeArquivo:!!S.receitaImportadoDeArquivo,contingenciaData:S.contingenciaData||[],razaoDados:S.razaoDados||[],razaoArquivoNome:S.razaoArquivoNome||"",razaoColunasOcultas:S.razaoColunasOcultas||[],razaoMemoria:(typeof razaoMemoriaExportar==='function'?razaoMemoriaExportar():(S.razaoMemoria||{})),saldoColunas:S.saldoColunas||{},razaoRealAte:S.razaoRealAte||"",coletorPrevistoColId:S.coletorPrevistoColId||"",coletorSaldoFormula:S.coletorSaldoFormula||null};}
+function montarDadosCompletos(){sincronizarAlojamentoIndireto();return {version:52,nuvemFirebase:nuvemParaExportar(),exportadoEm:new Date().toISOString(),projetoId:S.projetoId||"legado",projNome:S.projNome,projSub:S.projSub,projLocal:S.projLocal,logoB64:S.logoB64,obraIni:S.obraIni,obraFim:S.obraFim,mult:S.mult,he:S.he,aloj:S.aloj,salMOD:S.salMOD,modData:S.modData,moiData:S.moiData,indiretoData:S.indiretoData,cronograma:S.cronograma,cronogramaOrigem:S.cronogramaOrigem||null,pedidos:S.pedidos,pedidosCompra:S.pedidosCompra,distMensal:S.distMensal,medicoes:S.medicoes,escopos:S.escopos,razaoMO:S.razaoMO,coletorEAP:S.coletorEAP,receitaEAP:S.receitaEAP||[],receitaEAPPropria:!!S.receitaEAPPropria,eapMOD:S.eapMOD||"",eapMOI:S.eapMOI||"",eapSEG:S.eapSEG||"",contingenciaReplans:S.contingenciaReplans||[],eapCONTG:(typeof S.eapCONTG==="string"?S.eapCONTG:null),coletorColapso:S.coletorColapso,coletorNivelAtivo:S.coletorNivelAtivo,coletorSyncedCodes:S.coletorSyncedCodes,encargos:S.encargos,equipeEng:acEquipeParaExportar(),acCofre:S.acCofre||null,coletorSubtotais:S.coletorSubtotais,raoTravas:S.raoTravas||[],raoTravaAtiva:S.raoTravaAtiva||null,dreReceitaData:S.dreReceitaData,dreImpostoPct:S.dreImpostoPct,previstosSalvos:S.previstosSalvos||[],previstoVisualizandoId:(S.previstoVisualizandoId!==undefined?S.previstoVisualizandoId:null),historicoEngCustos:S.historicoEngCustos||[],mesCustoVigente:S.mesCustoVigente||null,classificacaoColunas:S.classificacaoColunas||[],classificacaoLinhas:S.classificacaoLinhas||[],receitaVenda:S.receitaVenda||{},receitaMedicoes:S.receitaMedicoes||[],receitaValoresMedicao:S.receitaValoresMedicao||{},receitaFaturamentoDireto:S.receitaFaturamentoDireto||{},receitaProxId:S.receitaProxId||1,avancoFisicoPct:(S.avancoFisicoPct===undefined?null:S.avancoFisicoPct),dashOrigem:S.dashOrigem||{},fdPrevisto:(S.fdPrevisto===undefined?null:S.fdPrevisto),fdConsumido:(S.fdConsumido===undefined?null:S.fdConsumido),adtValor:(S.adtValor===undefined?null:S.adtValor),adtDescontado:(S.adtDescontado===undefined?null:S.adtDescontado),obraDataInicio:S.obraDataInicio||"",obraPrazoDias:(S.obraPrazoDias===undefined?null:S.obraPrazoDias),dreGer:S.dreGer||null,classificacoes:S.classificacoes||{},unidadesMedida:S.unidadesMedida||[],abcCfg:S.abcCfg||null,abcCfgs:S.abcCfgs||null,abcModCfg:S.abcModCfg,alertasCfg:S.alertasCfg||null||null,takeInOut:S.takeInOut||[],receitaImportadoDeArquivo:!!S.receitaImportadoDeArquivo,contingenciaData:S.contingenciaData||[],razaoDados:S.razaoDados||[],razaoArquivoNome:S.razaoArquivoNome||"",razaoColunasOcultas:S.razaoColunasOcultas||[],razaoMemoria:(typeof razaoMemoriaExportar==='function'?razaoMemoriaExportar():(S.razaoMemoria||{})),saldoColunas:S.saldoColunas||{},razaoRealAte:S.razaoRealAte||"",coletorPrevistoColId:S.coletorPrevistoColId||"",coletorSaldoFormula:S.coletorSaldoFormula||null,medicaoRef:S.medicaoRef||null /* Rev125 */};}
 function salvarJSON(){if(acMigrando){acMigrando.then(salvarJSON);return;} /* Rev79: espera os acessos virarem codigo */var data=montarDadosCompletos();var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="custos_"+S.projNome.replace(/\s+/g,"_")+"_"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);registrarHistoricoEngCustos("Baixou o arquivo JSON de dados");}
 // Firestore tem um limite rigido de 1 MB por documento. Anexos de contrato (PDF/imagem em base64) podem
 // facilmente estourar isso sozinhos, entao para a NUVEM eles sao removidos (fica so o nome do arquivo, como aviso).
@@ -13004,7 +13031,7 @@ function migrarHEParaFimSemana(he){
   });
   return he;
 }
-function aplicarDadosImportados(d){S.projetoId=d.projetoId||"legado";S.dashOrigem=(d.dashOrigem&&typeof d.dashOrigem==="object")?d.dashOrigem:{}; /* Rev78.5 */if(d.nuvemFirebase&&window.firebaseAplicarDaBase)window.firebaseAplicarDaBase(d.nuvemFirebase);S.avancoFisicoPct=(d.avancoFisicoPct===undefined||d.avancoFisicoPct===null||d.avancoFisicoPct==="")?null:Number(d.avancoFisicoPct);S.fdPrevisto=(d.fdPrevisto===undefined||d.fdPrevisto===null||d.fdPrevisto==="")?null:Number(d.fdPrevisto);S.fdConsumido=(d.fdConsumido===undefined||d.fdConsumido===null||d.fdConsumido==="")?null:Number(d.fdConsumido);S.adtValor=(d.adtValor===undefined||d.adtValor===null||d.adtValor==="")?null:Number(d.adtValor);S.adtDescontado=(d.adtDescontado===undefined||d.adtDescontado===null||d.adtDescontado==="")?null:Number(d.adtDescontado);S.obraDataInicio=d.obraDataInicio||"";S.dreGer=(d.dreGer&&Array.isArray(d.dreGer.linhas))?d.dreGer:null;S.classificacoes=(d.classificacoes&&typeof d.classificacoes==="object")?d.classificacoes:{};S.unidadesMedida=Array.isArray(d.unidadesMedida)?d.unidadesMedida:[];S.abcCfg=(d.abcCfg&&typeof d.abcCfg==="object")?d.abcCfg:null;S.abcCfgs=(d.abcCfgs&&typeof d.abcCfgs==="object")?d.abcCfgs:null;S.abcModCfg=(d.abcModCfg&&typeof d.abcModCfg==="object")?d.abcModCfg:null;S.alertasCfg=(d.alertasCfg&&typeof d.alertasCfg==="object")?d.alertasCfg:undefined; /* Rev80: configuracao do Painel de alertas */S.takeInOut=Array.isArray(d.takeInOut)?d.takeInOut:[];S.obraPrazoDias=(d.obraPrazoDias===undefined||d.obraPrazoDias===null||d.obraPrazoDias==="")?null:parseInt(d.obraPrazoDias,10);if(d.projNome)S.projNome=d.projNome;if(d.projSub!==undefined)S.projSub=d.projSub;if(d.projLocal!==undefined)S.projLocal=d.projLocal;if(d.logoB64)S.logoB64=d.logoB64;S.obraIni=d.obraIni||"2024-01";S.obraFim=d.obraFim||"2035-12";/* Rev80: projeto novo abre com 12 meses; JSON antigo sem periodo mantem o padrao anterior */if(d.mult)S.mult=d.mult;if(d.he)S.he=migrarHEParaFimSemana(d.he);if(d.aloj)S.aloj=d.aloj;if(d.salMOD)S.salMOD=d.salMOD;if(d.modData)S.modData=d.modData;if(d.moiData)S.moiData=d.moiData;if(d.indiretoData)S.indiretoData=d.indiretoData;if(d.cronograma)S.cronograma=d.cronograma;S.cronogramaOrigem=d.cronogramaOrigem||null;if(d.pedidos)S.pedidos=d.pedidos;if(d.pedidosCompra){S.pedidosCompra=d.pedidosCompra;var ccoSet={};S.pedidosCompra.forEach(function(p){ccoSet[p.ccoInfo.full]=p.ccoInfo;});S.ccosPed=Object.values(ccoSet);buildFiltroCCOPed();if(S.pedidosCompra.length){document.getElementById("ped-compra-empty").style.display="none";document.getElementById("ped-compra-content").style.display="block";}}if(d.distPedidos)S.distPedidos=d.distPedidos;if(d.distMensal)S.distMensal=d.distMensal;if(d.medicoes)S.medicoes=d.medicoes;if(d.escopos)S.escopos=d.escopos;if(d.razaoMO)S.razaoMO=d.razaoMO;if(d.coletorEAP)S.coletorEAP=d.coletorEAP;S.receitaEAPPropria=!!d.receitaEAPPropria;S.receitaEAP=(Array.isArray(d.receitaEAP)&&(d.receitaEAP.length||S.receitaEAPPropria))?d.receitaEAP:JSON.parse(JSON.stringify(S.coletorEAP||[]));S.eapMOD=d.eapMOD||"";S.eapMOI=d.eapMOI||"";S.eapSEG=d.eapSEG||"";S.contingenciaReplans=Array.isArray(d.contingenciaReplans)?d.contingenciaReplans:[];S.eapCONTG=(typeof d.eapCONTG==="string")?d.eapCONTG:null;garantirItensEAPReceita();if(d.coletorColapso)S.coletorColapso=d.coletorColapso;if(d.coletorNivelAtivo!==undefined)S.coletorNivelAtivo=d.coletorNivelAtivo;if(d.coletorSyncedCodes)S.coletorSyncedCodes=d.coletorSyncedCodes;if(d.encargos)S.encargos=d.encargos;S.acCofre=d.acCofre||null;acVistas={};if(d.equipeEng){S.equipeEng=d.equipeEng;acMigrarEquipe();}if(d.coletorSubtotais)S.coletorSubtotais=d.coletorSubtotais;S.raoTravas=Array.isArray(d.raoTravas)?d.raoTravas:[];S.raoTravaAtiva=d.raoTravaAtiva||null;if(d.dreReceitaData)S.dreReceitaData=d.dreReceitaData;if(d.dreImpostoPct)S.dreImpostoPct=d.dreImpostoPct;if(d.previstosSalvos)S.previstosSalvos=d.previstosSalvos;if(d.previstoVisualizandoId!==undefined)S.previstoVisualizandoId=d.previstoVisualizandoId;if(d.historicoEngCustos){S.historicoEngCustos=d.historicoEngCustos;acSanitizarHistorico();}if(d.mesCustoVigente!==undefined)S.mesCustoVigente=d.mesCustoVigente;if(d.classificacaoColunas)S.classificacaoColunas=d.classificacaoColunas;if(d.classificacaoLinhas)S.classificacaoLinhas=d.classificacaoLinhas;if(d.razaoDados)S.razaoDados=d.razaoDados;if(typeof razaoMemoriaCarregar==='function')razaoMemoriaCarregar(d.razaoMemoria);else S.razaoMemoria=d.razaoMemoria||S.razaoMemoria;if(d.razaoColunas)S.razaoColunas=d.razaoColunas;if(d.razaoArquivoNome!==undefined)S.razaoArquivoNome=d.razaoArquivoNome;S.razaoColunasOcultas=Array.isArray(d.razaoColunasOcultas)?d.razaoColunasOcultas:[];S.saldoColunas=(d.saldoColunas&&typeof d.saldoColunas==="object")?d.saldoColunas:{};S.razaoRealAte=d.razaoRealAte||"";S.coletorPrevistoColId=d.coletorPrevistoColId||"";S.coletorSaldoFormula=(d.coletorSaldoFormula&&typeof d.coletorSaldoFormula==="object")?d.coletorSaldoFormula:null;
+function aplicarDadosImportados(d){S.projetoId=d.projetoId||"legado";S.dashOrigem=(d.dashOrigem&&typeof d.dashOrigem==="object")?d.dashOrigem:{}; /* Rev78.5 */if(d.nuvemFirebase&&window.firebaseAplicarDaBase)window.firebaseAplicarDaBase(d.nuvemFirebase);S.avancoFisicoPct=(d.avancoFisicoPct===undefined||d.avancoFisicoPct===null||d.avancoFisicoPct==="")?null:Number(d.avancoFisicoPct);S.fdPrevisto=(d.fdPrevisto===undefined||d.fdPrevisto===null||d.fdPrevisto==="")?null:Number(d.fdPrevisto);S.fdConsumido=(d.fdConsumido===undefined||d.fdConsumido===null||d.fdConsumido==="")?null:Number(d.fdConsumido);S.adtValor=(d.adtValor===undefined||d.adtValor===null||d.adtValor==="")?null:Number(d.adtValor);S.adtDescontado=(d.adtDescontado===undefined||d.adtDescontado===null||d.adtDescontado==="")?null:Number(d.adtDescontado);S.obraDataInicio=d.obraDataInicio||"";S.dreGer=(d.dreGer&&Array.isArray(d.dreGer.linhas))?d.dreGer:null;S.classificacoes=(d.classificacoes&&typeof d.classificacoes==="object")?d.classificacoes:{};S.unidadesMedida=Array.isArray(d.unidadesMedida)?d.unidadesMedida:[];S.abcCfg=(d.abcCfg&&typeof d.abcCfg==="object")?d.abcCfg:null;S.abcCfgs=(d.abcCfgs&&typeof d.abcCfgs==="object")?d.abcCfgs:null;S.abcModCfg=(d.abcModCfg&&typeof d.abcModCfg==="object")?d.abcModCfg:null;S.alertasCfg=(d.alertasCfg&&typeof d.alertasCfg==="object")?d.alertasCfg:undefined; /* Rev80: configuracao do Painel de alertas */S.takeInOut=Array.isArray(d.takeInOut)?d.takeInOut:[];S.obraPrazoDias=(d.obraPrazoDias===undefined||d.obraPrazoDias===null||d.obraPrazoDias==="")?null:parseInt(d.obraPrazoDias,10);if(d.projNome)S.projNome=d.projNome;if(d.projSub!==undefined)S.projSub=d.projSub;if(d.projLocal!==undefined)S.projLocal=d.projLocal;if(d.logoB64)S.logoB64=d.logoB64;S.obraIni=d.obraIni||"2024-01";S.obraFim=d.obraFim||"2035-12";/* Rev80: projeto novo abre com 12 meses; JSON antigo sem periodo mantem o padrao anterior */if(d.mult)S.mult=d.mult;if(d.he)S.he=migrarHEParaFimSemana(d.he);if(d.aloj)S.aloj=d.aloj;if(d.salMOD)S.salMOD=d.salMOD;if(d.modData)S.modData=d.modData;if(d.moiData)S.moiData=d.moiData;if(d.indiretoData)S.indiretoData=d.indiretoData;if(d.cronograma)S.cronograma=d.cronograma;S.cronogramaOrigem=d.cronogramaOrigem||null;if(d.pedidos)S.pedidos=d.pedidos;if(d.pedidosCompra){S.pedidosCompra=d.pedidosCompra;var ccoSet={};S.pedidosCompra.forEach(function(p){ccoSet[p.ccoInfo.full]=p.ccoInfo;});S.ccosPed=Object.values(ccoSet);buildFiltroCCOPed();if(S.pedidosCompra.length){document.getElementById("ped-compra-empty").style.display="none";document.getElementById("ped-compra-content").style.display="block";}}if(d.distPedidos)S.distPedidos=d.distPedidos;if(d.distMensal)S.distMensal=d.distMensal;if(d.medicoes)S.medicoes=d.medicoes;if(d.escopos)S.escopos=d.escopos;if(d.razaoMO)S.razaoMO=d.razaoMO;if(d.coletorEAP)S.coletorEAP=d.coletorEAP;S.receitaEAPPropria=!!d.receitaEAPPropria;S.receitaEAP=(Array.isArray(d.receitaEAP)&&(d.receitaEAP.length||S.receitaEAPPropria))?d.receitaEAP:JSON.parse(JSON.stringify(S.coletorEAP||[]));S.eapMOD=d.eapMOD||"";S.eapMOI=d.eapMOI||"";S.eapSEG=d.eapSEG||"";S.contingenciaReplans=Array.isArray(d.contingenciaReplans)?d.contingenciaReplans:[];S.eapCONTG=(typeof d.eapCONTG==="string")?d.eapCONTG:null;garantirItensEAPReceita();if(d.coletorColapso)S.coletorColapso=d.coletorColapso;if(d.coletorNivelAtivo!==undefined)S.coletorNivelAtivo=d.coletorNivelAtivo;if(d.coletorSyncedCodes)S.coletorSyncedCodes=d.coletorSyncedCodes;if(d.encargos)S.encargos=d.encargos;S.acCofre=d.acCofre||null;acVistas={};if(d.equipeEng){S.equipeEng=d.equipeEng;acMigrarEquipe();}if(d.coletorSubtotais)S.coletorSubtotais=d.coletorSubtotais;S.raoTravas=Array.isArray(d.raoTravas)?d.raoTravas:[];S.raoTravaAtiva=d.raoTravaAtiva||null;if(d.dreReceitaData)S.dreReceitaData=d.dreReceitaData;if(d.dreImpostoPct)S.dreImpostoPct=d.dreImpostoPct;if(d.previstosSalvos)S.previstosSalvos=d.previstosSalvos;if(d.previstoVisualizandoId!==undefined)S.previstoVisualizandoId=d.previstoVisualizandoId;if(d.historicoEngCustos){S.historicoEngCustos=d.historicoEngCustos;acSanitizarHistorico();}if(d.mesCustoVigente!==undefined)S.mesCustoVigente=d.mesCustoVigente;if(d.classificacaoColunas)S.classificacaoColunas=d.classificacaoColunas;if(d.classificacaoLinhas)S.classificacaoLinhas=d.classificacaoLinhas;if(d.razaoDados)S.razaoDados=d.razaoDados;if(typeof razaoMemoriaCarregar==='function')razaoMemoriaCarregar(d.razaoMemoria);else S.razaoMemoria=d.razaoMemoria||S.razaoMemoria;if(d.razaoColunas)S.razaoColunas=d.razaoColunas;if(d.razaoArquivoNome!==undefined)S.razaoArquivoNome=d.razaoArquivoNome;S.razaoColunasOcultas=Array.isArray(d.razaoColunasOcultas)?d.razaoColunasOcultas:[];S.saldoColunas=(d.saldoColunas&&typeof d.saldoColunas==="object")?d.saldoColunas:{};S.razaoRealAte=d.razaoRealAte||"";S.coletorPrevistoColId=d.coletorPrevistoColId||"";S.coletorSaldoFormula=(d.coletorSaldoFormula&&typeof d.coletorSaldoFormula==="object")?d.coletorSaldoFormula:null;S.medicaoRef=(d.medicaoRef&&Array.isArray(d.medicaoRef.contratos))?d.medicaoRef:null; /* Rev125 */
 // So aplica os dados de Receita da base carregada se ela ja tiver sido salva DEPOIS da correcao dos valores reais
 // da BMM (marcada por receitaImportadoDeArquivo=true). Uma base salva ANTES dessa correcao ainda tem os valores
 // antigos (do seed desatualizado) - nesse caso mantem os dados corretos que ja vem de fabrica no arquivo, em vez
@@ -20222,6 +20249,440 @@ if(typeof oAC==='function')window.alertasCalcular=function(){var out=oAC.apply(t
   return out;};
 })();
 </script>
+<script id="rev125-medicao-contratos">
+/* ===================== Rev125: contratos do Controle de Medicao no Controle de Custos =====================
+   Traz SO o valor do contrato e dos aditivos cadastrados no Controle de Medicao (nada de BMs ou valores medidos).
+   - Fonte: ultima versao do Controle de Medicao salva na nuvem da obra (mesmo login do Portal KZ) ou o JSON exportado.
+     Fica guardada em S.medicaoRef (so os contratos, itens e aditivos) e vai junto no JSON/nuvem do Controle de Custos.
+   - Vinculo: no contrato da linha (it.contratos[k]) ficam medicaoId (id do contrato na medicao) e medicaoItens
+     ("todos" ou a lista de ids dos itens que pertencem a esta linha, quando o contrato se divide em varias linhas).
+     O valor do contrato da linha passa a ser: soma (qtd x valor unit.) dos itens + aditivos desses itens.
+   - O Controle de Custos nunca grava no Controle de Medicao. */
+var MDC_TOL=1; // diferenca menor que R$ 1 = confere
+function mdcEsc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function mdcR2(v){return Math.round((+v||0)*100)/100;}
+function mdcNum(v){var n=+v;return isFinite(n)?n:0;}
+function mdcSoLeitura(){return typeof S!=="undefined"&&S.modoAcesso==="visualizador";}
+var MDC_STOP={ltda:1,me:1,epp:1,eireli:1,sa:1,s:1,a:1,de:1,da:1,do:1,das:1,dos:1,e:1,em:1,the:1,cia:1,comercio:1,industria:1,servicos:1,servico:1,engenharia:1,construcoes:1,construtora:1,empresa:1,grupo:1,brasil:1,locacao:1,locacoes:1};
+function mdcNorm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function mdcTokens(s){return mdcNorm(s).split(" ").filter(function(t){return t.length>=3&&!MDC_STOP[t];});}
+
+/* ---------- base da medicao guardada no Controle de Custos ---------- */
+// Recebe a base do Controle de Medicao (nuvem ou JSON exportado) e guarda so o necessario
+function mdcExtrairBase(base){
+  var d=base&&base.dados&&Array.isArray(base.dados.contratos)?base.dados:(base&&Array.isArray(base.contratos)?base:null);
+  if(!d)throw new Error("O arquivo não parece uma base do Controle de Medição (não achei a lista de contratos).");
+  return d.contratos.map(function(c){
+    return {id:String(c.id||""),fornecedor:c.fornecedor||"",cnpj:c.cnpj||"",numero:c.numero||"",objeto:c.objeto||"",
+      itens:(c.itens||[]).map(function(i){return {id:String(i.id||""),codigo:i.codigo||"",descricao:i.descricao||"",unidade:i.unidade||"",qtd:mdcNum(i.qtd),vu:mdcNum(i.vu),origemAditivo:!!i.origemAditivo};}),
+      aditivos:(c.aditivos||[]).map(function(a){return {id:String(a.id||""),numero:a.numero||"",data:a.data||"",descricao:a.descricao||"",linhas:(a.linhas||[]).map(function(l){return {itemId:String(l.itemId||""),dQtd:mdcNum(l.dQtd),dValor:mdcNum(l.dValor)};})};})};
+  }).filter(function(c){return c.id;});
+}
+function mdcContratos(){return (S.medicaoRef&&Array.isArray(S.medicaoRef.contratos))?S.medicaoRef.contratos:[];}
+function mdcCt(id){var l=mdcContratos();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null;}
+function mdcNumCt(c){return c?String(c.numero||"").trim():"";}
+function mdcNumProvisorio(c){var n=mdcNumCt(c);return !n||/x{2,}/i.test(n);}
+// Valor do contrato (itens escolhidos): itens qtd x vu + aditivos que alteram esses itens (igual ao "contratado" da medicao)
+function mdcCalc(c,itens){
+  var r={orig:0,ad:0,nAd:0,total:0,nItens:0};if(!c)return r;
+  var todos=!Array.isArray(itens),sel={};if(!todos)itens.forEach(function(i){sel[i]=1;});
+  (c.itens||[]).forEach(function(i){if(todos||sel[i.id]){r.orig+=i.qtd*i.vu;r.nItens++;}});
+  (c.aditivos||[]).forEach(function(a){var tocou=false;(a.linhas||[]).forEach(function(l){if(todos||sel[l.itemId]){r.ad+=l.dValor;tocou=true;}});if(tocou)r.nAd++;});
+  r.orig=mdcR2(r.orig);r.ad=mdcR2(r.ad);r.total=mdcR2(r.orig+r.ad);return r;
+}
+function mdcItemValor(c,item){var v=item.qtd*item.vu;(c.aditivos||[]).forEach(function(a){(a.linhas||[]).forEach(function(l){if(l.itemId===item.id)v+=l.dValor;});});return mdcR2(v);}
+
+/* ---------- linhas de custo ---------- */
+var MDC_CATS=["Indireto","Servico","Material","Equipamento","Seguro"];
+var MDC_ABA={Indireto:11,Servico:12,Material:13,Equipamento:14,Seguro:19};
+function mdcLinhaTotal(it){var t=0;(typeof mesesObra==="function"?mesesObra():[]).forEach(function(m){t+=((it.qtdPorMes||{})[m]||0)*(it.valorUnit||0);});return mdcR2(t);}
+function mdcLinhaNome(it){return (it.descricao||it.pedido||"Item")+(it.fornecedor&&it.fornecedor!=="-"?" · "+it.fornecedor:"");}
+function mdcCatLabel(c){return (typeof CAT_CFG!=="undefined"&&CAT_CFG[c]&&CAT_CFG[c].label)||c||"";}
+// Vinculos existentes: [{idx,it,k,c(contrato da linha)}] para um contrato da medicao (ou todos)
+function mdcVinculos(ctId){
+  var out=[];(S.indiretoData||[]).forEach(function(it,idx){(it.contratos||[]).forEach(function(c,k){if(c&&c.medicaoId&&(!ctId||c.medicaoId===ctId))out.push({idx:idx,it:it,k:k,c:c});});});return out;
+}
+// Itens do contrato ja ligados a outras linhas: {itemId: nome da linha}
+function mdcItensEmOutras(ctId,idxAtual){
+  var m={},ct=mdcCt(ctId);
+  mdcVinculos(ctId).forEach(function(v){if(v.idx===idxAtual)return;var l=Array.isArray(v.c.medicaoItens)?v.c.medicaoItens:(ct?ct.itens.map(function(i){return i.id;}):[]);l.forEach(function(i){m[i]=mdcLinhaNome(v.it);});});
+  return m;
+}
+// Aplica no contrato da linha o numero e o valor (contrato + aditivos) vindos da medicao
+function mdcAplicar(c,ct){
+  var k=mdcCalc(ct,c.medicaoItens);
+  c.numero=mdcNumCt(ct)||c.numero||"";c.valor=k.total;c.medicaoOrig=k.orig;c.medicaoAd=k.ad;c.medicaoNAd=k.nAd;
+  c.medicaoFornecedor=ct.fornecedor||"";c.lidoEm=(S.medicaoRef&&S.medicaoRef.lidoEm)||new Date().toISOString();
+  return k;
+}
+// Depois de ler uma base nova: atualiza todos os vinculos e devolve o que mudou
+function mdcAtualizarVinculos(){
+  var mud=[];
+  mdcVinculos().forEach(function(v){
+    var ct=mdcCt(v.c.medicaoId);
+    if(!ct){mud.push({tipo:"sumiu",v:v});return;}
+    if(Array.isArray(v.c.medicaoItens)){var ids={};ct.itens.forEach(function(i){ids[i.id]=1;});v.c.medicaoItens=v.c.medicaoItens.filter(function(i){return ids[i];});}
+    var antes={valor:mdcR2(v.c.valor),ad:mdcR2(v.c.medicaoAd),nAd:v.c.medicaoNAd||0};
+    var k=mdcAplicar(v.c,ct);
+    if(k.nAd>antes.nAd||Math.abs(k.ad-antes.ad)>=0.01)mud.push({tipo:"aditivo",v:v,antes:antes,depois:k,ct:ct});
+    else if(Math.abs(k.total-antes.valor)>=0.01)mud.push({tipo:"valor",v:v,antes:antes,depois:k,ct:ct});
+  });
+  return mud;
+}
+// Sugestao de linha para um contrato: mesmo nome (1a palavra significativa do fornecedor) e/ou mesmo valor
+function mdcSugestoes(ct){
+  var tk=mdcTokens(ct.fornecedor),chave=tk[0]||"",tot=mdcCalc(ct).total,out=[];
+  (S.indiretoData||[]).forEach(function(it,idx){
+    if(it.isComposicao)return;
+    var palavras=mdcTokens((it.fornecedor||"")+" "+(it.descricao||"")),nome=!!chave&&palavras.indexOf(chave)>=0;
+    var lt=mdcLinhaTotal(it),valor=tot>0&&Math.abs(lt-tot)<MDC_TOL;
+    if(nome||valor)out.push({idx:idx,it:it,nome:nome,valor:valor,total:lt,crit:nome&&valor?"nome + valor":(nome?"nome":"valor")});
+  });
+  out.sort(function(a,b){return (b.nome*2+b.valor)-(a.nome*2+a.valor);}); // nome pesa mais que valor
+  return out;
+}
+
+/* ---------- leitura (nuvem / JSON) ---------- */
+function mdcGuardarBase(base,fonte){
+  var cts=mdcExtrairBase(base);
+  S.medicaoRef={fonte:fonte.origem,nome:fonte.nome||"",salvoEm:fonte.salvoEm||base.salvoEm||"",versaoId:fonte.id||"",lidoEm:new Date().toISOString(),contratos:cts};
+  var mud=mdcAtualizarVinculos();
+  window._mdcUltimasMudancas=mud;
+  if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Leu os contratos do Controle de Medição ("+(fonte.origem==="nuvem"?"nuvem":"arquivo")+(fonte.nome?" \""+fonte.nome+"\"":"")+"): "+cts.length+" contrato(s); "+mud.length+" vínculo(s) com mudança");
+  mdcRedesenharAbas();
+  return mud;
+}
+function mdcRedesenharAbas(){MDC_CATS.forEach(function(c){try{renderIndiretoMatrix(c);}catch(e){}});try{if(typeof atualizarBadgeAlertas==="function")atualizarBadgeAlertas();}catch(e){}}
+async function mdcLerDaNuvem(){
+  if(!window.KZ||!KZ.ativo||typeof KZ.listarMedicaoNuvem!=="function"){alert("Para ler da nuvem, entre com o login do Portal KZ (tela inicial › Entrar com o painel). Sem o login, use \"Importar JSON\" com o arquivo exportado pelo Controle de Medição.");return;}
+  var st=document.getElementById("mdc-status");if(st)st.textContent="Lendo as versões do Controle de Medição na nuvem…";
+  try{
+    var lista=await KZ.listarMedicaoNuvem();
+    if(!lista.length){alert("Nenhuma versão do Controle de Medição salva na nuvem da obra "+(KZ.sigla||KZ.obra)+".");if(st)st.textContent="";return;}
+    var v=lista.length===1?lista[0]:await mdcEscolherVersao(lista);
+    if(!v){if(st)st.textContent="";return;}
+    if(st)st.textContent="Abrindo \""+(v.nome||v.id)+"\"…";
+    var r=await KZ.abrirMedicaoNuvem(v.id);
+    mdcGuardarBase(r.base,{origem:"nuvem",nome:r.nome,salvoEm:r.salvoEm,id:v.id});
+    mdcAbrirPainel();
+  }catch(e){if(st)st.textContent="";alert("Não foi possível ler o Controle de Medição na nuvem: "+((e&&e.message)||e)+"\n\nSe o seu login não tem acesso ao Controle de Medição desta obra, peça o acesso ao gestor ou use \"Importar JSON\".");}
+}
+function mdcEscolherVersao(lista){
+  return new Promise(function(res){
+    var bg=document.createElement("div");bg.className="modal-bg on";bg.style.zIndex="10080";
+    bg.innerHTML="<div class='modal' style='max-width:480px'><div class='mh'><h3>Qual versão do Controle de Medição?</h3><button class='mc' data-x>X</button></div><div class='mb'>"+
+      "<p style='font-size:12px;color:#64748b;margin:0 0 10px'>A mais recente aparece primeiro.</p>"+
+      lista.map(function(v,i){var dt=v.salvoEm?new Date(v.salvoEm).toLocaleString("pt-BR"):"";return "<button class='btn' data-i='"+i+"' style='display:block;width:100%;text-align:left;margin-bottom:6px'>"+(i===0?"&#11088; ":"")+"<b>"+mdcEsc(v.nome||v.id)+"</b><br><span style='font-size:11px;color:#64748b'>"+mdcEsc(dt)+(v.autor?" · "+mdcEsc(v.autor):"")+"</span></button>";}).join("")+
+      "</div></div>";
+    document.body.appendChild(bg);
+    bg.querySelector("[data-x]").onclick=function(){bg.remove();res(null);};
+    bg.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){bg.remove();res(lista[+b.getAttribute("data-i")]);};});
+  });
+}
+function mdcImportarJson(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;inp.value="";
+  var rd=new FileReader();
+  rd.onload=function(e){
+    try{var base=JSON.parse(e.target.result);mdcGuardarBase(base,{origem:"json",nome:f.name,salvoEm:base.salvoEm||""});mdcAbrirPainel();}
+    catch(ex){alert("Não foi possível ler o arquivo: "+ex.message);}
+  };
+  rd.readAsText(f);
+}
+
+/* ---------- vincular / desvincular ---------- */
+function mdcVincularLinha(ctId,idx,itens){
+  var it=S.indiretoData[idx],ct=mdcCt(ctId);if(!it||!ct)return false;
+  normIndireto(it);
+  if((it.contratos||[]).some(function(c){return c.medicaoId===ctId;})){alert("Esta linha já está vinculada a este contrato. Para mudar os itens, abra a janela de Contratos da linha.");return false;}
+  if(itens===undefined){
+    var usados=mdcItensEmOutras(ctId,idx),livres=ct.itens.filter(function(i){return !usados[i.id];}).map(function(i){return i.id;});
+    itens=Object.keys(usados).length?livres:"todos";
+    if(Array.isArray(itens)&&!itens.length){ // todos os itens ja estao em outras linhas: abre a janela da linha para escolher os itens
+      var _pn=document.getElementById("mdc-painel");if(_pn)_pn.classList.remove("on");
+      abrirContratosModal(idx);
+      [].slice.call(document.querySelectorAll("#ctr-lista .ctr-row")).forEach(function(r){if(!r.dataset.med&&!r.querySelector(".ctr-numero").value.trim()&&!parseValorIndiretoBR(r.querySelector(".ctr-valor").value)&&!r.dataset.anexoNome)r.remove();});
+      adicionarContratoRow("",0,"","","",{medicaoId:ctId,medicaoItens:[]});
+      alert("Os itens de "+(ct.fornecedor||"")+" já estão em outra(s) linha(s). Marque na janela os itens que pertencem a \""+(it.descricao||"esta linha")+"\" e clique em Salvar: eles saem da outra linha.");
+      return false;
+    }
+  }
+  var manuais=(it.contratos||[]).filter(function(c){return !c.medicaoId;});
+  var novo={numero:"",valor:0,anexoNome:"",anexoDataUrl:"",anexoId:"",medicaoId:ctId,medicaoItens:itens};
+  var k=mdcAplicar(novo,ct);
+  if(manuais.length){
+    var tm=manuais.reduce(function(t,c){return t+(+c.valor||0);},0);
+    var msg="A linha \""+mdcLinhaNome(it)+"\" já tem contrato digitado à mão: "+manuais.map(function(c){return (c.numero||"sem nº")+" = "+fmt(c.valor||0);}).join("; ")+".\n\n"+
+      "Contrato no Controle de Medição: "+(k.nAd?fmt(k.orig)+" + "+k.nAd+" aditivo(s) "+fmt(k.ad)+" = ":"")+fmt(k.total)+"."+
+      (Math.abs(tm-k.total)>=MDC_TOL?"\nDiferença para o valor digitado: "+fmt(tm-k.total)+".":"")+
+      "\n\nOK = trocar o contrato digitado pelo da medição (o anexo é mantido). Cancelar = não vincular.";
+    if(!confirm(msg))return false;
+    var comAnexo=manuais.filter(function(c){return c.anexoNome;})[0];
+    if(comAnexo){novo.anexoNome=comAnexo.anexoNome;novo.anexoDataUrl=comAnexo.anexoDataUrl||"";novo.anexoId=comAnexo.anexoId||"";}
+    it.contratos=it.contratos.filter(function(c){return c.medicaoId;});
+  }
+  it.contratos.push(novo);
+  if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Vinculou a linha \""+mdcLinhaNome(it)+"\" ao contrato "+(ct.fornecedor||"")+" do Controle de Medição ("+fmt(k.total)+")");
+  try{renderIndiretoMatrix(it.categoria);}catch(e){}
+  return true;
+}
+function mdcDesvincular(idx,k){
+  var it=S.indiretoData[idx];if(!it||!it.contratos||!it.contratos[k])return;
+  var c=it.contratos[k];
+  if(!confirm("Desvincular a linha \""+mdcLinhaNome(it)+"\" do contrato "+(c.medicaoFornecedor||"")+" do Controle de Medição?\n\nO contrato fica na linha como digitado (nº "+(c.numero||"-")+", "+fmt(c.valor||0)+") e deixa de acompanhar a medição."))return;
+  ["medicaoId","medicaoItens","medicaoOrig","medicaoAd","medicaoNAd","medicaoFornecedor","lidoEm"].forEach(function(p){delete c[p];});
+  if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Desvinculou a linha \""+mdcLinhaNome(it)+"\" do contrato do Controle de Medição");
+  try{renderIndiretoMatrix(it.categoria);}catch(e){}
+  mdcAbrirPainel();
+}
+
+// Cada item do contrato pertence a uma linha so: os itens marcados na linha idx saem das outras linhas
+function mdcResolverSobreposicao(idx){
+  var it=S.indiretoData[idx];if(!it)return;
+  (it.contratos||[]).forEach(function(c){
+    if(!c.medicaoId)return;var ct=mdcCt(c.medicaoId);if(!ct)return;
+    var meus=Array.isArray(c.medicaoItens)?c.medicaoItens:ct.itens.map(function(i){return i.id;}),m={};meus.forEach(function(i){m[i]=1;});
+    mdcVinculos(c.medicaoId).forEach(function(v){
+      if(v.idx===idx)return;
+      var deles=Array.isArray(v.c.medicaoItens)?v.c.medicaoItens:ct.itens.map(function(i){return i.id;});
+      var resta=deles.filter(function(i){return !m[i];});
+      if(resta.length===deles.length)return;
+      v.c.medicaoItens=resta;mdcAplicar(v.c,ct);
+      try{renderIndiretoMatrix(v.it.categoria);}catch(e){}
+    });
+  });
+}
+/* ---------- conciliacao (dados do painel e dos alertas) ---------- */
+function mdcConciliar(){
+  return mdcContratos().map(function(ct){
+    var tot=mdcCalc(ct),vs=mdcVinculos(ct.id),r={ct:ct,calc:tot,vinc:vs,sug:[],alertas:[]};
+    if(vs.length){
+      var cobertos={},todos=false;
+      vs.forEach(function(v){if(!Array.isArray(v.c.medicaoItens))todos=true;else v.c.medicaoItens.forEach(function(i){cobertos[i]=1;});});
+      r.semLinha=todos?[]:ct.itens.filter(function(i){return !cobertos[i.id];});
+      var linhas={};vs.forEach(function(v){linhas[v.idx]=v.it;});
+      r.linhaTotal=mdcR2(Object.keys(linhas).reduce(function(t,i){return t+mdcLinhaTotal(linhas[i]);},0));
+      r.contratadoVinc=mdcR2(vs.reduce(function(t,v){return t+(+v.c.valor||0);},0));
+      r.dif=mdcR2(r.linhaTotal-r.contratadoVinc);
+      if(Math.abs(r.dif)>=MDC_TOL)r.alertas.push(r.dif>0?{n:"er",t:"custo "+fmt(r.dif)+" acima"}:{n:"av",t:"custo "+fmt(-r.dif)+" abaixo"});
+      if(r.semLinha.length)r.alertas.push({n:"av",t:r.semLinha.length+" item(ns) sem linha"});
+    }else{
+      r.sug=mdcSugestoes(ct);
+      r.alertas.push(r.sug.length?{n:"nv",t:"a vincular"}:{n:"er",t:"sem linha de custo"});
+    }
+    if(!(tot.total>0))r.alertas.push({n:"er",t:"contrato sem valor"});
+    if(mdcNumProvisorio(ct))r.alertas.push({n:"nv",t:"nº provisório"});
+    if(!r.alertas.length)r.alertas.push({n:"ok",t:"confere"});
+    return r;
+  });
+}
+
+/* ---------- painel de conciliacao ---------- */
+var MDC_TAG={ok:"background:#dcfce7;color:#166534",av:"background:#fef3c7;color:#92400e",er:"background:#fee2e2;color:#b91c1c",nv:"background:#ede9fe;color:#5b21b6",mu:"background:#f1f5f9;color:#475569"};
+function mdcTag(n,t){return "<span style='display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;margin:1px 2px 1px 0;"+(MDC_TAG[n]||MDC_TAG.mu)+"'>"+mdcEsc(t)+"</span>";}
+function mdcAbrirPainel(){
+  var bg=document.getElementById("mdc-painel");
+  if(!bg){
+    bg=document.createElement("div");bg.className="modal-bg";bg.id="mdc-painel";
+    bg.innerHTML="<div class='modal' style='max-width:1180px;width:96vw'><div class='mh'><h3>&#128279; Contratos do Controle de Medição</h3><button class='mc' onclick=\"document.getElementById('mdc-painel').classList.remove('on')\">X</button></div><div class='mb' id='mdc-corpo' style='max-height:78vh;overflow:auto'></div></div>"+
+      "<input type='file' id='mdc-json' accept='.json,application/json' style='display:none' onchange='mdcImportarJson(this)'>";
+    document.body.appendChild(bg);
+  }
+  var ro=mdcSoLeitura(),ref=S.medicaoRef,h="";
+  h+="<div style='display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px'>";
+  if(ref){
+    var dt=ref.salvoEm?new Date(ref.salvoEm).toLocaleString("pt-BR"):"",lido=ref.lidoEm?new Date(ref.lidoEm).toLocaleString("pt-BR"):"";
+    h+="<span><b>Fonte:</b> "+(ref.fonte==="nuvem"?"nuvem":"arquivo JSON")+(ref.nome?" · "+mdcEsc(ref.nome):"")+(dt?" · salva em "+mdcEsc(dt):"")+"<br><span style='color:#64748b'>Lida em "+mdcEsc(lido)+" · "+ref.contratos.length+" contrato(s). Só o valor do contrato e dos aditivos é usado; medições não entram.</span></span>";
+  }else h+="<span>Nenhuma base do Controle de Medição lida ainda. Leia da nuvem (login do Portal KZ) ou importe o JSON exportado pelo Controle de Medição.</span>";
+  h+="<span style='flex:1'></span><span id='mdc-status' style='color:#1d4ed8'></span>";
+  h+="<button class='btn b-sm b-outline' onclick=\"document.getElementById('mdc-json').click()\">&#128194; Importar JSON</button>";
+  h+="<button class='btn b-sm b-blue' onclick='mdcLerDaNuvem()'>&#9729;&#65039; Atualizar da nuvem</button></div>";
+  var mud=window._mdcUltimasMudancas||[];
+  if(mud.length){
+    h+="<div style='background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px'><b>&#9888;&#65039; Mudanças na última leitura</b><ul style='margin:6px 0 0;padding-left:18px'>";
+    mud.forEach(function(m){
+      var n=mdcEsc(mdcLinhaNome(m.v.it));
+      if(m.tipo==="sumiu")h+="<li>"+n+": o contrato vinculado não existe mais no Controle de Medição (o valor ficou como estava).</li>";
+      else if(m.tipo==="aditivo")h+="<li>"+n+": <b>aditivo novo/alterado</b> em "+mdcEsc(m.ct.fornecedor)+" — aditivos "+fmt(m.antes.ad)+" → "+fmt(m.depois.ad)+"; contratado "+fmt(m.antes.valor)+" → <b>"+fmt(m.depois.total)+"</b>.</li>";
+      else h+="<li>"+n+": valor do contrato mudou na medição — "+fmt(m.antes.valor)+" → <b>"+fmt(m.depois.total)+"</b>.</li>";
+    });
+    h+="</ul><button class='btn b-sm b-outline' style='margin-top:6px' onclick='window._mdcUltimasMudancas=[];mdcAbrirPainel()'>Ciente</button></div>";
+  }
+  if(ref){
+    var rs=mdcConciliar();
+    var nV=rs.filter(function(r){return r.vinc.length;}).length,nS=rs.filter(function(r){return !r.vinc.length&&r.sug.length;}).length,nN=rs.length-nV-nS;
+    h+="<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px'>"+mdcTag("ok",nV+" vinculado(s)")+mdcTag("nv",nS+" com sugestão")+mdcTag("er",nN+" sem linha de custo")+"</div>";
+    h+="<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;font-size:12px'><thead><tr style='background:#f1f5f9;color:#334155;text-align:left'>"+
+      "<th style='padding:7px'>Contrato na medição</th><th style='padding:7px'>Linha(s) de custo</th><th style='padding:7px;text-align:right'>Contrato</th><th style='padding:7px;text-align:right'>Aditivos</th><th style='padding:7px;text-align:right'>Contratado total</th><th style='padding:7px;text-align:right'>Linha de custo</th><th style='padding:7px;text-align:right'>Diferença</th><th style='padding:7px'>Situação</th></tr></thead><tbody>";
+    rs.forEach(function(r,ri){
+      var ct=r.ct,cel="";
+      if(r.vinc.length){
+        cel=r.vinc.map(function(v){
+          var itTxt=Array.isArray(v.c.medicaoItens)?(" <span style='color:#64748b'>("+v.c.medicaoItens.length+" de "+ct.itens.length+" itens)</span>"):"";
+          return "<div style='margin-bottom:3px'>&#128279; <a href='#' onclick='event.preventDefault();mdcIrParaLinha("+v.idx+")' style='color:#1d4ed8'>"+mdcEsc(v.it.descricao||"Item")+"</a> <span style='color:#64748b'>· "+mdcEsc(mdcCatLabel(v.it.categoria))+" · "+fmt(mdcLinhaTotal(v.it))+"</span>"+itTxt+
+            (ro?"":" <a href='#' title='Desvincular' onclick='event.preventDefault();mdcDesvincular("+v.idx+","+v.k+")' style='color:#b91c1c;text-decoration:none'>&#10005;</a>")+"</div>";
+        }).join("");
+        if(!ro)cel+=mdcSeletor(ri,r,"+ outra linha");
+      }else{
+        cel=r.sug.length?("<div style='color:#5b21b6;margin-bottom:3px'>Sugestão: "+mdcEsc(r.sug[0].it.descricao||"Item")+" <span style='color:#64748b'>· "+mdcEsc(mdcCatLabel(r.sug[0].it.categoria))+" · "+fmt(r.sug[0].total)+" · por "+r.sug[0].crit+"</span></div>"):"<div style='color:#94a3b8;margin-bottom:3px'>nenhuma linha sugerida</div>";
+        if(!ro)cel+=mdcSeletor(ri,r,"Vincular");
+      }
+      var lt=r.vinc.length?fmt(r.linhaTotal):(r.sug.length?"<span style='color:#94a3b8'>"+fmt(r.sug[0].total)+"</span>":"—");
+      var dif=r.vinc.length?(Math.abs(r.dif)<MDC_TOL?"0,00":((r.dif>0?"+":"−")+fmt(Math.abs(r.dif)).replace("R$","").trim())):"—";
+      h+="<tr style='border-bottom:1px solid #e2e8f0;vertical-align:top'>"+
+        "<td style='padding:7px'><b>"+mdcEsc(ct.fornecedor||"(sem fornecedor)")+"</b><br><span style='color:#64748b;font-size:11px'>nº "+mdcEsc(mdcNumCt(ct)||"-")+(ct.cnpj?" · CNPJ "+mdcEsc(ct.cnpj):"")+" · "+ct.itens.length+" item(ns)</span></td>"+
+        "<td style='padding:7px'>"+cel+"</td>"+
+        "<td style='padding:7px;text-align:right;white-space:nowrap'>"+fmt(r.calc.orig)+"</td>"+
+        "<td style='padding:7px;text-align:right;white-space:nowrap'>"+fmt(r.calc.ad)+(r.calc.nAd?"<br><span style='color:#64748b;font-size:11px'>"+r.calc.nAd+" aditivo(s)</span>":"")+"</td>"+
+        "<td style='padding:7px;text-align:right;white-space:nowrap;font-weight:700'>"+fmt(r.calc.total)+"</td>"+
+        "<td style='padding:7px;text-align:right;white-space:nowrap'>"+lt+"</td>"+
+        "<td style='padding:7px;text-align:right;white-space:nowrap'>"+dif+"</td>"+
+        "<td style='padding:7px'>"+r.alertas.map(function(a){return mdcTag(a.n,a.t);}).join("")+"</td></tr>";
+    });
+    h+="</tbody></table></div>";
+    h+="<p style='font-size:11.5px;color:#64748b;margin:10px 0 0'>Contratado total = itens (qtd × valor unit.) + aditivos cadastrados no Controle de Medição. Diferença = total atual da(s) linha(s) − contratado vinculado; \"confere\" = diferença menor que R$ 1. Contrato dividido em várias linhas (ex.: um item por linha): vincule cada linha e escolha os itens na janela de Contratos da linha.</p>";
+  }
+  document.getElementById("mdc-corpo").innerHTML=h;
+  bg.classList.add("on");
+}
+// Seletor de linha (sugestoes primeiro, depois todas as linhas por aba)
+function mdcSeletor(ri,r,rot){
+  var ja={};r.vinc.forEach(function(v){ja[v.idx]=1;});
+  var sug=(r.vinc.length?mdcSugestoes(r.ct):r.sug).filter(function(s){return !ja[s.idx];});
+  var o="<option value=''>Escolha a linha…</option>";
+  if(sug.length)o+="<optgroup label='Sugeridas'>"+sug.map(function(s,si){return "<option value='"+s.idx+"'"+(si===0&&!r.vinc.length?" selected":"")+">"+mdcEsc(mdcLinhaNome(s.it))+" — "+fmt(s.total)+" ("+s.crit+")</option>";}).join("")+"</optgroup>";
+  MDC_CATS.forEach(function(cat){
+    var l=[];(S.indiretoData||[]).forEach(function(it,idx){if(it.categoria===cat&&!it.isComposicao&&!ja[idx])l.push("<option value='"+idx+"'>"+mdcEsc(mdcLinhaNome(it))+" — "+fmt(mdcLinhaTotal(it))+"</option>");});
+    if(l.length)o+="<optgroup label='"+mdcEsc(mdcCatLabel(cat))+"'>"+l.join("")+"</optgroup>";
+  });
+  return "<div style='display:flex;gap:6px;align-items:center;margin-top:4px'><select id='mdc-sel-"+ri+"' style='max-width:330px;font-size:11.5px;padding:4px;border:1px solid #cbd5e1;border-radius:6px'>"+o+"</select>"+
+    "<button class='btn b-sm b-blue' style='padding:4px 10px;font-size:11.5px' onclick=\"mdcVincularDoPainel('"+mdcEsc(r.ct.id)+"','mdc-sel-"+ri+"')\">"+rot+"</button></div>";
+}
+function mdcVincularDoPainel(ctId,selId){
+  var s=document.getElementById(selId);if(!s||s.value===""){alert("Escolha a linha de custo.");return;}
+  if(mdcVincularLinha(ctId,+s.value))mdcAbrirPainel();
+}
+function mdcIrParaLinha(idx){
+  var it=S.indiretoData[idx];if(!it)return;
+  var _pn=document.getElementById("mdc-painel");if(_pn)_pn.classList.remove("on");
+  try{if(typeof setTab==="function")setTab(MDC_ABA[it.categoria]);}catch(e){}
+  setTimeout(function(){var td=document.getElementById("indirow-tot-"+idx);var tr=td&&td.closest("tr");if(tr){tr.scrollIntoView({block:"center"});tr.style.outline="3px solid #2563eb";setTimeout(function(){tr.style.outline="";},2500);}},250);
+}
+
+/* ---------- janela de Contratos da linha ---------- */
+// Linha de contrato vinculada: numero e valor vem da medicao (so leitura) + escolha de itens
+function mdcMontarLinhaModal(row,med){
+  var idx=parseInt(document.getElementById("ctr-idx").value),ct=mdcCt(med.medicaoId);
+  row.dataset.med=JSON.stringify({medicaoId:med.medicaoId,medicaoItens:med.medicaoItens===undefined?"todos":med.medicaoItens});
+  row.style.background="#f5f8ff";row.style.borderColor="#bfdbfe";
+  var num=row.querySelector(".ctr-numero"),val=row.querySelector(".ctr-valor");
+  [num,val].forEach(function(i){i.readOnly=true;i.style.background="#eef2f7";i.style.color="#334155";i.onblur=null;i.oninput=null;});
+  num.title=val.title="Vem do Controle de Medição (só leitura)";
+  var info=row.querySelector(".mdc-info");if(!info){info=document.createElement("div");info.className="mdc-info";info.style.cssText="width:100%;font-size:11.5px;color:#334155";row.insertBefore(info,row.querySelector(".ctr-anexo-wrap"));}
+  var del=row.querySelector("button[title='Remover linha']");if(del)del.title="Remover este contrato da linha";
+  mdcAtualizarLinhaModal(row,idx,ct);
+}
+function mdcAtualizarLinhaModal(row,idx,ct){
+  var med=JSON.parse(row.dataset.med||"{}"),info=row.querySelector(".mdc-info");
+  var num=row.querySelector(".ctr-numero"),val=row.querySelector(".ctr-valor");
+  if(!ct){info.innerHTML="&#9888;&#65039; Contrato vinculado não encontrado na base do Controle de Medição lida. O valor fica como estava. <a href='#' onclick='event.preventDefault();mdcDesvincularRow(this)'>Desvincular</a>";return;}
+  var k=mdcCalc(ct,med.medicaoItens);
+  num.value=mdcNumCt(ct);val.value=k.total?fmtNumBR(k.total):"0,00";
+  var h="&#128279; <b>Controle de Medição</b> · "+mdcEsc(ct.fornecedor)+(ct.cnpj?" · CNPJ "+mdcEsc(ct.cnpj):"")+(mdcNumProvisorio(ct)?" "+mdcTag("nv","nº provisório na medição"):"")+
+    "<br>Contrato "+fmt(k.orig)+" + "+(k.nAd?k.nAd+" aditivo(s) "+fmt(k.ad):"nenhum aditivo cadastrado")+" = <b>"+fmt(k.total)+"</b>";
+  if(ct.itens.length>1){
+    var outras=mdcItensEmOutras(ct.id,idx),todos=!Array.isArray(med.medicaoItens),sel={};if(!todos)med.medicaoItens.forEach(function(i){sel[i]=1;});
+    h+="<details style='margin-top:4px'"+(todos?"":" open")+">"+(!todos&&!med.medicaoItens.length?"<div style='color:#b45309;font-weight:700;margin:4px 0'>Marque os itens que pertencem a esta linha.</div>":"")+"<summary style='cursor:pointer;color:#1d4ed8'>Itens desta linha: "+(todos?"todos os "+ct.itens.length:med.medicaoItens.length+" de "+ct.itens.length)+"</summary><div style='max-height:180px;overflow:auto;margin-top:4px'>"+
+      ct.itens.map(function(i){var ch=todos||sel[i.id];return "<label style='display:flex;gap:6px;align-items:flex-start;padding:2px 0'><input type='checkbox' class='mdc-item' value='"+mdcEsc(i.id)+"'"+(ch?" checked":"")+" onchange='mdcItemTrocado(this)'><span>"+mdcEsc((i.codigo?i.codigo+" ":"")+i.descricao)+" — "+fmt(mdcItemValor(ct,i))+(outras[i.id]?" <span style='color:#b45309'>(também em: "+mdcEsc(outras[i.id])+")</span>":"")+"</span></label>";}).join("")+
+      "</div></details>";
+  }
+  h+=" <a href='#' onclick='event.preventDefault();mdcDesvincularRow(this)' style='color:#b91c1c;font-size:11px'>Desvincular (passa a digitado)</a>";
+  info.innerHTML=h;
+  atualizarCtrTotal();
+}
+function mdcItemTrocado(cb){
+  var row=cb.closest(".ctr-row"),med=JSON.parse(row.dataset.med||"{}"),ct=mdcCt(med.medicaoId);if(!ct)return;
+  var ids=[].slice.call(row.querySelectorAll(".mdc-item")).filter(function(x){return x.checked;}).map(function(x){return x.value;});
+  if(!ids.length&&Array.isArray(med.medicaoItens)&&med.medicaoItens.length){alert("Deixe pelo menos um item marcado (ou remova o contrato da linha).");cb.checked=true;return;}
+  med.medicaoItens=ids.length===ct.itens.length?"todos":ids;row.dataset.med=JSON.stringify(med);
+  mdcAtualizarLinhaModal(row,parseInt(document.getElementById("ctr-idx").value),ct);
+}
+function mdcDesvincularRow(a){
+  var row=a.closest(".ctr-row");delete row.dataset.med;
+  var info=row.querySelector(".mdc-info");if(info)info.remove();
+  row.style.background="";row.style.borderColor="#f1f5f9";
+  [row.querySelector(".ctr-numero"),row.querySelector(".ctr-valor")].forEach(function(i){i.readOnly=false;i.style.background="";i.style.color="";i.title="";});
+  var val=row.querySelector(".ctr-valor");val.onblur=function(){this.value=this.value?fmtNumBR(parseValorIndiretoBR(this.value)):"";atualizarCtrTotal();};val.oninput=atualizarCtrTotal;
+}
+// Botao "Vincular contrato do Controle de Medicao" dentro da janela de Contratos
+function mdcModalEscolher(){
+  var box=document.getElementById("mdc-ctr-escolha");
+  if(box.style.display!=="none"){box.style.display="none";return;}
+  if(!mdcContratos().length){box.innerHTML="<div style='font-size:12px;color:#475569'>Nenhuma base do Controle de Medição lida. <a href='#' onclick=\"event.preventDefault();document.getElementById('modal-contratos').classList.remove('on');mdcAbrirPainel()\">Abrir o painel de contratos da medição</a> para ler da nuvem ou importar o JSON.</div>";box.style.display="block";return;}
+  var idx=parseInt(document.getElementById("ctr-idx").value),it=S.indiretoData[idx];
+  var jaNaJanela={};document.querySelectorAll("#ctr-lista .ctr-row").forEach(function(r){if(r.dataset.med)jaNaJanela[JSON.parse(r.dataset.med).medicaoId]=1;});
+  var cts=mdcContratos().filter(function(c){return !jaNaJanela[c.id];});
+  var palavras=mdcTokens((it.fornecedor||"")+" "+(it.descricao||"")),lt=mdcLinhaTotal(it);
+  var pont=function(c){var t=mdcTokens(c.fornecedor)[0],n=t&&palavras.indexOf(t)>=0?2:0,v=Math.abs(mdcCalc(c).total-lt)<MDC_TOL?1:0;return n+v;};
+  cts.sort(function(a,b){return pont(b)-pont(a)||String(a.fornecedor).localeCompare(String(b.fornecedor),"pt-BR");});
+  box.innerHTML="<div style='display:flex;gap:6px;align-items:center'><select id='mdc-ctr-sel' style='flex:1;font-size:12px;padding:6px;border:1px solid #cbd5e1;border-radius:6px'>"+
+    cts.map(function(c){var p=pont(c);return "<option value='"+mdcEsc(c.id)+"'>"+(p?"&#11088; ":"")+mdcEsc(c.fornecedor)+" — "+fmt(mdcCalc(c).total)+(p>=2?" (mesmo nome)":(p?" (mesmo valor)":""))+"</option>";}).join("")+
+    "</select><button type='button' class='btn b-sm b-blue' onclick='mdcModalAdicionar()'>Vincular</button></div>";
+  box.style.display="block";
+}
+function mdcModalAdicionar(){
+  var s=document.getElementById("mdc-ctr-sel");if(!s||!s.value)return;
+  var idx=parseInt(document.getElementById("ctr-idx").value),ctId=s.value,ct=mdcCt(ctId);
+  var usados=mdcItensEmOutras(ctId,idx),livres=ct.itens.filter(function(i){return !usados[i.id];}).map(function(i){return i.id;});
+  var itens=Object.keys(usados).length?(livres.length?livres:[]):"todos";
+  if(Array.isArray(itens)&&!itens.length)itens=ct.itens.map(function(i){return i.id;});
+  // linha vazia (sem numero/valor/anexo) e substituida pelo contrato vinculado
+  var vazias=[].slice.call(document.querySelectorAll("#ctr-lista .ctr-row")).filter(function(r){return !r.dataset.med&&!r.querySelector(".ctr-numero").value.trim()&&!parseValorIndiretoBR(r.querySelector(".ctr-valor").value)&&!r.dataset.anexoNome;});
+  vazias.forEach(function(r){r.remove();});
+  adicionarContratoRow("",0,"","","",{medicaoId:ctId,medicaoItens:itens});
+  var manuais=[].slice.call(document.querySelectorAll("#ctr-lista .ctr-row")).filter(function(r){return !r.dataset.med;});
+  if(manuais.length)alert("Atenção: a linha também tem contrato digitado à mão. Se ele é o mesmo contrato da medição, remova a linha digitada para não somar duas vezes.");
+  document.getElementById("mdc-ctr-escolha").style.display="none";
+}
+
+/* ---------- alertas (Painel de alertas) ---------- */
+(function(){
+  if(typeof AL_APRES==="object"&&typeof AL_ORDEM==="object"&&AL_ORDEM.indexOf("contrato")<0){
+    AL_APRES.contrato={ico:"🔗",nome:"Contratos da medição",cor:"#5b21b6",fundo:"#f5f3ff",
+      oque:"Diferenças entre as linhas de custo e os contratos do <b>Controle de Medição</b> (contrato + aditivos): linha com total diferente do contratado, contrato da medição sem linha de custo e dados incompletos no Controle de Medição.",
+      porque:"O total da linha deve refletir o que foi contratado. Diferença indica custo acima do contrato (falta aditivo ou a linha está superestimada) ou abaixo (a linha ainda não considera um aditivo).",
+      fazer:"Abra uma aba de custo › <b>Contratos da Medição</b>, confira os vínculos e atualize a base da nuvem. Ajuste a linha de custo ou cadastre o aditivo no Controle de Medição."};
+    AL_ORDEM.push("contrato");
+  }
+  var oAC=window.alertasCalcular;
+  if(typeof oAC!=="function")return;
+  window.alertasCalcular=function(){
+    var out=oAC.apply(this,arguments);
+    try{
+      var cfg=typeof alCfg==="function"?alCfg():{desligados:{}};if(cfg.desligados&&cfg.desligados.contrato)return out;
+      if(!mdcContratos().length)return out;
+      var achar=function(idx){return function(){var td=document.getElementById("indirow-tot-"+idx);return td?td.closest("tr"):null;};};
+      mdcConciliar().forEach(function(r){
+        var ct=r.ct,nome=(ct.fornecedor||"Contrato")+(mdcNumCt(ct)?" — nº "+mdcNumCt(ct):"");
+        if(r.vinc.length){
+          var v0=r.vinc[0];
+          if(Math.abs(r.dif)>=MDC_TOL)out.push({tipo:"contrato",nivel:r.dif>0?"alto":"medio",titulo:nome,
+            texto:"Total da(s) linha(s) vinculada(s) "+fmt(r.linhaTotal)+" × contratado "+fmt(r.contratadoVinc)+" (contrato "+fmt(r.calc.orig)+" + aditivos "+fmt(r.calc.ad)+"). Valor = "+(r.dif>0?"quanto a linha passa do contrato.":"quanto a linha fica abaixo do contrato."),
+            valor:Math.abs(r.dif),aba:MDC_ABA[v0.it.categoria],achar:achar(v0.idx),msgNaoAchou:"Não encontrei a linha \""+(v0.it.descricao||"")+"\" na tabela (confira os filtros)."});
+          if(r.semLinha&&r.semLinha.length){var vs=r.semLinha.reduce(function(t,i){return t+mdcItemValor(ct,i);},0);out.push({tipo:"contrato",nivel:"medio",titulo:nome+" — itens sem linha",
+            texto:r.semLinha.length+" item(ns) do contrato não estão ligados a nenhuma linha de custo: "+r.semLinha.slice(0,4).map(function(i){return (i.codigo?i.codigo+" ":"")+i.descricao;}).join("; ")+(r.semLinha.length>4?"…":"")+". Valor = soma desses itens.",
+            valor:mdcR2(vs),aba:MDC_ABA[v0.it.categoria],achar:achar(v0.idx)});}
+        }else{
+          out.push({tipo:"contrato",nivel:r.sug.length?"medio":"alto",titulo:nome+" — sem vínculo",
+            texto:r.sug.length?"Contrato do Controle de Medição ainda não vinculado. Sugestão: \""+mdcLinhaNome(r.sug[0].it)+"\" (por "+r.sug[0].crit+"). Valor = contratado total.":"Contrato do Controle de Medição sem linha de custo correspondente. Valor = contratado total.",
+            valor:r.calc.total,aba:r.sug.length?MDC_ABA[r.sug[0].it.categoria]:12,achar:r.sug.length?achar(r.sug[0].idx):null});
+        }
+        if(!(r.calc.total>0))out.push({tipo:"contrato",nivel:"medio",titulo:nome+" — contrato sem valor",texto:"O contrato está com valor zero no Controle de Medição (itens sem quantidade ou valor unitário). Cadastre os itens lá.",valor:0,aba:12,achar:null});
+      });
+    }catch(e){if(window.console)console.warn("Alertas (contratos da medição):",e);}
+    return out;
+  };
+})();
+</script>
 <script type="module" id="rev80-portal-kz">
 /* ===================== Rev80: login do Portal KZ (uma senha so) =====================
    Aberto pelo Portal KZ (mesmo site e mesmo Firebase), quem ja entrou no Portal e reconhecido aqui.
@@ -20312,6 +20773,40 @@ async function obrasComAcesso() {
 function primeiroEstado() {
   return new Promise((r) => { const parar = fa.onAuthStateChanged(auth, (u) => { parar(); r(u && !u.isAnonymous ? u : null); }); });
 }
+
+/* ---------- Rev125: leitura (so leitura) das versoes do Controle de Medicao da mesma obra ----------
+   Mesmo formato gravado pelo Controle de Medicao (v2.3+):
+     obras/{obra}/{controle}/{id}                          -> { nome, salvoEm, autor, tamanho }
+     obras/{obra}/{controle}_conteudo/{id}                 -> { conteudo } (antigo) ou { pacotes, slot, tamanho }
+     obras/{obra}/{controle}_conteudo/{id}/pacotes/{slot}000.. -> { texto }
+   {controle} = codigo do controle no Portal cujo link aponta para o Controle de Medicao (padrao "medicao"). */
+async function codigoMedicao() {
+  const o = await fs.getDoc(fs.doc(db, "obras", KZ.obra));
+  const controles = (o.exists() && o.data().controles) || {};
+  return Object.keys(controles).find((k) => String((controles[k] || {}).url || "").toLowerCase().includes("controledemedi-o")) || "medicao";
+}
+KZ.listarMedicaoNuvem = async function () {
+  if (!KZ.ativo || !KZ.obra) throw new Error("Entre com o login do Portal KZ.");
+  const ctl = await codigoMedicao();
+  const r = await fs.getDocs(fs.query(fs.collection(db, "obras", KZ.obra, ctl), fs.orderBy("salvoEm", "desc")));
+  return r.docs.map((d) => ({ id: d.id, ...d.data() }));
+};
+KZ.abrirMedicaoNuvem = async function (id) {
+  const ctl = await codigoMedicao(), cc = ["obras", KZ.obra, ctl + "_conteudo"];
+  const [meta, dados] = await Promise.all([fs.getDoc(fs.doc(db, "obras", KZ.obra, ctl, id)), fs.getDoc(fs.doc(db, ...cc, id))]);
+  if (!meta.exists() || !dados.exists()) throw new Error("Versão não encontrada na nuvem.");
+  const d = dados.data();
+  let conteudo;
+  if (typeof d.conteudo === "string") conteudo = d.conteudo;
+  else {
+    const nome = (i) => d.slot + String(i).padStart(3, "0");
+    const partes = await Promise.all(Array.from({ length: d.pacotes || 0 }, (_, i) => fs.getDoc(fs.doc(db, ...cc, id, "pacotes", nome(i)))));
+    if (partes.some((p) => !p.exists())) throw new Error("Versão incompleta na nuvem (faltam pacotes).");
+    conteudo = partes.map((p) => p.data().texto).join("");
+    if (d.tamanho && conteudo.length !== d.tamanho) throw new Error("Versão incompleta na nuvem (tamanho não confere).");
+  }
+  return { id, ...meta.data(), base: JSON.parse(conteudo) };
+};
 
 /* ---------- janelas (mesmo visual das janelas do controle) ---------- */
 function janela(id, html) {
