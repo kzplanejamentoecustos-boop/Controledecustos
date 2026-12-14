@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev123</title>
+<title>Controle de Custos de Obra — Rev124</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev123 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev124 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -2880,8 +2880,17 @@ label:has(>#ctr-distratado){justify-content:space-between}
           <label title="Só quem entrou no mês. Ex.: exame admissional"><input type="radio" name="em3-efetivo-modo" value="progressao" onchange="efetivoRadioTocado()"><i>&#128200;</i><b>Progressão</b></label>
           <label title="Só quem saiu no mês. Ex.: exame demissional"><input type="radio" name="em3-efetivo-modo" value="regressao" onchange="efetivoRadioTocado()"><i>&#128201;</i><b>Regressão</b></label>
           <label title="Moradia que entra no rateio por colaborador"><input type="radio" name="em3-efetivo-modo" value="republica" onchange="efetivoRadioTocado()"><i>&#128719;</i><b>República</b></label>
+          <label title="Pessoas da M.O.I. e/ou funções da M.O.D. escolhidas (ex.: veículo do gerente)"><input type="radio" name="em3-efetivo-modo" value="vinculo" onchange="efetivoRadioTocado()"><i>&#128279;</i><b>Mão de obra</b></label><!-- Rev124 -->
         </div>
         <p id="em3-qtd-desc" class="em3-qtd-desc"></p>
+        <div id="em3-vinculo-box" style="display:none;margin-top:6px;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#f8fafc"><!-- Rev124: vinculo com a mao de obra -->
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+            <input type="text" id="em3-vinculo-busca" placeholder="Buscar nome, cargo ou função..." oninput="em3VinculoFiltrar()" style="flex:1;min-width:180px;height:30px;padding:0 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">
+            <label style="font-size:11.5px;color:#334155;display:flex;align-items:center;gap:4px;cursor:pointer" title="Marcado: 1 por mês enquanto houver pelo menos 1 pessoa vinculada com Qtd no mês. Desmarcado: soma a Qtd das pessoas/funções (1 por pessoa)."><input type="checkbox" id="em3-vinculo-um" onchange="em3VinculoResumo()">1 por mês (compartilhado)</label>
+          </div>
+          <div id="em3-vinculo-lista" style="max-height:220px;overflow:auto;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:4px 6px;font-size:12px"></div>
+          <div id="em3-vinculo-resumo" style="font-size:11.5px;color:#0f766e;margin-top:6px"></div>
+        </div>
         <p id="em3-efetivo-nota" style="display:none"></p>
       </div>
       <div class="em3-flags">
@@ -4000,6 +4009,11 @@ function sincronizarAlojamentoIndireto(){
       // Republica: 1 por mes com pelo menos 1 pessoa classificada apropriada
       var nq={};meses.forEach(function(m){if(u.meses[m])nq[m]=1;});
       it.qtdPorMes=nq;it.qtdAuto=true;it.qtdAutoTipo="aloj";it.qtdAutoPessoas=u.pessoas;
+    }else if(efetivoLinhaAuto(it)&&it.efetivoModo==="vinculo"){
+      // Rev124: quantidade vem das pessoas (M.O.I.) e funcoes (M.O.D.) vinculadas a linha
+      var vq=vinculoMOQtd(it,meses);
+      it.qtdPorMes=vq.qtd;it.qtdAuto=true;it.qtdAutoTipo="vinculo";it.qtdAutoPessoas=vq.n;
+      if(it.composicaoPai)compsAfetadas[it.composicaoPai]=true;
     }else if(efetivoLinhaAuto(it)){
       // Quantidade automatica (Alimentacao, Baixada, Plano de Saude, Transporte, EPI, Exames): efetivo M.O.I.+M.O.D. do mes
       // (todo o efetivo OU so os alojados em Republica); o usuario so altera o Valor Unitario.
@@ -4021,7 +4035,22 @@ var ALIM_EAP_CODE="001.003.002",_alimTodosAtiva=false,_alimAlojAtiva=false;
 // Qualquer linha do Custo Indireto (inclusive itens dentro de composicao e linhas sem Item EAP). Ficam de fora: a linha-mae da composicao
 // (soma dos itens de baixo), a linha fixa "Contingencia" e as linhas de republica (001.003.006), que seguem a permanencia automatica propria.
 function efetivoLinhaElegivel(it){return!!it&&it.categoria==="Indireto"&&!it.isComposicao&&!it.contingenciaSync&&tipoLinhaEf(it)!==ALOJ_EAP_CODE;}
-var EFETIVO_MODOS_AUTO=["todos","alojados","mod","moi","progressao","regressao"]; // Rev79: + Efetivo M.O.D / Efetivo M.O.I
+var EFETIVO_MODOS_AUTO=["todos","alojados","mod","moi","progressao","regressao","vinculo"]; // Rev79: + Efetivo M.O.D / Efetivo M.O.I; Rev124: + Mao de obra vinculada
+// Rev124: linha vinculada a pessoas da M.O.I. e/ou funcoes da M.O.D. (ex.: veiculo do Gerente de Contrato). Quantidade do mes =
+// soma da Qtd das pessoas/funcoes vinculadas naquele mes (1 veiculo por pessoa) ou, com "umPorMes", 1 enquanto houver alguem.
+// Desmobilizados continuam valendo nos meses em que tinham Qtd (historico), como na republica.
+function vinculoMOLista(it){var v=it&&it.vinculoMO;return {moi:(v&&Array.isArray(v.moi))?v.moi:[],mod:(v&&Array.isArray(v.mod))?v.mod:[],umPorMes:!!(v&&v.umPorMes)};}
+function vinculoMOPessoas(it){
+  var v=vinculoMOLista(it),r=[];
+  v.moi.forEach(function(id){var p=S.moiData.find(function(x){return x.id===id;});if(p)r.push({tipo:"M.O.I.",obj:p,nome:(p.nome||"(sem nome)")+(p.cargo?" - "+p.cargo:"")});});
+  v.mod.forEach(function(id){var f=S.modData.find(function(x){return x.id===id;});if(f)r.push({tipo:"M.O.D.",obj:f,nome:f.funcao||"(sem função)"});});
+  return r;
+}
+function vinculoMOQtd(it,meses){
+  var v=vinculoMOLista(it),ps=vinculoMOPessoas(it),nq={};
+  meses.forEach(function(m){var s=0;ps.forEach(function(p){s+=(p.obj.qtdPorMes&&p.obj.qtdPorMes[m])||0;});if(s>0)nq[m]=v.umPorMes?1:s;});
+  return {qtd:nq,n:ps.length};
+}
 function efetivoLinhaAuto(it){return efetivoLinhaElegivel(it)&&EFETIVO_MODOS_AUTO.indexOf(it.efetivoModo)>=0;}
 // Linha "todo o efetivo": substitui no custo das pessoas a alimentacao alojada E o VA/VR.
 // Linha "so alojados": substitui so a alimentacao alojada (item que so existe para quem esta em Republica); o VA/VR segue nas pessoas.
@@ -4066,6 +4095,11 @@ function fatDiretoTag(it){
 function alojBadgeAuto(it){
   if(!it.qtdAuto)return"";
   var estilo="font-size:9.5px;font-weight:700;color:#0f766e;background:#ccfbf1;border:1px solid #5eead4;border-radius:5px;padding:0 4px;cursor:help;white-space:nowrap";
+  if(it.qtdAutoTipo==="vinculo"){ // Rev124
+    var psV=vinculoMOPessoas(it),umV=vinculoMOLista(it).umPorMes;
+    var titV="Quantidade automática pela mão de obra vinculada: "+(psV.length?psV.map(function(p){return p.nome+" ("+p.tipo+")";}).join(", "):"nenhuma pessoa vinculada")+". "+(umV?"1 por mês enquanto houver alguém com Qtd no mês.":"A cada mês, soma a Qtd dessas pessoas/funções (1 por pessoa).")+" Você só altera o Valor Unitário. Para mudar o vínculo, edite a linha.";
+    return" <span title='"+escAttrObs(titV)+"' style='"+estilo+"'>&#128279; "+(psV.length===1?escAttrObs(psV[0].nome.length>28?psV[0].nome.slice(0,27)+"…":psV[0].nome):psV.length+" vínculo(s)")+"</span>";
+  }
   if(it.qtdAutoTipo==="alim"||it.qtdAutoTipo==="efetivo"){
     var cfgB=EFETIVO_EAPS[tipoLinhaEf(it)]||{nome:"",icone:"&#128101;"},soAlojB=(it.efetivoModo==="alojados");
     if(it.efetivoModo==="progressao"||it.efetivoModo==="regressao"){var prB=it.efetivoModo==="progressao"; // Rev79
@@ -6400,13 +6434,49 @@ var EM3_QTD_DESC={
   moi:"Total de pessoas da aba Custo M.O.I, mês a mês.",
   progressao:"Só quem <b>entrou</b> no mês: aumento do efetivo M.O.I. + M.O.D. em relação ao mês anterior. Ex.: exame admissional.",
   regressao:"Só quem <b>saiu</b> no mês: efetivo que não continua no mês seguinte (no último mês, saem todos). Ex.: exame demissional.",
-  republica:"Moradia: a linha entra no rateio por colaborador do Custo M.O.I. e do Custo M.O.D., e a quantidade vem desse rateio."
+  republica:"Moradia: a linha entra no rateio por colaborador do Custo M.O.I. e do Custo M.O.D., e a quantidade vem desse rateio.",
+  vinculo:"Escolha abaixo as pessoas da M.O.I. e/ou funções da M.O.D. ligadas a este item (ex.: veículo do gerente). A quantidade de cada mês acompanha a Qtd delas." // Rev124
 };
+// Rev124: lista de pessoas (M.O.I.) e funcoes (M.O.D.) para vincular a linha
+function em3VinculoMontar(it){
+  var v=vinculoMOLista(it),sel={};v.moi.forEach(function(id){sel["moi:"+id]=1;});v.mod.forEach(function(id){sel["mod:"+id]=1;});
+  var esc=function(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");};
+  var linha=function(chave,nome,extra,desmob){var txt=(nome+" "+extra).toLowerCase();
+    return "<label class='em3-vinc-it' data-busca=\""+esc(txt)+"\" style='display:flex;align-items:center;gap:6px;padding:3px 2px;cursor:pointer;border-bottom:1px solid #f1f5f9"+(desmob?";opacity:.6":"")+"'><input type='checkbox' value='"+chave+"'"+(sel[chave]?" checked":"")+" onchange='em3VinculoResumo()'><span style='flex:1'>"+esc(nome)+(extra?" <span style='color:#64748b'>&middot; "+esc(extra)+"</span>":"")+(desmob?" <span style='color:#b91c1c;font-size:10px'>(desmobilizado)</span>":"")+"</span></label>";};
+  var h="<div style='font-weight:700;color:#1e3a5f;margin:2px 0 2px'>&#128188; M.O.I. (pessoas)</div>";
+  var moi=S.moiData.slice();moi.forEach(function(p){normMoi(p);});
+  h+=moi.length?moi.map(function(p){return linha("moi:"+p.id,p.nome||"(sem nome)",[p.cargo,p.area,p.setor].filter(Boolean).join(" / "),p.desmobilizado);}).join(""):"<div style='color:#94a3b8;padding:2px'>Nenhuma pessoa na M.O.I.</div>";
+  h+="<div style='font-weight:700;color:#1e3a5f;margin:8px 0 2px'>&#128119; M.O.D. (funções)</div>";
+  var mod=S.modData.slice();mod.forEach(function(f){normMod(f);});
+  h+=mod.length?mod.map(function(f){return linha("mod:"+f.id,f.funcao||"(sem função)","",f.desmobilizado);}).join(""):"<div style='color:#94a3b8;padding:2px'>Nenhuma função na M.O.D.</div>";
+  document.getElementById("em3-vinculo-lista").innerHTML=h;
+  document.getElementById("em3-vinculo-um").checked=v.umPorMes;
+  document.getElementById("em3-vinculo-busca").value="";
+  em3VinculoResumo();
+}
+function em3VinculoFiltrar(){
+  var q=(document.getElementById("em3-vinculo-busca").value||"").trim().toLowerCase();
+  document.querySelectorAll("#em3-vinculo-lista .em3-vinc-it").forEach(function(l){l.style.display=(!q||l.getAttribute("data-busca").indexOf(q)>=0||l.querySelector("input").checked)?"flex":"none";});
+}
+function em3VinculoLer(){
+  var r={moi:[],mod:[],umPorMes:document.getElementById("em3-vinculo-um").checked};
+  document.querySelectorAll("#em3-vinculo-lista input[type=checkbox]:checked").forEach(function(c){var p=c.value.split(":");if(p[0]==="moi")r.moi.push(p.slice(1).join(":"));else if(p[0]==="mod")r.mod.push(p.slice(1).join(":"));});
+  return r;
+}
+function em3VinculoResumo(){
+  var el=document.getElementById("em3-vinculo-resumo");if(!el)return;
+  var v=em3VinculoLer(),n=v.moi.length+v.mod.length;
+  if(!n){el.style.color="#b45309";el.innerHTML="Nenhuma pessoa ou função marcada.";return;}
+  var q=vinculoMOQtd({vinculoMO:v},mesesObra()).qtd,ms=Object.keys(q).sort();
+  el.style.color="#0f766e";
+  el.innerHTML="<b>"+n+"</b> vínculo(s) &middot; "+(ms.length?("quantidade em "+ms.length+" mês(es): "+ms.slice(0,6).map(function(m){return mlbl(m)+" = "+fmtQtdBR(q[m]);}).join(", ")+(ms.length>6?" ...":"")):"as pessoas marcadas ainda não têm Qtd nos meses da obra");
+}
 function em3QtdDesc(){
   var el=document.getElementById("em3-qtd-desc");if(!el)return;
   var r=document.querySelector("input[name='em3-efetivo-modo']:checked"),v=r?r.value:"manual";
   document.querySelectorAll(".em3-qtd label").forEach(function(l){var i=l.querySelector("input");l.classList.toggle("on",!!(i&&i.checked));});
   var t=EM3_QTD_DESC[v]||"";
+  var vb=document.getElementById("em3-vinculo-box");if(vb)vb.style.display=(v==="vinculo")?"block":"none"; // Rev124
   if(v!=="manual"&&v!=="republica")t+=" Você só informa o <b>Valor Unitário</b>.";
   if(document.getElementById("em3-efetivo-box").getAttribute("data-alim")==="1"){
     if(v==="todos")t+=" Substitui no custo das pessoas a alimentação alojada e o VA/VR.";
@@ -6453,6 +6523,7 @@ function novoItemIndireto(categoria){
   atualizarValorUnitFinalIndireto();
   document.getElementById("em3-item-eap").value="";
   (function(){var g=eapGovernado(categoria,null),el=document.getElementById("em3-item-eap");if(g)el.value=g;el.disabled=!!g;el.title=g?"Classifica\u00e7\u00e3o definida pelo bot\u00e3o Classifica\u00e7\u00e3o EAP da aba":"";})(); // Rev53
+  em3VinculoMontar(null); // Rev124
   _efetivoRadioTocado=false;setEfetivoRadio("manual");atualizarVisibAlimEfetivo();
   document.getElementById("em3-fat-direto").checked=false;
   preencherClassifIndireto(categoria,""); // Rev48
@@ -6506,6 +6577,7 @@ function abrirEditIndireto(idx){
   atualizarValorUnitFinalIndireto();
   document.getElementById("em3-item-eap").value=it.itemEAP||"";
   (function(){var g=eapGovernado(it.categoria,it),el=document.getElementById("em3-item-eap");if(g)el.value=g;el.disabled=!!g;el.title=g?"Classifica\u00e7\u00e3o definida pelo bot\u00e3o Classifica\u00e7\u00e3o EAP da aba":"";})(); // Rev53
+  em3VinculoMontar(it); // Rev124
   _efetivoRadioTocado=true;setEfetivoRadio(tipoLinhaEf(it)===ALOJ_EAP_CODE?"republica":it.efetivoModo);atualizarVisibAlimEfetivo();
   document.getElementById("em3-fat-direto").checked=!!it.faturamentoDireto;
   preencherClassifIndireto(it.categoria,it.classificacao||""); // Rev48
@@ -6567,6 +6639,8 @@ function salvarEditIndireto(){
     if(!alvoEap){alert("Código EAP '"+itemEapDigitado+"' não encontrado no Coletor Total.");return;}
     if((alvoEap.nivel||1)>4){alert("O item EAP '"+itemEapDigitado+"' está no nível "+alvoEap.nivel+". Só é permitido vincular até o nível 4 do Coletor Total.");return;}
   }
+  var radVinc=document.querySelector("input[name='em3-efetivo-modo']:checked"); // Rev124: vinculo exige ao menos 1 pessoa/funcao
+  if(radVinc&&radVinc.value==="vinculo"&&document.getElementById("em3-efetivo-box").style.display!=="none"){var vl=em3VinculoLer();if(!vl.moi.length&&!vl.mod.length){alert("Marque pelo menos uma pessoa da M.O.I. ou função da M.O.D. para vincular, ou escolha outra opção de Quantidade.");return;}}
   it.pedido=document.getElementById("em3-pedido").value.trim();
   it.fornecedor=document.getElementById("em3-fornecedor").value.trim();
   it.descricao=document.getElementById("em3-descricao").value.trim()||"Item de "+CAT_CFG[it.categoria].label.toLowerCase();
@@ -6595,6 +6669,7 @@ function salvarEditIndireto(){
   var radEf=document.querySelector("input[name='em3-efetivo-modo']:checked");
   var podeEfetivo=(it.categoria==="Indireto"&&!it.isComposicao&&!it.contingenciaSync&&tipoLinhaEf(it)!==ALOJ_EAP_CODE); // composicao-mae, Contingencia e republica: sempre manual
   it.efetivoModo=(podeEfetivo&&radEf&&EFETIVO_MODOS_AUTO.indexOf(radEf.value)>=0)?radEf.value:"manual";
+  if(it.efetivoModo==="vinculo"){var vAnt=JSON.stringify(vinculoMOLista(it));it.vinculoMO=em3VinculoLer();if(vAnt!==JSON.stringify(vinculoMOLista(it))&&typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Vinculou \""+it.descricao+"\" a mão de obra: "+(vinculoMOPessoas(it).map(function(p){return p.nome;}).join(", ")||"-"));} // Rev124 (o vinculo antigo fica guardado se mudar para outra opcao)
   if(criandoNovo)S.indiretoData.push(it);
   if(it.composicaoPai)recalcularComposicaoMacro(it.composicaoPai);
   document.getElementById("modal-edit-indireto").classList.remove("on");
