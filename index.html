@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev129</title>
+<title>Controle de Custos de Obra — Rev130</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev129 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev130 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -20557,7 +20557,7 @@ function mdcAbrirPainel(){
   var bg=document.getElementById("mdc-painel");
   if(!bg){
     bg=document.createElement("div");bg.className="modal-bg";bg.id="mdc-painel";
-    bg.innerHTML="<div class='modal' style='max-width:1180px;width:96vw'><div class='mh'><h3>&#128279; Contratos do Controle de Medição</h3><button class='mc' onclick=\"document.getElementById('mdc-painel').classList.remove('on')\">X</button></div><div class='mb' id='mdc-corpo' style='max-height:78vh;overflow:auto'></div></div>"+
+    bg.innerHTML="<div class='modal' style='max-width:1180px;width:96vw'><div class='mh'><h3>&#128279; Contratos do Controle de Medição</h3><button class='mc' onclick=\"document.getElementById('mdc-painel').classList.remove('on')\">X</button></div><div class='mb' id='mdc-corpo' style='max-height:78vh;overflow:hidden;display:flex;flex-direction:column'></div></div>"+
       "<input type='file' id='mdc-json' accept='.json,application/json' style='display:none' onchange='mdcImportarJson(this)'>";
     document.body.appendChild(bg);
   }
@@ -20586,7 +20586,7 @@ function mdcAbrirPainel(){
     var nV=rs.filter(function(r){return r.vinc.length;}).length,nS=rs.filter(function(r){return !r.vinc.length&&r.sug.length;}).length,nN=rs.length-nV-nS;
     h+="<div style='display:flex;gap:8px;align-items:center;margin-bottom:10px'><input type='search' id='mdc-busca' placeholder='&#128269; Buscar: fornecedor, nº, CNPJ, objeto, item ou linha de custo' value='"+mdcEsc(window._mdcBusca||"")+"' oninput='mdcFiltrar(this.value)' style='flex:1;max-width:520px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px'><span id='mdc-busca-n' style='font-size:11.5px;color:#64748b'></span></div>"; /* Rev129 */
     h+="<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px'>"+mdcTag("ok",nV+" vinculado(s)")+mdcTag("nv",nS+" com sugestão")+mdcTag("er",nN+" sem linha de custo")+"</div>";
-    h+="<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;font-size:12px'><thead><tr style='background:#f1f5f9;color:#334155;text-align:left'>"+
+    h+="<div class='mdc-tab'><table style='width:100%;border-collapse:collapse;font-size:12px'><thead><tr style='background:#f1f5f9;color:#334155;text-align:left'>"+ /* Rev130: tabela com rolagem propria (barra horizontal sempre visivel) */
       "<th style='padding:7px'>Contrato na medição</th><th style='padding:7px'>Linha(s) de custo</th><th style='padding:7px;text-align:right'>Contrato</th><th style='padding:7px;text-align:right'>Aditivos</th><th style='padding:7px;text-align:right'>Contratado total</th><th style='padding:7px;text-align:right'>Linha de custo</th><th style='padding:7px;text-align:right'>Diferença</th><th style='padding:7px'>Situação</th></tr></thead><tbody>";
     rs.forEach(function(r,ri){
       var ct=r.ct,cel="";
@@ -20631,6 +20631,8 @@ window.mdcFiltrar=function(q){
     tr.style.display=ok?"":"none";if(ok)vis++;});
   var n=document.getElementById("mdc-busca-n");if(n)n.textContent=ps.length?(vis+" de "+tot+" contrato(s)"):"";
 };
+// Rev130: painel em coluna - topo fixo e tabela com rolagem propria (barras sempre visiveis, cabecalho fixo)
+(function(){var st=document.createElement("style");st.textContent="#mdc-corpo>*{flex-shrink:0}#mdc-corpo>.mdc-tab{flex:1 1 auto;min-height:140px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px}#mdc-corpo>.mdc-tab thead th{position:sticky;top:0;z-index:2;background:#f1f5f9;box-shadow:0 1px 0 #e2e8f0}";document.head.appendChild(st);})();
 // Seletor de linha (sugestoes primeiro, depois todas as linhas por aba)
 function mdcSeletor(ri,r,rot){
   var ja={};r.vinc.forEach(function(v){ja[v.idx]=1;});
