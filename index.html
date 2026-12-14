@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev128</title>
+<title>Controle de Custos de Obra — Rev129</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev128 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev129 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -20584,6 +20584,7 @@ function mdcAbrirPainel(){
   if(ref){
     var rs=mdcConciliar();
     var nV=rs.filter(function(r){return r.vinc.length;}).length,nS=rs.filter(function(r){return !r.vinc.length&&r.sug.length;}).length,nN=rs.length-nV-nS;
+    h+="<div style='display:flex;gap:8px;align-items:center;margin-bottom:10px'><input type='search' id='mdc-busca' placeholder='&#128269; Buscar: fornecedor, nº, CNPJ, objeto, item ou linha de custo' value='"+mdcEsc(window._mdcBusca||"")+"' oninput='mdcFiltrar(this.value)' style='flex:1;max-width:520px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px'><span id='mdc-busca-n' style='font-size:11.5px;color:#64748b'></span></div>"; /* Rev129 */
     h+="<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px'>"+mdcTag("ok",nV+" vinculado(s)")+mdcTag("nv",nS+" com sugestão")+mdcTag("er",nN+" sem linha de custo")+"</div>";
     h+="<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;font-size:12px'><thead><tr style='background:#f1f5f9;color:#334155;text-align:left'>"+
       "<th style='padding:7px'>Contrato na medição</th><th style='padding:7px'>Linha(s) de custo</th><th style='padding:7px;text-align:right'>Contrato</th><th style='padding:7px;text-align:right'>Aditivos</th><th style='padding:7px;text-align:right'>Contratado total</th><th style='padding:7px;text-align:right'>Linha de custo</th><th style='padding:7px;text-align:right'>Diferença</th><th style='padding:7px'>Situação</th></tr></thead><tbody>";
@@ -20602,7 +20603,8 @@ function mdcAbrirPainel(){
       }
       var lt=r.vinc.length?fmt(r.linhaTotal):(r.sug.length?"<span style='color:#94a3b8'>"+fmt(r.sug[0].total)+"</span>":"—");
       var dif=r.vinc.length?(Math.abs(r.dif)<MDC_TOL?"0,00":((r.dif>0?"+":"−")+fmt(Math.abs(r.dif)).replace("R$","").trim())):"—";
-      h+="<tr style='border-bottom:1px solid #e2e8f0;vertical-align:top'>"+
+      var busca=[ct.fornecedor,mdcNumCt(ct),ct.numero,ct.cnpj,ct.objeto,fmt(r.calc.total)].concat(r.vinc.map(function(v){return (v.it.descricao||"")+" "+(v.it.fornecedor||"");}),r.sug.slice(0,1).map(function(s){return (s.it.descricao||"")+" "+(s.it.fornecedor||"");}),(ct.itens||[]).map(function(x){return x?(x.descricao||x.desc||x.servico||""):"";})).join(" "); /* Rev129: texto da busca */
+      h+="<tr class='mdc-tr' data-busca='"+mdcEsc(mdcNormBusca(busca))+"' style='border-bottom:1px solid #e2e8f0;vertical-align:top'>"+
         "<td style='padding:7px'><b>"+mdcEsc(ct.fornecedor||"(sem fornecedor)")+"</b><br><span style='color:#64748b;font-size:11px'>nº "+mdcEsc(mdcNumCt(ct)||"-")+(ct.cnpj?" · CNPJ "+mdcEsc(ct.cnpj):"")+" · "+ct.itens.length+" item(ns)</span></td>"+
         "<td style='padding:7px'>"+cel+"</td>"+
         "<td style='padding:7px;text-align:right;white-space:nowrap'>"+fmt(r.calc.orig)+"</td>"+
@@ -20616,8 +20618,19 @@ function mdcAbrirPainel(){
     h+="<p style='font-size:11.5px;color:#64748b;margin:10px 0 0'>Contratado total = itens (qtd × valor unit.) + aditivos cadastrados no Controle de Medição. Diferença = total atual da(s) linha(s) − contratado vinculado; \"confere\" = diferença menor que R$ 1. Contrato dividido em várias linhas (ex.: um item por linha): vincule cada linha e escolha os itens na janela de Contratos da linha.</p>";
   }
   document.getElementById("mdc-corpo").innerHTML=h;
+  mdcFiltrar(window._mdcBusca||""); /* Rev129 */
   bg.classList.add("on");
 }
+// Rev129: busca no painel - filtra as linhas da tabela (todas as palavras precisam aparecer; ignora acento, ponto, traco e barra)
+function mdcNormBusca(s){return String(s==null?"":s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ");}
+window.mdcFiltrar=function(q){
+  window._mdcBusca=q||"";var ps=mdcNormBusca(q).split(" ").filter(Boolean),tot=0,vis=0;
+  document.querySelectorAll("#mdc-corpo tr.mdc-tr").forEach(function(tr){tot++;
+    var b=tr.getAttribute("data-busca")||"",b2=b.replace(/[.\-\/]/g,"");
+    var ok=ps.every(function(p){return b.indexOf(p)>=0||b2.indexOf(p.replace(/[.\-\/]/g,""))>=0;});
+    tr.style.display=ok?"":"none";if(ok)vis++;});
+  var n=document.getElementById("mdc-busca-n");if(n)n.textContent=ps.length?(vis+" de "+tot+" contrato(s)"):"";
+};
 // Seletor de linha (sugestoes primeiro, depois todas as linhas por aba)
 function mdcSeletor(ri,r,rot){
   var ja={};r.vinc.forEach(function(v){ja[v.idx]=1;});
