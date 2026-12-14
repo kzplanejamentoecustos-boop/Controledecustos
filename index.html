@@ -20115,7 +20115,7 @@ function moRzMigrar(){
 window.moRzMigrar=moRzMigrar;
 
 // ---------- Rev127: rateio M.O.D / M.O.I (hora extra) ----------
-// % de M.O.D de cada lancamento: a informada pelo usuario (S.razaoRateioMO[chave], 0-100) ou, se vazia, a automatica do mes =
+// parte da M.O.D de cada lancamento: o VALOR (R$) informado pelo usuario (S.razaoRateioMO[chave]; o restante vai para a M.O.I) ou, se vazio, a % automatica do mes =
 // hora extra calculada da M.O.D / (M.O.D + M.O.I) no mes (qtd x HE unitaria). Sem HE calculada no mes: proporcao do custo calculado
 // (qtd x custo unitario base). Sem nada calculado: 50%.
 function moRzChaveRat(r){return [r.competencia,r.documento,r.gerador,r.natureza,r.valor,r.historico].map(function(x){return nrm(x).replace(/[^A-Z0-9]/g,'');}).join('|');}
@@ -20135,13 +20135,14 @@ function moRzAutoMes(mm){
 }
 function moRzRateio(r,mm){
   var v=moRzMapaRat()[moRzChaveRat(r)];
-  if(v!==undefined&&v!==null&&v!==''&&!isNaN(+v))return {p:Math.max(0,Math.min(100,+v))/100,manual:true,base:'informada no lançamento'};
+  if(v!==undefined&&v!==null&&v!==''&&!isNaN(+v)){var tot=-(typeof saldoColNumRazao==='function'?saldoColNumRazao(r.valor):0),vm=+v; /* Rev127: valor (R$) da M.O.D informado; o restante vai para a M.O.I */
+    var pm=tot?vm/tot:0;return {p:Math.max(0,Math.min(1,pm)),manual:true,valorMod:vm,base:'valor informado no lançamento'};}
   mm=mm||(typeof saldoColMesRazao==='function'?saldoColMesRazao(r.competencia):'');
   var a=mm?moRzAutoMes(mm):{p:.5,base:'competência inválida: 50%'};
   return {p:a.p,manual:false,base:a.base};
 }
 window.moRzRateio=moRzRateio;window.moRzChaveRat=moRzChaveRat;
-window.moRzRateioDefinir=function(r,pct){var m=moRzMapaRat(),k=moRzChaveRat(r);if(pct===''||pct===null||pct===undefined||isNaN(+pct))delete m[k];else m[k]=Math.max(0,Math.min(100,Math.round(+pct*100)/100));cacheMapa=null;};
+window.moRzRateioDefinir=function(r,valMod){var m=moRzMapaRat(),k=moRzChaveRat(r);if(valMod===''||valMod===null||valMod===undefined||isNaN(+valMod))delete m[k];else{var tot=-(typeof saldoColNumRazao==='function'?saldoColNumRazao(r.valor):0),x=Math.round(+valMod*100)/100;if(tot>=0)x=Math.max(0,Math.min(tot,x));else x=Math.min(0,Math.max(tot,x));m[k]=x;}cacheMapa=null;};
 window.moRzIdRateio=ID_RAT;
 
 // ---------- real por mes (custo = -valor, mesma conta do Real do Razao das outras abas) ----------
@@ -20287,21 +20288,24 @@ if(typeof oAC==='function')window.alertasCalcular=function(){var out=oAC.apply(t
    Lancamentos de folha sem cargo (ex.: 'MAO DE OBRA | - | HORA EXTRA') podem ser classificados como
    "Mao de obra - Rateio M.O.D / M.O.I (hora extra)". O valor e dividido entre M.O.D e M.O.I:
    - automatico (campo vazio): proporcao da hora extra calculada de M.O.D e M.O.I no mes da competencia;
-   - informado: % de M.O.D digitada no lancamento (o restante vai para a M.O.I). Fica em S.razaoRateioMO
+   - informado: VALOR (R$) da M.O.D ou da M.O.I digitado no lancamento (o outro e a diferenca ate o total). Fica em S.razaoRateioMO (valor da M.O.D)
      (chave = conteudo do lancamento), vai no JSON/nuvem e e mantido ao reimportar o Razao. */
 (function(){
 var CSS=document.createElement('style');
-CSS.textContent=".rat-box{margin-top:4px;font-size:11px;color:#334155;background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:4px 6px;line-height:1.5;white-space:normal;min-width:260px}"+
- ".rat-box input{width:58px;padding:1px 4px;font-size:11px;border:1px solid #94a3b8;border-radius:4px;text-align:right}.rat-box b{color:#0c4a6e}.rat-box small{display:block;color:#64748b;font-size:10.5px}";
+CSS.textContent=".rat-box{margin-top:4px;font-size:11px;color:#334155;background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:4px 6px;line-height:1.5;white-space:normal;min-width:340px}"+
+ ".rat-box input{width:92px;padding:1px 4px;font-size:11px;border:1px solid #94a3b8;border-radius:4px;text-align:right}.rat-box b{color:#0c4a6e}.rat-box small{display:block;color:#64748b;font-size:10.5px}";
 document.head.appendChild(CSS);
 function fm(v){return typeof fmt==='function'?fmt(v):('R$ '+(Math.round(v*100)/100).toLocaleString('pt-BR'));}
 function pc(p){return (Math.round(p*1000)/10).toLocaleString('pt-BR')+'%';}
+function nb(v){return (Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function lerBR(s){s=String(s||'').trim().replace(/[R$\s]/g,'');if(!s)return '';if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var x=parseFloat(s);return isNaN(x)?NaN:x;}
 function caixa(r,i){
-  var rt=moRzRateio(r),v=-(typeof saldoColNumRazao==='function'?saldoColNumRazao(r.valor):0),p=rt.p;
+  var rt=moRzRateio(r),v=-(typeof saldoColNumRazao==='function'?saldoColNumRazao(r.valor):0),p=rt.p,vm=rt.manual?rt.valorMod:v*p,vi=v-vm;
+  var tt=" title='Valor (R$) deste lançamento que vai para a M.O.D / M.O.I. Preencha um dos dois: o outro é a diferença até o total. Apague para usar o automático.'";
   return "<div class='rat-box' data-rat='"+i+"' onclick='event.stopPropagation()'>"+
-    "<b>M.O.D</b> <input type='number' min='0' max='100' step='0.1' value='"+(rt.manual?Math.round(p*1000)/10:'')+"' placeholder='"+(Math.round(p*1000)/10)+"' title='% do lançamento que vai para a M.O.D. Deixe vazio para usar o automático.' onchange='rzRateioMudou("+i+",this)'> % "+
-    "&middot; <b>M.O.I</b> "+pc(1-p)+
-    "<small>"+fm(v*p)+" M.O.D + "+fm(v*(1-p))+" M.O.I &middot; "+(rt.manual?"% informada no lançamento (apague para voltar ao automático)":"automático: "+rt.base)+"</small></div>";
+    "<b>M.O.D</b> R$ <input type='text' inputmode='decimal' data-lado='mod' value='"+(rt.manual?nb(vm):'')+"' placeholder='"+nb(vm)+"'"+tt+" onchange='rzRateioMudou("+i+",this)'> "+
+    "&middot; <b>M.O.I</b> R$ <input type='text' inputmode='decimal' data-lado='moi' value='"+(rt.manual?nb(vi):'')+"' placeholder='"+nb(vi)+"'"+tt+" onchange='rzRateioMudou("+i+",this)'>"+
+    "<small>Total "+fm(v)+" &middot; "+(rt.manual?"valor informado no lançamento (apague para voltar ao automático)":"automático ("+pc(p)+" M.O.D): "+rt.base)+"</small></div>";
 }
 function pintarLinha(tr){
   if(!tr)return;var i=+tr.getAttribute('data-i'),r=(S.razaoDados||[])[i],td=tr.querySelector('td[data-rcol="classificacaoRazao"]');if(!td)return;
@@ -20310,8 +20314,9 @@ function pintarLinha(tr){
 }
 function pintarTudo(){document.querySelectorAll('#razao-body tr[data-i]').forEach(pintarLinha);}
 window.rzRateioMudou=function(i,inp){
-  var r=(S.razaoDados||[])[i];if(!r)return;var t=String(inp.value||'').trim().replace(',','.');
-  moRzRateioDefinir(r,t===''?'':+t);
+  var r=(S.razaoDados||[])[i];if(!r)return;var x=lerBR(inp.value),tot=-(typeof saldoColNumRazao==='function'?saldoColNumRazao(r.valor):0);
+  if(x!==''&&isNaN(x)){inp.style.borderColor='#dc2626';inp.title='Valor inválido';return;}
+  moRzRateioDefinir(r,x===''?'':(inp.getAttribute('data-lado')==='moi'?tot-x:x));
   if(typeof razaoRealAtualizar==='function')razaoRealAtualizar();
   pintarLinha(document.querySelector('#razao-body tr[data-i="'+i+'"]'));
   if(typeof marcarAlterado==='function')try{marcarAlterado();}catch(e){}
