@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev127</title>
+<title>Controle de Custos de Obra — Rev128</title>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1419,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="document.getElementById('modal-tutorial').classList.add('on')">&#128214; Tutorial (passo a passo)</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev127 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev128 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -1662,7 +1662,6 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Indireto')">&#10133; Novo Item</button>
         <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Indireto')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
-        <button class="btn b-sm" style="background:#5b21b6;color:#fff;border:none" onclick="mdcAbrirPainel()" title="Contratos e aditivos do Controle de Medição: vínculo com as linhas de custo">&#128279; Contratos da Medição</button><!-- Rev125 -->
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Indireto')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Indireto')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1689,7 +1688,6 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Servico')">&#10133; Novo Item</button>
         <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Servico')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
-        <button class="btn b-sm" style="background:#5b21b6;color:#fff;border:none" onclick="mdcAbrirPainel()" title="Contratos e aditivos do Controle de Medição: vínculo com as linhas de custo">&#128279; Contratos da Medição</button><!-- Rev125 -->
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Servico')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Servico')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1716,7 +1714,6 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Material')">&#10133; Novo Item</button>
         <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Material')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
-        <button class="btn b-sm" style="background:#5b21b6;color:#fff;border:none" onclick="mdcAbrirPainel()" title="Contratos e aditivos do Controle de Medição: vínculo com as linhas de custo">&#128279; Contratos da Medição</button><!-- Rev125 -->
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Material')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Material')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1743,7 +1740,6 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Equipamento')">&#10133; Novo Item</button>
         <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Equipamento')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
-        <button class="btn b-sm" style="background:#5b21b6;color:#fff;border:none" onclick="mdcAbrirPainel()" title="Contratos e aditivos do Controle de Medição: vínculo com as linhas de custo">&#128279; Contratos da Medição</button><!-- Rev125 -->
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Equipamento')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Equipamento')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -20728,7 +20724,7 @@ function mdcModalAdicionar(){
     AL_APRES.contrato={ico:"🔗",nome:"Contratos da medição",cor:"#5b21b6",fundo:"#f5f3ff",
       oque:"Diferenças entre as linhas de custo e os contratos do <b>Controle de Medição</b> (contrato + aditivos): linha com total diferente do contratado, contrato da medição sem linha de custo e dados incompletos no Controle de Medição.",
       porque:"O total da linha deve refletir o que foi contratado. Diferença indica custo acima do contrato (falta aditivo ou a linha está superestimada) ou abaixo (a linha ainda não considera um aditivo).",
-      fazer:"Abra uma aba de custo › <b>Contratos da Medição</b>, confira os vínculos e atualize a base da nuvem. Ajuste a linha de custo ou cadastre o aditivo no Controle de Medição."};
+      fazer:"Abra uma aba de custo › engrenagem de uma linha › <b>Contratos da Medição</b>, confira os vínculos e atualize a base da nuvem. Ajuste a linha de custo ou cadastre o aditivo no Controle de Medição."};
     AL_ORDEM.push("contrato");
   }
   var oAC=window.alertasCalcular;
@@ -21886,7 +21882,7 @@ window.r87RedistDesfazer=async function(){
 };
 
 // ---------- Botao nas abas de custo (ao lado de "Nova Coluna de Saldo") ----------
-document.querySelectorAll('button[onclick^="saldoColAbrirNova("]').forEach(function(b){
+if(false)/* Rev128: botao foi para a engrenagem da linha */document.querySelectorAll('button[onclick^="saldoColAbrirNova("]').forEach(function(b){
   var cat=(b.getAttribute("onclick").match(/'(\w+)'/)||[])[1];if(!cat)return;
   var n=document.createElement("button");n.className="btn b-sm r87-btn-red";n.style.cssText="background:#0f766e;color:#fff;border:none";
   n.title="Espalha o saldo das linhas vinculadas ao cronograma pelos meses, conforme as datas do cronograma importado";
@@ -23070,7 +23066,7 @@ body.modo-view .r98-bt.on{cursor:default}
    {t:"Vincular uma linha de custo ao cronograma",p:"vincular vinculo ligar linha custo atividade cronograma tarefa editar item p6 project",aba:12,
     passos:["Na aba de custo (Serviço, Material, Equipamento, Custo Indireto ou Seguros), clique na <b>engrenagem</b> da linha → <b>Editar item</b>.","No cartão <b>Vínculo com o cronograma</b>, clique em <b>Vincular</b>.","Na janela, pesquise pelo nome ou código, marque as atividades na árvore (use <b>Só as marcadas</b> e <b>Desmarcar tudo</b>) e clique em <b>Salvar vínculo</b>.","O cartão mostra uma faixa no tempo: período da obra, trechos das atividades vinculadas e o traço de hoje. O <b>(i)</b> explica cada parte.","Vale para composições e para os itens dentro delas."]},
    {t:"Redistribuir os custos pelo cronograma",p:"redistribuir espalhar distribuir saldo meses cronograma curva p6 vinculadas projecao futuro aplicar desfazer",aba:12,
-    passos:["Vincule as linhas ao cronograma (Editar item → Vínculo com o cronograma).","Na aba de custo, clique em <b>Redistribuir pelo cronograma</b> (ao lado de Nova Coluna de Saldo).","Escolha a <b>Categoria</b>. O campo <b>Real do Razão até (mantido)</b> já vem preenchido: esses meses não mudam.","A tabela mostra, por linha: saldo da linha, o já lançado, a <b>Projeção firme</b>, o futuro atual, o <b>novo futuro</b>, os meses e a situação. Passe o mouse em Novo futuro para ver mês a mês.","Marque as linhas e clique em <b>Aplicar nas linhas marcadas</b>. Para voltar, use <b>Desfazer a última</b>."],
+    passos:["Vincule as linhas ao cronograma (Editar item → Vínculo com o cronograma).","Na aba de custo, clique na <b>engrenagem</b> de qualquer linha e em <b>Redistribuir pelo cronograma</b>.","Escolha a <b>Categoria</b>. O campo <b>Real do Razão até (mantido)</b> já vem preenchido: esses meses não mudam.","A tabela mostra, por linha: saldo da linha, o já lançado, a <b>Projeção firme</b>, o futuro atual, o <b>novo futuro</b>, os meses e a situação. Passe o mouse em Novo futuro para ver mês a mês.","Marque as linhas e clique em <b>Aplicar nas linhas marcadas</b>. Para voltar, use <b>Desfazer a última</b>."],
     texto:"O saldo usado é o valor travado da última coluna de saldo colada (ou, sem coluna, o total atual da linha). Ele é espalhado pela curva de avanço do P6 ou, sem curva, pelos dias das atividades em cada mês."},
    {t:"Travar a projeção de um mês com o cadeado (Projeção firme)",p:"projecao firme travar trava cadeado mes medicao bm valor certo fixar manter redistribuicao nao alterar",aba:12,aj:"r98Abrir",
     passos:["Na aba de custo, passe o mouse na linha: aparece um <b>cadeado aberto</b> ao lado do Valor (R$) de cada mês depois do último Real do Razão.","Clique no cadeado. Na janela <b>Projeção firme</b>, confira ou digite a <b>Qtd</b> ou o <b>Valor</b>, deixe ligado <b>Travar este mês</b> e, se quiser, informe a <b>Origem</b> (ex.: BM 05).","Clique em <b>Salvar</b>. As células do mês ficam em <b>âmbar</b> com o cadeado fechado.","Para destravar, clique no cadeado fechado, desligue <b>Travar este mês</b> e salve."],
@@ -23580,6 +23576,28 @@ function popularListaRaoTravas(){
   var oSet=window.setTab;window.setTab=function(i){if(i===16)i=8;return oSet.call(this,i);};
   function tirarMenu(){var mi=document.querySelector(".ctl-item[data-idx='16']");if(mi)mi.style.display="none";}
   if(document.readyState!=="loading")tirarMenu();else document.addEventListener("DOMContentLoaded",tirarMenu);
+})();
+</script>
+<script id="rev128-engrenagem">
+/* ===================== Rev128: "Redistribuir pelo cronograma" e "Contratos da Medicao" no menu da engrenagem =====================
+   Os dois botoes sairam da barra das abas de custo e passaram para a engrenagem de cada linha (antes de Excluir).
+   Fazem o mesmo que antes: Redistribuir abre ja na categoria da linha; Contratos da Medicao abre o painel de contratos. */
+(function(){
+var o=window.abrirEquipMenu;if(typeof o!=="function")return;
+window.abrirEquipMenu=function(idx,ev){
+  var M=window.EQUIP_MENU_ITENS||{},orig=M[idx];
+  try{
+    var it=(S.indiretoData||[])[idx],ro=typeof mdcSoLeitura==="function"&&mdcSoLeitura();
+    if(Array.isArray(orig)&&it&&!ro){
+      var extra=[];
+      if(typeof r87RedistAbrir==="function")extra.push({icon:"&#128197;",label:"Redistribuir pelo cronograma",onclick:"r87RedistAbrir('"+String(it.categoria||"").replace(/[^\w]/g,"")+"')"});
+      if(typeof mdcAbrirPainel==="function")extra.push({icon:"&#128279;",label:"Contratos da Medição",onclick:"mdcAbrirPainel()"});
+      var k=orig.findIndex(function(m){return m&&m.danger;});if(k<0)k=orig.length;
+      M[idx]=orig.slice(0,k).concat(extra,orig.slice(k));
+    }
+    return o.apply(this,arguments);
+  }finally{if(orig!==undefined)M[idx]=orig;}
+};
 })();
 </script>
 </body>
