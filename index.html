@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev146</title>
+<title>Controle de Custos de Obra — Rev147</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev146 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev147 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -8518,7 +8518,8 @@ function saldoColCriar(){
 async function saldoColColar(cat,colId){
   if(document.body.classList.contains("modo-view"))return;
   var c=saldoColLista(cat).find(function(x){return x.id===colId;});if(!c)return;
-  if(c.coladoEm&&!await confirmarApp("A coluna \""+c.nome+"\" já tem saldo colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+".\nColar novamente substitui pelos valores de agora. Continuar?"))return;
+  if(c.coladoEm&&!await confirmarApp("A coluna \""+c.nome+"\" já tem saldo colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+".\nColar novamente substitui a Qtd Total e o Valor Total de cada linha pelo Total atual da linha (o A distribuir volta a zero). Continuar?"))return;
+  var recolar=!!c.coladoEm; // Rev147
   // Rev102: trava o PREVISTO de todos os meses. Nos meses em que o Real do Razao ja substituiu o previsto, usa o previsto
   // digitado guardado em it.qtdDigitadoPorMes; assim o A distribuir mostra o desvio do real (Jul, Ago...) contra o previsto.
   var meses=mesesObra(),val={},n=0;
@@ -8533,6 +8534,13 @@ async function saldoColColar(cat,colId){
   var prev=saldoColAnterior(cat,c),herd=0;
   if(prev)Object.keys(val).forEach(function(k){var pv=prev.valores[k];if(!pv)return;
     val[k]={qtdTotal:saldoColQtdTravada(pv),total:saldoColTravado(pv),herdadoDe:prev.nome};herd++;});
+  // Rev147: COLAR NOVAMENTE pega o Total atual de cada linha (o mesmo da coluna Total da tabela), em vez de herdar o contrato
+  // da coluna anterior ou do previsto digitado. A primeira colagem segue a Rev110 (herda da coluna anterior).
+  if(recolar){herd=0;S.indiretoData.forEach(function(it){
+    if(it.categoria!==cat)return;var q=0,det=[];
+    meses.forEach(function(m){var x=it.qtdPorMes[m]||0;q+=x;if(Math.abs(x)>1e-9)det.push([m,Math.round(x*10000)/10000,0]);});
+    val[it.id]={qtdTotal:Math.round(q*10000)/10000,total:saldoColTotalAtualCent(it),det:det};
+  });prev=null;}
   c.herdadoDe=prev?prev.nome:"";
   saldoColDescongelar(c); // Rev106: colar de novo zera o congelamento desta coluna (volta a congelar abaixo se houver coluna posterior)
   c.valores=val;c.coladoEm=new Date().toISOString();c.coladoPor=usuarioAtualLabel();
