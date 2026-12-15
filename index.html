@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev132</title>
+<title>Controle de Custos de Obra — Rev135</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1392,7 +1392,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <img id="landing-logo-img" style="max-height:56px;max-width:200px;object-fit:contain" alt="Logo da obra"/>
     </div>
     <div class="r86-logo-txt" aria-hidden="true">CTC</div><!-- Rev86: sem logo na base, mostra a marca CTC em texto (como no modelo) -->
-    <h1 class="r86-tit">Controle de Custos de Obra</h1>
+    <h1 class="r86-tit">Controle de Custos</h1>
     <p class="r86-sub">Escolha como deseja acessar este arquivo</p>
 
     <div class="r86-acoes">
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev132 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev135 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -23655,7 +23655,7 @@ window.abrirEquipMenu=function(idx,ev){
     if(tit&&!tela.querySelector(".r131-badge")){var bd=document.createElement("div");bd.className="r131-badge";bd.setAttribute("aria-hidden","true");
       bd.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-4 9 4v13"/><path d="M13 13h4v8h-10v-6h6"/><path d="M13 21v-9a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3"/></svg>';
       tit.parentNode.insertBefore(bd,tit);}
-    var sub=tela.querySelector(".r86-sub");if(sub)sub.textContent="Abra a base da obra e entre";
+    var sub=tela.querySelector(".r86-sub");if(sub)sub.style.display="none";
     var op=tela.querySelectorAll("#ld-imp-opcoes .ld-opc");
     var txt=[["Base na nuvem","Última versão salva da obra"],["Arquivo JSON","Arquivo salvo no computador"]];
     op.forEach(function(b,i){if(!txt[i])return;var t=b.querySelector("b"),sp=[].slice.call(b.querySelectorAll("span")).filter(function(x){return !x.classList.contains("ld-opc-ico");})[0];if(t)t.textContent=txt[i][0];if(sp)sp.textContent=txt[i][1];
@@ -23682,7 +23682,8 @@ window.abrirEquipMenu=function(idx,ev){
     bb.addEventListener("click",function(){if(typeof MODO_AJUDA!=="undefined"&&MODO_AJUDA)return;janelaBase();});
     var st=document.getElementById("landing-json-status");
     function marcar(){if(typeof S==="undefined"||!S.landingJsonCarregado)return;var i=window.__r131Pend;if(i==null)i=/nuvem|vers[aã]o/i.test(st.textContent)?0:1;op.forEach(function(b,k){b.classList.toggle("r131-on",k===i);});bb.classList.add("r131-ok");var sb=document.getElementById("r131-base-sub");if(sb)sb.textContent=(i===0?"Base da nuvem carregada":"Arquivo JSON carregado")+" · clique para trocar";}
-    if(st)new MutationObserver(marcar).observe(st,{childList:true,characterData:true,subtree:true});
+    function mostrarSt(){if(st)st.style.display=/nenhum arquivo/i.test(st.textContent)||!st.textContent.trim()?"none":"";}
+    if(st){mostrarSt();new MutationObserver(function(){mostrarSt();marcar();}).observe(st,{childList:true,characterData:true,subtree:true});}
   }
   function janelaPerfil(){
     var antigo=document.getElementById("r131-perfil");if(antigo)antigo.remove();
