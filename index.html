@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev139</title>
+<title>Controle de Custos de Obra — Rev140</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev139 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev140 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -24195,6 +24195,85 @@ window.abrirEquipMenu=function(idx,ev){
   }
   var oAbrir=window.abrirConfigMO;
   if(typeof oAbrir==="function")window.abrirConfigMO=function(){var r=oAbrir.apply(this,arguments);try{compactar();etiquetasHE();}catch(e){if(window.console)console.warn("Rev139:",e);}return r;};
+})();
+</script>
+
+<style id="rev140-modo-receita-css">
+/* Rev140: Modo de receita sai das Ferramentas e vira item proprio no menu Controlador (janela propria) */
+#modal-rmodo .modal.r140-modal{width:min(640px,94vw);max-width:94vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+#modal-rmodo .r140-corpo{flex:1;overflow-y:auto;padding:14px 18px;background:#f8fafc}
+#modal-rmodo .r140-corpo #r99-modo{margin:0!important}
+#modal-rmodo .r140-rodape{padding:12px 18px;border-top:1px solid #e2e8f0;display:flex;gap:8px;background:#fff}
+</style>
+<div class="modal-bg" id="modal-rmodo">
+  <div class="modal r140-modal" role="dialog" aria-labelledby="r140-tit">
+    <div class="mh"><h3 id="r140-tit">&#128200; Modo de receita</h3><button class="mc" onclick="fecharModoReceita()" aria-label="Fechar">X</button></div>
+    <div class="r140-corpo" id="r140-corpo"></div>
+    <div class="r140-rodape"><button class="btn b-blue" style="flex:1" onclick="fecharModoReceita()">Fechar</button></div>
+  </div>
+</div>
+<script id="rev140-modo-receita-js">
+/* Rev140: o cartao "Modo de receita" (Rev99) sai da aba Ferramentas das Configuracoes avancadas e vira o item
+   "Modo de receita" no menu Controlador, abaixo de Configuracoes (M.O.), com janela propria e a mesma senha.
+   O cartao e as funcoes sao os mesmos (r99SetModo, r99Render): so muda o lugar. A escolha continua valendo na hora,
+   indo para a base e para o historico. Para remover: apague este bloco e o rev140-modo-receita-css (o cartao volta
+   para Ferramentas na proxima vez que a aba abrir). */
+(function(){
+  var ONDE="Controlador &rarr; Modo de receita";
+  function moverCartao(){
+    var box=document.getElementById("r99-modo"),c=document.getElementById("r140-corpo");
+    if(box&&c&&box.parentNode!==c)c.appendChild(box);
+  }
+  // item do menu, abaixo de Configuracoes (M.O.)
+  var mo=document.getElementById("menu-config-mo");
+  if(mo&&!document.getElementById("menu-receita-modo")){
+    var it=document.createElement("div");it.className="ctl-item";it.id="menu-receita-modo";
+    it.setAttribute("onclick","fecharControlesMenu();abrirModoReceita()");
+    it.title="Como a receita é reconhecida no DRE: Boletim de medição ou Percentual de conclusão (pede a senha)";
+    it.innerHTML="&#128200; Modo de receita &#128274;";
+    mo.parentNode.insertBefore(it,mo.nextSibling);
+  }
+  window.abrirModoReceita=function(){
+    if(typeof engDesbloqueado!=="undefined"&&!engDesbloqueado){return window.pedirSenhaEngPara(function(){window.abrirModoReceita();});}
+    try{if(typeof r99Render==="function")r99Render();}catch(e){if(window.console)console.warn("Modo de receita:",e);}
+    moverCartao();
+    document.getElementById("modal-rmodo").classList.add("on");
+  };
+  window.fecharModoReceita=function(){document.getElementById("modal-rmodo").classList.remove("on");};
+  // a aba Ferramentas recria/redesenha o cartao: devolve para a janela nova
+  var _se=window.setETab;
+  if(typeof _se==="function")window.setETab=function(i){var r=_se.apply(this,arguments);try{moverCartao();}catch(e){}return r;};
+  try{moverCartao();}catch(e){}
+
+  // textos que diziam "Controlador -> Ferramentas"
+  var _rdg=window.renderDreGer;
+  if(typeof _rdg==="function")window.renderDreGer=function(){var r=_rdg.apply(this,arguments);try{var e=document.getElementById("r99-dre-modo");if(e)e.innerHTML=e.innerHTML.replace("alterar no Controlador → Ferramentas","alterar em "+ONDE);}catch(x){}return r;};
+  var _dm=window.drgReceitaPorModo;
+  if(typeof _dm==="function")window.drgReceitaPorModo=function(){var r=_dm.apply(this,arguments);if(r&&r.chip)r.chip=r.chip.replace("(Ferramentas do Controlador)","(Controlador → Modo de receita)");return r;};
+  try{DRG_FONTES.forEach(function(f){if(f[0]==="rec_contratado")f[1]=f[1].replace("(Ferramentas)","(Controlador → Modo de receita)");});}catch(e){}
+
+  // Assistente e Modo Ajuda
+  try{
+    if(typeof ASSIST_TAREFAS!=="undefined"){
+      ASSIST_TAREFAS.forEach(function(d){
+        if(/^Escolher o modo de receita/.test(d.t)){
+          d.abrir="abrirModoReceita()";d.abrirTxt="Abrir Modo de receita";d.aj="abrirModoReceita";
+          d.passos[0]="Abra <b>☰ Menu → 🧑‍💼 Controlador → 📈 Modo de receita 🔒</b> (pede a senha).";
+          d.passos[1]=d.passos[1].replace("No cartão <b>Modo de receita</b>, escolha:","Na janela, escolha:");
+          d.passos[2]=d.passos[2].replace("o cartão mostra","a janela mostra");
+        }
+        ["passos","texto"].forEach(function(k){
+          var tr=function(s){return typeof s==="string"?s.replace(/\(Controlador → Ferramentas\)/g,"(Controlador → Modo de receita)").replace(/escolhido em Controlador → Ferramentas/g,"escolhido em Controlador → Modo de receita"):s;};
+          if(Array.isArray(d[k]))d[k]=d[k].map(tr);else d[k]=tr(d[k]);
+        });
+      });
+      if(typeof _assistIdx!=="undefined")_assistIdx=null;
+    }
+    if(typeof AJUDA!=="undefined"){
+      if(AJUDA.r99SetModo)AJUDA.abrirModoReceita={t:"Modo de receita",f:"Abre a janela Modo de receita (Controlador, pede a senha), onde se escolhe como a receita &eacute; reconhecida: Boletim de medi&ccedil;&atilde;o ou Percentual de conclus&atilde;o.",o:AJUDA.r99SetModo.o,telas:AJUDA.r99SetModo.telas};
+      if(AJUDA.abrirEng&&AJUDA.abrirEng.f&&AJUDA.abrirEng.f.indexOf("Modo de receita")<0)AJUDA.abrirEng.f+=" O Modo de receita fica em Controlador &rarr; Modo de receita.";
+    }
+  }catch(e){}
 })();
 </script>
 
