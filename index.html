@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev142</title>
+<title>Controle de Custos de Obra — Rev143</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev142 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev143 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -24601,6 +24601,47 @@ if(typeof oM==="function")window.abrirEquipMenu=function(idx,ev){
     return oM.apply(this,arguments);
   }finally{if(orig!==undefined)M[idx]=orig;}
 };
+})();
+</script>
+<script id="rev143-saldo-opcoes">
+/* ===================== Rev143: opcoes de redistribuicao na coluna de saldo =====================
+   Na coluna de saldo em andamento (a colada mais recente da aba, sem cadeado), a celula "A distribuir" de cada linha
+   ganha o botao ⚖ com: "Redistribuir saldo desta linha" (Rev142) e "Redistribuir pelo cronograma" (Rev87). */
+(function(){
+var cs=document.createElement("style");
+cs.textContent=".rs-sld-bt{float:left;cursor:pointer;margin-right:4px;padding:0 3px;border-radius:4px;font-size:11px;line-height:16px;background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe}.rs-sld-bt:hover{background:#c7d2fe}"+
+ "#rs-sld-menu{position:fixed;z-index:10060;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:6px;min-width:240px;display:none}"+
+ "#rs-sld-menu .t{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;padding:4px 8px 6px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"+
+ "#rs-sld-menu button{all:unset;box-sizing:border-box;display:flex;gap:8px;align-items:center;width:100%;padding:7px 8px;border-radius:7px;font-size:13px;color:#1e293b;cursor:pointer}#rs-sld-menu button:hover{background:#f1f5f9}";
+document.head.appendChild(cs);
+function colAtual(cat){var l=(typeof saldoColLista==="function"?saldoColLista(cat):[]).filter(function(c){return c.coladoEm&&c.valores;});
+  l.sort(function(a,b){return a.corte<b.corte?-1:a.corte>b.corte?1:0;});return l[l.length-1]||null;}
+var o=window.saldoColCelulas;
+if(typeof o==="function")window.saldoColCelulas=function(cat,it,ehPrevisto,bg){
+  var h=o.apply(this,arguments);
+  try{
+    if(ehPrevisto||!it||document.body.classList.contains("modo-view"))return h;
+    var c=colAtual(cat);if(!c||c.congeladoEm||!c.valores[it.id])return h;
+    var idx=S.indiretoData.indexOf(it);if(idx<0)return h;
+    var mk="data-sld-row='"+c.id+"|"+it.id+"'",p=h.indexOf(mk);if(p<0)return h;
+    var g=h.indexOf(">",p);if(g<0)return h;
+    return h.slice(0,g+1)+"<span class='rs-sld-bt' title='Redistribuir o saldo' onclick='event.stopPropagation();rsSaldoMenu("+idx+",event)'>&#9878;&#65039;</span>"+h.slice(g+1);
+  }catch(e){return h;}
+};
+function menu(){var m=document.getElementById("rs-sld-menu");if(m)return m;m=document.createElement("div");m.id="rs-sld-menu";m.onclick=function(e){e.stopPropagation();};document.body.appendChild(m);return m;}
+function fechar(){var m=document.getElementById("rs-sld-menu");if(m)m.style.display="none";}
+window.rsSaldoMenu=function(idx,ev){
+  var it=S.indiretoData[idx];if(!it)return;var m=menu();
+  if(m.style.display==="block"&&m.getAttribute("data-idx")===String(idx)){fechar();return;}
+  var esc=function(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+  m.innerHTML="<div class='t' title='"+esc(it.descricao)+"'>"+esc(it.descricao||"Item sem nome")+"</div>"+
+    (typeof rsAbrir==="function"?"<button type='button' onclick='document.getElementById(\"rs-sld-menu\").style.display=\"none\";rsAbrir("+idx+")'><span>&#9878;&#65039;</span>Redistribuir saldo desta linha</button>":"")+
+    (typeof r87RedistAbrir==="function"?"<button type='button' onclick='document.getElementById(\"rs-sld-menu\").style.display=\"none\";r87RedistAbrir(\""+String(it.categoria).replace(/[^\w]/g,"")+"\")'><span>&#128197;</span>Redistribuir pelo cronograma</button>":"");
+  m.setAttribute("data-idx",String(idx));m.style.display="block";
+  var r=ev&&ev.target?ev.target.getBoundingClientRect():{left:100,bottom:100},w=m.offsetWidth||250,hh=m.offsetHeight||100;
+  m.style.left=Math.max(4,Math.min(r.left,innerWidth-w-8))+"px";m.style.top=Math.min(r.bottom+3,innerHeight-hh-8)+"px";
+};
+document.addEventListener("click",fechar);document.addEventListener("scroll",fechar,true);
 })();
 </script>
 </body>
