@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev141</title>
+<title>Controle de Custos de Obra — Rev142</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev141 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev142 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -21888,6 +21888,7 @@ window.r87RedistDesfazer=async function(){
   r87RedistCalc();
 };
 
+window.r87Int={espalhar:espalhar,resolver:resolver,trav:trav,corte:corteSugerido,valMes:valMes,compFilhos:compFilhos}; // Rev142: usado pela redistribuicao do saldo de uma linha
 // ---------- Botao nas abas de custo (ao lado de "Nova Coluna de Saldo") ----------
 if(false)/* Rev128: botao foi para a engrenagem da linha */document.querySelectorAll('button[onclick^="saldoColAbrirNova("]').forEach(function(b){
   var cat=(b.getAttribute("onclick").match(/'(\w+)'/)||[])[1];if(!cat)return;
@@ -24414,5 +24415,193 @@ body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t.on:not(.r141-pri){border-
 })();
 </script>
 
+<script id="rev142-redistribuir-saldo">
+/* ===================== Rev142: contrato vinculado atualiza o saldo + redistribuicao do saldo de uma linha =====================
+   1) Ao vincular uma linha a um contrato do Controle de Medicao, o contrato (itens + aditivos) passa a ser o Valor Total
+      da linha SO na coluna de saldo mais recente da aba (a que esta em andamento). Colunas anteriores (consolidadas) nao mudam.
+   2) Em seguida abre "Redistribuir saldo da linha": alvo = contrato; meses consolidados (Real do Razao ate o corte e
+      projecao firme) ficam como estao; o restante e espalhado nos meses abertos por:
+      - Conforme cronograma (mesma conta do Rev87, pelas atividades vinculadas a linha);
+      - Proporcional ao ja lancado (peso = valor atual de cada mes aberto);
+      - Manual (digitar o valor de cada mes).
+   Tambem abre pela engrenagem da linha ("Redistribuir saldo desta linha"). */
+(function(){
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function r2(v){return Math.round((+v||0)*100)/100;}
+function so(){return document.body.classList.contains("modo-view");}
+function I(){return window.r87Int||null;}
+function corte(){var i=I();return i?i.corte():(S.razaoRealAte||"");}
+function trav(it,m){var i=I();return i?i.trav(it,m):false;}
+function valMes(it,m){return ((it.qtdPorMes||{})[m]||0)*(it.valorUnit||0);}
+function filhos(c){return (S.indiretoData||[]).filter(function(x){return x.composicaoPai&&x.composicaoPai===c.compId;});}
+function nome(it){return (it&&it.descricao)||"Item sem nome";}
+// meses abertos = depois do corte (Real do Razao), sem real aplicado e sem projecao firme
+function aberto(it,m,ct){return m>ct&&!(typeof razaoRealMesAplicado==="function"&&razaoRealMesAplicado(it,m))&&!trav(it,m);}
+function colunaAtual(cat){var l=(typeof saldoColLista==="function"?saldoColLista(cat):[]).filter(function(c){return c.coladoEm&&c.valores;});
+  l.sort(function(a,b){return a.corte<b.corte?-1:a.corte>b.corte?1:0;});return l[l.length-1]||null;}
+function totalContratos(it){return r2((it.contratos||[]).reduce(function(t,c){return t+(+c.valor||0);},0));}
+function temMedicao(it){return (it.contratos||[]).some(function(c){return c.medicaoId;});}
+// alvo da linha: contrato vinculado da medicao > valor travado da coluna de saldo atual > contratos digitados > total atual
+function alvo(it){
+  if(temMedicao(it))return {v:totalContratos(it),f:"contrato do Controle de Medição (itens + aditivos)"};
+  var c=colunaAtual(it.categoria),v=c&&c.valores[it.id];
+  if(v)return {v:r2(saldoColTravado(v)),f:"valor travado na coluna de saldo \""+c.nome+"\""};
+  var tc=totalContratos(it);if(tc>0)return {v:tc,f:"contrato(s) da linha"};
+  return {v:r2(saldoColTotalAtual(it)),f:"total atual da linha (sem contrato nem coluna de saldo)"};
+}
+
+// ---------- 1) coluna de saldo em andamento recebe o contrato ----------
+function atualizarColuna(it){
+  var c=colunaAtual(it.categoria);if(!c)return null;normIndireto(it);
+  var novo=totalContratos(it),v=c.valores[it.id],antes=v?r2(saldoColTravado(v)):null;
+  if(antes!==null&&Math.abs(antes-novo)<0.005)return {c:c,antes:antes,novo:novo,igual:true};
+  if(!v)v=c.valores[it.id]={};
+  v.total=novo;v.qtdTotal=it.valorUnit>0?Math.round(novo/it.valorUnit*10000)/10000:saldoColQtdTravada(v);
+  v.contratoMedicao={antes:antes,em:new Date().toISOString(),por:typeof usuarioAtualLabel==="function"?usuarioAtualLabel():""};
+  delete v.herdadoDe;delete v.det;
+  if(it.composicaoPai){ // a linha da composicao trava a soma dos itens: acompanha a diferenca
+    var pai=(S.indiretoData||[]).find(function(x){return x.isComposicao&&x.compId===it.composicaoPai;}),pv=pai&&c.valores[pai.id];
+    if(pv){pv.total=r2(saldoColTravado(pv)+novo-(antes||0));pv.qtdTotal=pai.valorUnit>0?Math.round(pv.total/pai.valorUnit*10000)/10000:saldoColQtdTravada(pv);}
+  }
+  if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Contrato da medição na coluna de saldo \""+c.nome+"\" ("+(CAT_CFG[it.categoria]?CAT_CFG[it.categoria].label:it.categoria)+"): \""+nome(it)+"\" "+(antes===null?"sem valor":fmt(antes))+" → "+fmt(novo)+" (colunas anteriores não mudam)");
+  return {c:c,antes:antes,novo:novo};
+}
+window.rsAtualizarColuna=atualizarColuna;
+var oCT=window.saldoColContaTxt;
+if(typeof oCT==="function")window.saldoColContaTxt=function(it,v){
+  if(v&&v.contratoMedicao)return "Contrato do Controle de Medição vinculado em "+new Date(v.contratoMedicao.em).toLocaleString("pt-BR")+": "+fmt(saldoColTravado(v))+(v.contratoMedicao.antes!==null&&v.contratoMedicao.antes!==undefined?" (antes "+fmt(v.contratoMedicao.antes)+")":"")+". As colunas anteriores não mudaram.";
+  return oCT.apply(this,arguments);
+};
+var oV=window.mdcVincularLinha;
+if(typeof oV==="function")window.mdcVincularLinha=function(ctId,idx){
+  var ok=oV.apply(this,arguments);
+  if(ok){try{var it=S.indiretoData[idx],r=atualizarColuna(it);try{renderIndiretoMatrix(it.categoria);}catch(e){}setTimeout(function(){rsAbrir(idx,r);},60);}catch(e){console.error("[Rev142]",e);}}
+  return ok;
+};
+
+// ---------- 2) janela de redistribuicao ----------
+var st=null; // {idx,ct,meses,atual,fixo,alvo,fonte,modo,novo,erro}
+function modal(){
+  var el=document.getElementById("rs-modal");if(el)return el;
+  el=document.createElement("div");el.className="modal-bg";el.id="rs-modal";el.style.zIndex="260";
+  el.innerHTML="<div class='modal' style='max-width:860px;width:96vw'><div class='mh'><h3>&#9878;&#65039; Redistribuir saldo da linha</h3><button class='mc' onclick=\"document.getElementById('rs-modal').classList.remove('on')\">X</button></div><div class='mb' id='rs-corpo' style='max-height:80vh;overflow:auto'></div></div>";
+  document.body.appendChild(el);
+  var cs=document.createElement("style");cs.textContent="#rs-corpo .rs-box{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}#rs-corpo .rs-k{border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;font-size:11px;color:#64748b}#rs-corpo .rs-k b{display:block;font-size:14px;color:#0f172a;margin-top:2px}"+
+    "#rs-corpo .rs-op{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}#rs-corpo .rs-op button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:180px;border:2px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:12px;color:#334155}#rs-corpo .rs-op button b{display:block;font-size:13px;color:#0f172a}#rs-corpo .rs-op button.on{border-color:#2563eb;background:#eff6ff}#rs-corpo .rs-op button[disabled]{opacity:.45;cursor:not-allowed}"+
+    "#rs-corpo table{width:100%;border-collapse:collapse;font-size:12px}#rs-corpo th{background:#1e3a5f;color:#fff;padding:5px 7px;text-align:right;position:sticky;top:0}#rs-corpo th:first-child,#rs-corpo td:first-child{text-align:left}#rs-corpo td{padding:4px 7px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap}#rs-corpo td input{width:130px;text-align:right;padding:2px 5px;border:1px solid #94a3b8;border-radius:4px;font-family:monospace}#rs-corpo tr.fx td{color:#94a3b8}#rs-corpo tfoot td{font-weight:700;background:#f8fafc}";
+  document.head.appendChild(cs);return el;
+}
+function preparar(idx){
+  var it=S.indiretoData[idx];normIndireto(it);
+  var ct=corte(),meses=mesesObra(),fixo=0,ab=[],atual={};
+  meses.forEach(function(m){var v=r2(valMes(it,m));atual[m]=v;if(aberto(it,m,ct))ab.push(m);else fixo+=v;});
+  var a=alvo(it);
+  return {idx:idx,it:it,ct:ct,meses:meses,ab:ab,atual:atual,fixo:r2(fixo),alvo:a.v,fonte:a.f,resto:r2(a.v-fixo),modo:"",novo:{},erro:""};
+}
+// cada modo devolve {novo:{mes:valor}} ou {erro}
+function calcCrono(s){
+  var i=I();if(!i)return {erro:"cronograma indisponível"};
+  if(!(S.cronograma||[]).length)return {erro:"nenhum cronograma importado (aba Planejamento)"};
+  var r=i.resolver(s.it);if(!r.ok.length)return {erro:r.qb.length?"as atividades vinculadas não estão no cronograma atual":"linha sem vínculo com o cronograma (Editar item → Vínculo com o cronograma)"};
+  if(s.resto<0)return {erro:"o consolidado passa o contrato em "+fmt(-s.resto)};
+  var e=i.espalhar(r.ok,s.resto,s.ct,s.it);if(e.erro)return {erro:e.erro};
+  var n={};s.ab.forEach(function(m){n[m]=r2(e.novo[m]||0);});ajustar(n,s);return {novo:n};
+}
+function calcProp(s){
+  var W=0;s.ab.forEach(function(m){W+=Math.max(0,s.atual[m]);});
+  if(!s.ab.length)return {erro:"não há meses abertos"};
+  if(!(W>0))return {erro:"não há valores lançados nos meses abertos para usar como proporção"};
+  if(s.resto<0)return {erro:"o consolidado passa o contrato em "+fmt(-s.resto)};
+  var n={};s.ab.forEach(function(m){n[m]=r2(s.resto*Math.max(0,s.atual[m])/W);});ajustar(n,s);return {novo:n};
+}
+// joga o residuo de centavos no ultimo mes com valor
+function ajustar(n,s){var t=0,ult=null;s.ab.forEach(function(m){t+=n[m]||0;if(n[m])ult=m;});var d=r2(s.resto-t);if(ult&&Math.abs(d)>=0.005)n[ult]=r2(n[ult]+d);}
+function soma(n,s){var t=0;s.ab.forEach(function(m){t+=+n[m]||0;});return r2(t);}
+window.rsAbrir=function(idx,colInfo){
+  var it=S.indiretoData[idx];if(!it)return;
+  st=preparar(idx);st.colInfo=colInfo||null;
+  st.op={crono:calcCrono(st),prop:calcProp(st)};
+  st.modo=st.op.crono.novo?"crono":(st.op.prop.novo?"prop":"manual");
+  st.novo=st.modo==="manual"?JSON.parse(JSON.stringify(Object.fromEntries(st.ab.map(function(m){return [m,st.atual[m]];})))):st.op[st.modo].novo;
+  var _el=modal();desenhar();_el.classList.add("on");
+};
+window.rsModo=function(m){if(!st)return;if(m!=="manual"&&!st.op[m].novo)return;st.modo=m;
+  if(m==="manual"){var n={};st.ab.forEach(function(x){n[x]=r2(st.novo[x]!==undefined?st.novo[x]:st.atual[x]);});st.novo=n;}else st.novo=JSON.parse(JSON.stringify(st.op[m].novo));
+  desenhar();};
+window.rsDigitar=function(m,inp){if(!st)return;var s=String(inp.value||"").trim().replace(/[R$\s]/g,"");if(s.indexOf(",")>=0)s=s.replace(/\./g,"").replace(",",".");var v=s===""?0:parseFloat(s);
+  if(isNaN(v)){inp.style.borderColor="#dc2626";return;}inp.style.borderColor="";st.novo[m]=r2(v);rodape();};
+window.rsZerarManual=function(){if(!st)return;st.ab.forEach(function(m){st.novo[m]=0;});desenhar();};
+function nb(v){return (r2(v)).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function rodape(){var e=document.getElementById("rs-rod");if(!e||!st)return;var t=soma(st.novo,st),d=r2(st.resto-t);
+  e.innerHTML="Nos meses abertos: <b>"+fmt(t)+"</b> &middot; a distribuir "+fmt(st.resto)+" &middot; "+(Math.abs(d)<0.005?"<span style='color:#15803d'>&#10004; fecha com o contrato</span>":"<span style='color:#b45309'>"+(d>0?"faltam ":"passou ")+fmt(Math.abs(d))+"</span>");
+  var tt=document.getElementById("rs-tnovo");if(tt)tt.textContent=fmt(r2(st.fixo+t));}
+function desenhar(){
+  var s=st,it=s.it,ro=so(),h="";
+  h+="<div style='font-size:12.5px;margin-bottom:8px'><b>"+esc(nome(it))+"</b> <span style='color:#64748b'>&middot; "+esc(CAT_CFG[it.categoria]?CAT_CFG[it.categoria].label:it.categoria)+(it.fornecedor?" &middot; "+esc(it.fornecedor):"")+(it.isComposicao?" &middot; composição (o valor de cada mês é dividido entre os itens)":"")+"</span></div>";
+  if(s.colInfo&&!s.colInfo.igual)h+="<div style='background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:7px 10px;font-size:12px;color:#065f46;margin-bottom:10px'>&#10004; Coluna de saldo <b>"+esc(s.colInfo.c.nome)+"</b> (em andamento): Valor Total "+(s.colInfo.antes===null?"":fmt(s.colInfo.antes)+" → ")+"<b>"+fmt(s.colInfo.novo)+"</b>. As colunas anteriores (consolidadas) não mudaram.</div>";
+  else if(s.colInfo===null&&temMedicao(it))h+="<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:12px;color:#475569;margin-bottom:10px'>Esta aba não tem coluna de saldo colada: o contrato fica registrado na linha (Jurídico).</div>";
+  h+="<div class='rs-box'><div class='rs-k'>Contrato (alvo)<b>"+fmt(s.alvo)+"</b><span>"+esc(s.fonte)+"</span></div>"+
+    "<div class='rs-k'>Consolidado<b>"+fmt(s.fixo)+"</b><span>"+(S.razaoRealAte?"Real do Razão até "+mlbl(S.razaoRealAte):"sem Real do Razão")+" + projeção firme</span></div>"+
+    "<div class='rs-k'>A distribuir nos meses abertos<b style='color:"+(s.resto<0?"#b91c1c":"#1d4ed8")+"'>"+fmt(s.resto)+"</b><span>"+s.ab.length+" mês(es) aberto(s)</span></div>"+
+    "<div class='rs-k'>Total da linha hoje<b>"+fmt(r2(saldoColTotalAtual(it)))+"</b><span>depois: <span id='rs-tnovo'></span></span></div></div>";
+  if(!s.ab.length)h+="<div class='ibox' style='font-size:12px'>Não há meses abertos nesta linha (todos com Real do Razão ou projeção firme).</div>";
+  else{
+    var bt=function(k,t,d){var o=k==="manual"?{novo:1}:s.op[k];return "<button type='button' class='"+(s.modo===k?"on":"")+"'"+(o.novo&&!ro?"":" disabled")+" onclick=\"rsModo('"+k+"')\" title='"+esc(o.erro||"")+"'><b>"+t+"</b>"+(o.erro?"<span style='color:#b91c1c'>"+esc(o.erro)+"</span>":d)+"</button>";};
+    h+="<div style='font-size:12px;font-weight:700;color:#1e3a5f'>Como redistribuir o saldo:</div><div class='rs-op'>"+
+      bt("crono","&#128197; Conforme cronograma","pelos dias / curva das atividades vinculadas")+
+      bt("prop","&#37; Proporcional ao já lançado","mantém a % de cada mês aberto de hoje")+
+      bt("manual","&#9998;&#65039; Manual","digite o valor de cada mês")+"</div>";
+    h+="<div style='max-height:44vh;overflow:auto;border:1px solid #e2e8f0;border-radius:8px'><table><thead><tr><th>Mês</th><th>Hoje</th><th>Novo</th><th>Diferença</th></tr></thead><tbody>";
+    s.meses.forEach(function(m){
+      var ab=s.ab.indexOf(m)>=0,a=s.atual[m];
+      if(!ab){if(!a)return;h+="<tr class='fx'><td>"+mlbl(m)+" <span style='font-size:10px'>("+(m<=s.ct||razaoRealMesAplicado(it,m)?"real":"projeção firme")+")</span></td><td>"+nb(a)+"</td><td>"+nb(a)+"</td><td>-</td></tr>";return;}
+      var n=s.novo[m]||0,d=r2(n-a);
+      h+="<tr><td>"+mlbl(m)+"</td><td>"+nb(a)+"</td><td>"+(s.modo==="manual"&&!ro?"<input type='text' inputmode='decimal' value='"+nb(n)+"' onchange='rsDigitar(\""+m+"\",this)' onfocus='this.select()'>":nb(n))+"</td><td style='color:"+(d>0?"#b45309":d<0?"#15803d":"#94a3b8")+"'>"+(Math.abs(d)<0.005?"-":(d>0?"+":"")+nb(d))+"</td></tr>";
+    });
+    h+="</tbody></table></div><div id='rs-rod' style='font-size:12px;margin-top:8px'></div>";
+  }
+  h+="<div style='display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap'>"+
+    (s.modo==="manual"&&!ro&&s.ab.length?"<button class='btn b-outline' onclick='rsZerarManual()'>Zerar meses abertos</button><span style='flex:1'></span>":"")+
+    "<button class='btn b-outline' onclick=\"document.getElementById('rs-modal').classList.remove('on')\">"+(ro?"Fechar":"Agora não")+"</button>"+
+    (ro||!s.ab.length?"":"<button class='btn b-blue' onclick='rsAplicar()'>Aplicar redistribuição</button>")+"</div>";
+  document.getElementById("rs-corpo").innerHTML=h;rodape();
+}
+window.rsAplicar=async function(){
+  var s=st;if(!s||so())return;var it=s.it,t=soma(s.novo,s),d=r2(s.resto-t);
+  if(!(it.valorUnit>0)&&!it.isComposicao){alert("A linha não tem valor unitário: não é possível converter o valor em quantidade.");return;}
+  var msg="Aplicar a redistribuição "+(s.modo==="crono"?"conforme cronograma":s.modo==="prop"?"proporcional ao já lançado":"manual")+" em \""+nome(it)+"\"?\nOs "+s.ab.length+" mês(es) aberto(s) serão substituídos. Real do Razão e projeção firme não mudam."+
+    (Math.abs(d)>=0.005?"\n\nAtenção: a soma dos meses abertos ("+fmt(t)+") "+(d>0?"fica "+fmt(d)+" abaixo":"passa "+fmt(-d))+" do saldo a distribuir.":"");
+  if(!(typeof confirmarApp==="function"?await confirmarApp(msg):confirm(msg)))return;
+  var alvos=it.isComposicao?filhos(it):[it];
+  if(it.isComposicao&&!alvos.length){alert("Composição sem itens.");return;}
+  if(it.isComposicao&&alvos.some(function(f){normIndireto(f);return !(f.valorUnit>0);})){alert("Há item da composição sem valor unitário.");return;}
+  s.ab.forEach(function(m){
+    var v=+s.novo[m]||0;
+    if(!it.isComposicao){if(v>0)it.qtdPorMes[m]=v/it.valorUnit;else delete it.qtdPorMes[m];return;}
+    // composicao: divide o mes entre os itens pela participacao deles no mes (sem valor no mes: pela participacao nos meses abertos; sem nada: partes iguais)
+    var ab=alvos.filter(function(f){return aberto(f,m,s.ct);});if(!ab.length)return;
+    var w=ab.map(function(f){return valMes(f,m);}),W=w.reduce(function(a,b){return a+b;},0);
+    if(!W){w=ab.map(function(f){var x=0;s.ab.forEach(function(mm){x+=valMes(f,mm);});return x;});W=w.reduce(function(a,b){return a+b;},0);}
+    if(!W){w=ab.map(function(){return 1;});W=ab.length;}
+    ab.forEach(function(f,i){var p=v*w[i]/W;if(p>0)f.qtdPorMes[m]=p/f.valorUnit;else delete f.qtdPorMes[m];});
+  });
+  if(it.isComposicao&&typeof recalcularComposicaoMacro==="function")recalcularComposicaoMacro(it.compId);
+  if(it.composicaoPai&&typeof recalcularComposicaoMacro==="function")recalcularComposicaoMacro(it.composicaoPai);
+  if(typeof syncIndiretoNoColetor==="function")try{syncIndiretoNoColetor();}catch(e){}
+  if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Redistribuiu o saldo de \""+nome(it)+"\" ("+(s.modo==="crono"?"conforme cronograma":s.modo==="prop"?"proporcional ao já lançado":"manual")+"): "+fmt(t)+" em "+s.ab.length+" mês(es) aberto(s), contrato "+fmt(s.alvo));
+  try{if(typeof saldoColAtualizar==="function")saldoColAtualizar(it.categoria);else renderIndiretoMatrix(it.categoria);}catch(e){try{renderIndiretoMatrix(it.categoria);}catch(e2){}}
+  document.getElementById("rs-modal").classList.remove("on");
+};
+// ---------- engrenagem da linha ----------
+var oM=window.abrirEquipMenu;
+if(typeof oM==="function")window.abrirEquipMenu=function(idx,ev){
+  var M=window.EQUIP_MENU_ITENS||{},orig=M[idx];
+  try{if(Array.isArray(orig)&&S.indiretoData[idx]&&!so()){var k=orig.findIndex(function(m){return m&&m.danger;});if(k<0)k=orig.length;
+      M[idx]=orig.slice(0,k).concat([{icon:"&#9878;&#65039;",label:"Redistribuir saldo desta linha",onclick:"rsAbrir("+idx+")"}],orig.slice(k));}
+    return oM.apply(this,arguments);
+  }finally{if(orig!==undefined)M[idx]=orig;}
+};
+})();
+</script>
 </body>
 </html>
