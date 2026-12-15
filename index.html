@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev138</title>
+<title>Controle de Custos de Obra — Rev139</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev138 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev139 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -24021,6 +24021,180 @@ window.abrirEquipMenu=function(idx,ev){
     AJUDA_ABAS.coef.f="Desde a Rev137 &eacute; um &uacute;nico fator (o produto dos antigos A, B, C e D), em Configura&ccedil;&otilde;es (M.O.).";
     if(AJUDA_ABAS.coef.telas)AJUDA_ABAS.coef.telas=[{h:"Aplica&ccedil;&atilde;o",passos:["Digite o fator (1,00 a 3,00) ou arraste a barra.","Multiplica sal&aacute;rio, adicionais, HE e encargos. Moradia, alimenta&ccedil;&atilde;o e VA/VR n&atilde;o.","Com 1,00 n&atilde;o muda nada."]}];
   }
+})();
+</script>
+
+<style id="rev139-config-mo-css">
+/* Rev139: Configuracoes (M.O.) mais compacta e visual (so visual; campos, ids e funcoes iguais) */
+#modal-mo .r137-corpo{padding:12px 14px}
+#modal-mo .r137-sec{margin-bottom:10px;border-radius:10px}
+#modal-mo .r137-sec-h{padding:7px 12px;gap:8px}
+#modal-mo .r137-sec-h b{font-size:13px}
+#modal-mo .r137-sec-h small{font-size:11px}
+#modal-mo .r137-ic{width:24px;height:24px;font-size:13px;border-radius:6px}
+#modal-mo .r137-sec-b{padding:10px 12px}
+#modal-mo .r137-duas{gap:10px;align-items:start}
+#modal-mo .r137-duas>.r137-sec{margin-bottom:10px}
+/* Alojamento em uma linha */
+#modal-mo .r139-aloj{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;gap:8px;align-items:stretch}
+#modal-mo .r139-c{border:1px solid #e2e8f0;border-left:4px solid var(--c);border-radius:8px;padding:7px 10px;background:#fff;min-width:0}
+#modal-mo .r139-c h4{margin:0 0 5px;font-size:11px;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.3px}
+#modal-mo .r139-l{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:#475569}
+#modal-mo .r139-l input{width:78px;height:28px;padding:2px 6px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;text-align:right;font-family:inherit}
+#modal-mo .r139-l input.r139-curto{width:48px;text-align:center}
+#modal-mo .r139-l input:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 2px #bfdbfe}
+#modal-mo .r139-res{margin-top:5px;font-size:11.5px;color:#64748b}
+#modal-mo .r139-res b{color:#0f172a}
+#modal-mo .r139-tot{background:#1e3a5f;border-radius:8px;padding:8px 12px;color:#cbd5e1;display:flex;flex-direction:column;justify-content:center}
+#modal-mo .r139-tot span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+#modal-mo .r139-tot b{font-size:19px;color:#fbbf24;line-height:1.2}
+#modal-mo .r139-tot small{font-size:10.5px;color:#94a3b8}
+#modal-mo .r139-old{display:none!important}
+#modal-mo .r139-tot #pa4{font-size:19px;font-weight:800;color:#fbbf24;line-height:1.25}
+#modal-mo .r137-grp-h .r137-qtd{white-space:nowrap}
+#modal-mo .r139-he{flex:none}
+/* Encargos: duas opcoes lado a lado + valor em uso */
+#modal-mo .r139-enc{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+#modal-mo .r139-enc>label{flex:1 1 150px;display:flex!important;align-items:center;gap:7px!important;border:1.5px solid #e2e8f0!important;border-radius:8px!important;padding:6px 9px!important;margin:0;cursor:pointer;background:#fff}
+#modal-mo .r139-enc>label:has(input[type=radio]:checked){border-color:#1e40af!important;background:#eff6ff}
+#modal-mo .r139-enc>label b{font-size:12px!important}
+#modal-mo .r139-enc>label .fg{display:flex;align-items:center;gap:4px;margin:3px 0 0!important}
+#modal-mo .r139-enc>label .fg label{display:none}
+#modal-mo .r139-enc>label .fg input{width:68px;height:26px;padding:2px 6px;font-size:12.5px;text-align:right}
+#modal-mo .r139-enc>label .fg::after{content:"%";font-size:12px;color:#475569}
+#modal-mo #enc-padrao-desc{font-size:10.5px!important}
+#modal-mo .r139-uso{margin-top:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1e3a5f;border-radius:8px;padding:6px 10px;color:#cbd5e1;font-size:11px}
+#modal-mo .r139-uso #enc-pct-atual{font-size:15px!important;color:#fbbf24}
+/* Fator de coeficiente */
+#modal-mo .r137-fator{margin-bottom:4px}
+#modal-mo .r137-fator input[type=number]{width:72px;padding:4px;font-size:13px;border-width:1.5px}
+#modal-mo .r137-fator-info{display:inline-block;background:#f1f5f9;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;color:#475569}
+/* Horas extras: MOD e MOI lado a lado, linhas compactas */
+#modal-mo #he-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+#modal-mo #he-rows>div{margin:0!important;border-width:1px!important;border-radius:8px!important;min-width:0}
+#modal-mo #he-rows>div>div:first-child{padding:7px 10px!important;font-size:12.5px}
+#modal-mo #he-rows>div>div:first-child span{display:block;font-size:10.5px!important;line-height:1.3;margin-top:1px}
+#modal-mo #he-rows>div>div:nth-child(2){padding:6px 8px!important;max-height:52vh;overflow-y:auto}
+#modal-mo .r137-grp{margin:4px 0;border-radius:6px}
+#modal-mo .r137-grp-h{padding:6px 9px;font-size:11.5px;gap:6px}
+#modal-mo .r137-grp-h .r137-qtd{font-size:10.5px}
+#modal-mo .r137-grp-b{padding:0 8px 6px}
+#modal-mo .r137-grp-b [id^=hm-lbl-],#modal-mo .r137-grp-b [id^=hs-lbl-]{width:92px!important;font-size:11px!important}
+#modal-mo .r137-grp-b input[type=number]{width:52px!important;padding:3px!important;font-size:12px!important;border-width:1.5px!important}
+#modal-mo .r137-grp-b button{padding:2px 5px!important;font-size:10.5px!important}
+#modal-mo .r137-grp-b>div{margin-top:4px!important}
+#modal-mo .r137-grp-b>div>div{margin-left:4px!important}
+#modal-mo .r139-he{display:inline-flex;gap:4px;margin-left:auto}
+#modal-mo .r139-he+.r137-qtd{margin-left:6px}
+#modal-mo .r139-he i{font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#e0e7ff;color:#1e40af;white-space:nowrap}
+#modal-mo .r139-he i.fs{background:#fef3c7;color:#92400e}
+@media (max-width:1100px){#modal-mo .r139-aloj{grid-template-columns:1fr 1fr}#modal-mo #he-rows{grid-template-columns:1fr}}
+@media (max-width:600px){#modal-mo .r139-aloj{grid-template-columns:1fr}}
+</style>
+<script id="rev139-config-mo-js">
+/* Rev139: Configuracoes (M.O.)
+   1) "MOI - HE por setor" recolhido por setor, igual ao MOD por funcao (titulo com seta, quantidade de pessoas e
+      as horas/% em etiquetas; o link "remover (setor sem pessoas)" continua no titulo).
+   2) Tela mais compacta: Alojamento numa linha, Encargos com as duas opcoes lado a lado, Horas extras com MOD e MOI
+      lado a lado. Os campos sao os mesmos (mesmos ids e oninput/onchange): so mudam de lugar. Para remover: apague
+      este bloco e o rev139-config-mo-css. */
+(function(){
+  var abertos={};
+  function selPct(box,prefixo){ // % escolhido = botao azul
+    var b=[].slice.call(box.querySelectorAll("button[id^='"+prefixo+"']")).find(function(x){return /30,\s*64,\s*175|#1e40af/i.test(x.getAttribute("style")||"")||getComputedStyle(x).backgroundColor==="rgb(30, 64, 175)";});
+    return b?b.textContent.trim():"";
+  }
+  function etiquetas(bd){ // horas e % de cada linha (semana / fim de semana) da primeira atividade
+    var ins=[].slice.call(bd.querySelectorAll("input[type=number]"));
+    if(!ins.length)return null;
+    var h="",vistos=0;
+    ins.slice(0,2).forEach(function(inp){
+      var id=inp.id,pre=id.replace(/^h([sm])-/,"h$1a-")+"-";
+      var pct=selPct(bd,pre),fs=/fimSemana/.test(id);
+      h+="<i"+(fs?" class='fs'":"")+" title='"+(fs?"Hora extra fim de semana":"Hora extra semana")+"'>"+(inp.value||0)+" h · "+pct+"</i>";vistos++;
+    });
+    return vistos?h:null;
+  }
+  function recolherMoiHE(){
+    var box=document.getElementById("he-rows");if(!box)return;
+    var quadro=[].slice.call(box.children).find(function(d){return /MOI\s*[—-]\s*HE por setor/.test(d.textContent);});
+    if(!quadro)return;
+    var corpo=quadro.children[1];if(!corpo)return;
+    [].slice.call(corpo.children).forEach(function(g){
+      if(g.classList.contains("r137-grp"))return;
+      var tit=g.firstElementChild;if(!tit||g.children.length<2)return;
+      var linhas=[].slice.call(g.children,1);
+      var qtdEl=[].slice.call(tit.querySelectorAll("span")).find(function(s){return /^\(\d+\s+pessoas?\)$/.test(s.textContent.trim());});
+      var qtdTxt=qtdEl?qtdEl.textContent.trim().replace(/^\(|\)$/g,""):"";
+      if(qtdEl)qtdEl.remove();
+      var nome=tit.textContent.replace(/remover\s*\(setor sem pessoas\)/i,"").trim();
+      var grp=document.createElement("div");grp.className="r137-grp"+(abertos[nome]?" on":"");
+      var hd=document.createElement("div");hd.className="r137-grp-h";hd.setAttribute("role","button");hd.tabIndex=0;
+      hd.setAttribute("aria-expanded",abertos[nome]?"true":"false");
+      hd.innerHTML="<span class='r137-seta'>&#9654;</span>";
+      while(tit.firstChild)hd.appendChild(tit.firstChild);
+      var q=document.createElement("span");q.className="r137-qtd";q.textContent=qtdTxt;hd.appendChild(q);
+      var bd=document.createElement("div");bd.className="r137-grp-b";linhas.forEach(function(c){bd.appendChild(c);});
+      function alternar(){grp.classList.toggle("on");abertos[nome]=grp.classList.contains("on");hd.setAttribute("aria-expanded",abertos[nome]?"true":"false");}
+      hd.onclick=function(e){if(e.target.closest("a,button,[onclick]"))return;alternar();};
+      hd.onkeydown=function(e){if(e.target!==hd)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();alternar();}};
+      grp.appendChild(hd);grp.appendChild(bd);
+      g.parentNode.replaceChild(grp,g);
+    });
+  }
+  function etiquetasHE(){ // MOI (todos) e MOD (funcoes com 1 atividade): horas e % no titulo fechado
+    var box=document.getElementById("he-rows");if(!box)return;
+    [].slice.call(box.querySelectorAll(".r137-grp")).forEach(function(grp){
+      var hd=grp.querySelector(".r137-grp-h"),bd=grp.querySelector(".r137-grp-b");if(!hd||!bd)return;
+      var q=hd.querySelector(".r137-qtd");var velho=hd.querySelector(".r139-he");if(velho)velho.remove();
+      var ehMod=!!bd.querySelector("[id^=hm-]");
+      if(ehMod&&q&&!/^1 atividade$/.test(q.textContent.trim()))return;
+      var h=etiquetas(bd);if(!h)return;
+      var sp=document.createElement("span");sp.className="r139-he";sp.innerHTML=h;
+      hd.insertBefore(sp,q||null);
+    });
+  }
+  var oBuildHE=window.buildHERows;
+  if(typeof oBuildHE==="function")window.buildHERows=function(){var r=oBuildHE.apply(this,arguments);try{recolherMoiHE();etiquetasHE();}catch(e){}return r;};
+  try{buildHERows=window.buildHERows;}catch(e){}
+  // etiquetas acompanham o que for digitado / escolhido
+  document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest("#he-rows"))try{etiquetasHE();}catch(x){}},true);
+  document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#he-rows button"))setTimeout(function(){try{etiquetasHE();}catch(x){}},0);},true);
+
+  /* ---------- Alojamento e Encargos compactos (move os campos originais) ---------- */
+  function $(id){return document.getElementById(id);}
+  function compactar(){
+    var et0=$("et0"),et3=$("et3");
+    if(et0&&!et0.querySelector(".r139-aloj")&&$("aloj-alim")){
+      var old=[].slice.call(et0.children).filter(function(c){return !c.classList.contains("ibox");});
+      var w=document.createElement("div");w.className="r139-aloj";
+      w.innerHTML=
+        "<div class='r139-c' style='--c:#c2410c'><h4>Alimentação do alojado</h4><div class='r139-l' id='r139-l1'>R$ </div><div class='r139-res' id='r139-r1'>Por mês: </div></div>"+
+        "<div class='r139-c' style='--c:#1d4ed8'><h4>Moradia</h4><div class='r139-l' id='r139-l2'>R$ </div><div class='r139-res'>Custo fixo por mês</div></div>"+
+        "<div class='r139-c' style='--c:#15803d'><h4>VA/VR</h4><div class='r139-l' id='r139-l3'>R$ </div><div class='r139-res'>Por mês, igual para todos</div></div>"+
+        "<div class='r139-tot' id='r139-tot'><span>Total por colaborador/mês</span><small>Familiar (alimentação + moradia + VA/VR)</small></div>";
+      et0.appendChild(w);
+      var l1=$("r139-l1");l1.appendChild($("aloj-alim"));l1.appendChild(document.createTextNode(" /dia × "));l1.appendChild($("aloj-dias"));l1.appendChild(document.createTextNode(" dias"));
+      $("aloj-dias").classList.add("r139-curto");
+      $("r139-r1").appendChild($("pa1"));
+      $("r139-l2").appendChild($("aloj-mor"));$("r139-l2").appendChild(document.createTextNode(" /mês"));
+      $("r139-l3").appendChild($("aloj-vavr"));$("r139-l3").appendChild(document.createTextNode(" /mês"));
+      var tot=$("r139-tot");tot.insertBefore($("pa4"),tot.children[1]);
+      $("pa4").removeAttribute("style");
+      // pa2, pa3 e pa5 continuam no quadro antigo (escondido), para o prevAloj seguir funcionando
+      old.forEach(function(c){c.classList.add("r139-old");});
+    }
+    if(et3&&!et3.querySelector(".r139-enc")&&$("lbl-enc-padrao")){
+      var lp=$("lbl-enc-padrao"),lm=$("lbl-enc-manual"),cx=lp.parentNode,uso=$("enc-pct-atual");
+      cx.classList.add("r139-enc");cx.removeAttribute("style");
+      var b=lm.querySelector("b");if(b)b.textContent="Percentual manual";
+      var bp=lp.querySelector("b");if(bp)bp.textContent="Cálculo padrão";
+      var faixa=uso&&uso.parentNode;
+      if(faixa){faixa.className="r139-uso";faixa.removeAttribute("style");var t=faixa.querySelector("span:not(#enc-pct-atual)");if(t){t.removeAttribute("style");t.textContent="Encargo em uso";}}
+    }
+  }
+  var oAbrir=window.abrirConfigMO;
+  if(typeof oAbrir==="function")window.abrirConfigMO=function(){var r=oAbrir.apply(this,arguments);try{compactar();etiquetasHE();}catch(e){if(window.console)console.warn("Rev139:",e);}return r;};
 })();
 </script>
 
