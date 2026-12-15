@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev135</title>
+<title>Controle de Custos de Obra — Rev136</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev135 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev136 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -1520,6 +1520,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
         <span>&#129489;&#8205;&#128188; Controlador<span class="menu-badge" id="menu-ctl-badge" style="display:none"></span></span><span>&#9656;</span>
         <div class="ctl-sub">
           <div class="ctl-item" id="menu-config-avancadas" onclick="fecharControlesMenu();abrirEng()" title="Configura&ccedil;&otilde;es avan&ccedil;adas do Controlador (pede a senha)">&#9881;&#65039; Configura&ccedil;&otilde;es avan&ccedil;adas &#128274;</div>
+          <div class="ctl-item has-sub" id="menu-config-mo" title="Configura&ccedil;&atilde;o da m&atilde;o de obra (M.O)"><!-- Rev136: cascata Configuracao (M.O), conteudo a definir --><span>&#128119; Configura&ccedil;&atilde;o (M.O)</span><span>&#9656;</span><div class="ctl-sub"><div class="ctl-item r136-vazio" title="As op&ccedil;&otilde;es desta cascata ainda ser&atilde;o definidas" style="color:#94a3b8;cursor:default;font-style:italic">Nenhuma op&ccedil;&atilde;o ainda</div></div></div>
           <div class="ctl-item" id="menu-alertas" onclick="fecharControlesMenu();alertasAbrir()" title="Todos os alertas do controle, separados por abas">&#128276; Alertas<span class="menu-badge" id="menu-alertas-badge" style="display:none"></span></div>
         </div>
       </div>
