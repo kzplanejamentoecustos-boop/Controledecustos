@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev144</title>
+<title>Controle de Custos de Obra — Rev145</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev144 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev145 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -20577,7 +20577,8 @@ function mdcAbrirPainel(){
         cel=r.vinc.map(function(v){
           var itTxt=Array.isArray(v.c.medicaoItens)?(" <span style='color:#64748b'>("+v.c.medicaoItens.length+" de "+ct.itens.length+" itens)</span>"):"";
           return "<div style='margin-bottom:3px'>&#128279; <a href='#' onclick='event.preventDefault();mdcIrParaLinha("+v.idx+")' style='color:#1d4ed8'>"+mdcEsc(v.it.descricao||"Item")+"</a> <span style='color:#64748b'>· "+mdcEsc(mdcCatLabel(v.it.categoria))+" · "+fmt(mdcLinhaTotal(v.it))+"</span>"+itTxt+
-            (ro?"":" <a href='#' title='Desvincular' onclick='event.preventDefault();mdcDesvincular("+v.idx+","+v.k+")' style='color:#b91c1c;text-decoration:none'>&#10005;</a>")+"</div>";
+            (ro?"":" <a href='#' title='Desvincular' onclick='event.preventDefault();mdcDesvincular("+v.idx+","+v.k+")' style='color:#b91c1c;text-decoration:none'>&#10005;</a>")+
+            (ro||typeof rsAtualizarERedistribuir!=="function"?"":"<div style='margin:3px 0 0 18px'><button type='button' class='btn b-sm' style='background:#4338ca;color:#fff;border:none;padding:2px 8px;font-size:11px' title='Leva o contrato desta linha para a coluna de saldo em andamento e abre a redistribuição (o consolidado entra na soma)' onclick='rsAtualizarERedistribuir("+v.idx+")'>&#9878;&#65039; Atualizar saldo e redistribuir</button></div>")+"</div>"; /* Rev145 */
         }).join("");
         if(!ro)cel+=mdcSeletor(ri,r,"+ outra linha");
       }else{
@@ -24467,6 +24468,12 @@ function atualizarColuna(it){
   return {c:c,antes:antes,novo:novo};
 }
 window.rsAtualizarColuna=atualizarColuna;
+// Rev145: linhas ja vinculadas (antes da Rev142 ou com aditivo novo): leva o contrato para a coluna em andamento e abre a redistribuicao
+window.rsAtualizarERedistribuir=function(idx){
+  var it=S.indiretoData[idx];if(!it)return;
+  var r=null;try{r=atualizarColuna(it);renderIndiretoMatrix(it.categoria);}catch(e){console.error("[Rev145]",e);}
+  rsAbrir(idx,r);
+};
 var oCT=window.saldoColContaTxt;
 if(typeof oCT==="function")window.saldoColContaTxt=function(it,v){
   if(v&&v.contratoMedicao)return "Contrato do Controle de Medição vinculado em "+new Date(v.contratoMedicao.em).toLocaleString("pt-BR")+": "+fmt(saldoColTravado(v))+(v.contratoMedicao.antes!==null&&v.contratoMedicao.antes!==undefined?" (antes "+fmt(v.contratoMedicao.antes)+")":"")+". As colunas anteriores não mudaram.";
@@ -24493,10 +24500,14 @@ function modal(){
 }
 function preparar(idx){
   var it=S.indiretoData[idx];normIndireto(it);
-  var ct=corte(),meses=mesesObra(),fixo=0,ab=[],atual={};
+  // Rev145: consolidado = meses ate a vigencia da coluna de saldo em andamento ou ate o Real do Razao (o mais recente);
+  // o consolidado entra na soma do contrato e so o restante vai para os meses abertos
+  var ct=corte(),ctFonte=S.razaoRealAte&&ct===S.razaoRealAte?"Real do Razão":"",cA=colunaAtual(it.categoria);
+  if(cA&&cA.corte&&cA.corte>ct){ct=cA.corte;ctFonte="vigência da coluna \""+cA.nome+"\"";}
+  var meses=mesesObra(),fixo=0,ab=[],atual={};
   meses.forEach(function(m){var v=r2(valMes(it,m));atual[m]=v;if(aberto(it,m,ct))ab.push(m);else fixo+=v;});
   var a=alvo(it);
-  return {idx:idx,it:it,ct:ct,meses:meses,ab:ab,atual:atual,fixo:r2(fixo),alvo:a.v,fonte:a.f,resto:r2(a.v-fixo),modo:"",novo:{},erro:""};
+  return {idx:idx,it:it,ct:ct,ctFonte:ctFonte,meses:meses,ab:ab,atual:atual,fixo:r2(fixo),alvo:a.v,fonte:a.f,resto:r2(a.v-fixo),modo:"",novo:{},erro:""};
 }
 // cada modo devolve {novo:{mes:valor}} ou {erro}
 function calcCrono(s){
@@ -24541,9 +24552,10 @@ function desenhar(){
   if(s.colInfo&&!s.colInfo.igual)h+="<div style='background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:7px 10px;font-size:12px;color:#065f46;margin-bottom:10px'>&#10004; Coluna de saldo <b>"+esc(s.colInfo.c.nome)+"</b> (em andamento): Valor Total "+(s.colInfo.antes===null?"":fmt(s.colInfo.antes)+" → ")+"<b>"+fmt(s.colInfo.novo)+"</b>. As colunas anteriores (consolidadas) não mudaram.</div>";
   else if(s.colInfo===null&&temMedicao(it))h+="<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:12px;color:#475569;margin-bottom:10px'>Esta aba não tem coluna de saldo colada: o contrato fica registrado na linha (Jurídico).</div>";
   h+="<div class='rs-box'><div class='rs-k'>Contrato (alvo)<b>"+fmt(s.alvo)+"</b><span>"+esc(s.fonte)+"</span></div>"+
-    "<div class='rs-k'>Consolidado<b>"+fmt(s.fixo)+"</b><span>"+(S.razaoRealAte?"Real do Razão até "+mlbl(S.razaoRealAte):"sem Real do Razão")+" + projeção firme</span></div>"+
+    "<div class='rs-k'>Consolidado<b>"+fmt(s.fixo)+"</b><span>"+(s.ct?"meses até "+mlbl(s.ct)+(s.ctFonte?" ("+esc(s.ctFonte)+")":""):"nenhum mês consolidado")+" + projeção firme</span></div>"+
     "<div class='rs-k'>A distribuir nos meses abertos<b style='color:"+(s.resto<0?"#b91c1c":"#1d4ed8")+"'>"+fmt(s.resto)+"</b><span>"+s.ab.length+" mês(es) aberto(s)</span></div>"+
-    "<div class='rs-k'>Total da linha hoje<b>"+fmt(r2(saldoColTotalAtual(it)))+"</b><span>depois: <span id='rs-tnovo'></span></span></div></div>";
+    "<div class='rs-k'>Total da linha hoje<b>"+fmt(r2(saldoColTotalAtual(it)))+"</b><span>depois: <span id='rs-tnovo'></span></span></div></div>"+
+    "<div style='font-size:12px;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;margin:-4px 0 12px'>Contrato <b>"+fmt(s.alvo)+"</b> = consolidado <b>"+fmt(s.fixo)+"</b> + a distribuir nos meses abertos <b>"+fmt(s.resto)+"</b>. O consolidado entra na soma e não muda.</div>"; /* Rev145 */
   if(!s.ab.length)h+="<div class='ibox' style='font-size:12px'>Não há meses abertos nesta linha (todos com Real do Razão ou projeção firme).</div>";
   else{
     var bt=function(k,t,d){var o=k==="manual"?{novo:1}:s.op[k];return "<button type='button' class='"+(s.modo===k?"on":"")+"'"+(o.novo&&!ro?"":" disabled")+" onclick=\"rsModo('"+k+"')\" title='"+esc(o.erro||"")+"'><b>"+t+"</b>"+(o.erro?"<span style='color:#b91c1c'>"+esc(o.erro)+"</span>":d)+"</button>";};
@@ -24569,7 +24581,7 @@ function desenhar(){
 window.rsAplicar=async function(){
   var s=st;if(!s||so())return;var it=s.it,t=soma(s.novo,s),d=r2(s.resto-t);
   if(!(it.valorUnit>0)&&!it.isComposicao){alert("A linha não tem valor unitário: não é possível converter o valor em quantidade.");return;}
-  var msg="Aplicar a redistribuição "+(s.modo==="crono"?"conforme cronograma":s.modo==="prop"?"proporcional ao já lançado":"manual")+" em \""+nome(it)+"\"?\nOs "+s.ab.length+" mês(es) aberto(s) serão substituídos. Real do Razão e projeção firme não mudam."+
+  var msg="Aplicar a redistribuição "+(s.modo==="crono"?"conforme cronograma":s.modo==="prop"?"proporcional ao já lançado":"manual")+" em \""+nome(it)+"\"?\nOs "+s.ab.length+" mês(es) aberto(s) serão substituídos. Os meses consolidados (Real do Razão, vigência da coluna de saldo e projeção firme) não mudam."+
     (Math.abs(d)>=0.005?"\n\nAtenção: a soma dos meses abertos ("+fmt(t)+") "+(d>0?"fica "+fmt(d)+" abaixo":"passa "+fmt(-d))+" do saldo a distribuir.":"");
   if(!(typeof confirmarApp==="function"?await confirmarApp(msg):confirm(msg)))return;
   var alvos=it.isComposicao?filhos(it):[it];
@@ -24590,7 +24602,7 @@ window.rsAplicar=async function(){
   if(typeof syncIndiretoNoColetor==="function")try{syncIndiretoNoColetor();}catch(e){}
   if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Redistribuiu o saldo de \""+nome(it)+"\" ("+(s.modo==="crono"?"conforme cronograma":s.modo==="prop"?"proporcional ao já lançado":"manual")+"): "+fmt(t)+" em "+s.ab.length+" mês(es) aberto(s), contrato "+fmt(s.alvo));
   try{if(typeof saldoColAtualizar==="function")saldoColAtualizar(it.categoria);else renderIndiretoMatrix(it.categoria);}catch(e){try{renderIndiretoMatrix(it.categoria);}catch(e2){}}
-  document.getElementById("rs-modal").classList.remove("on");
+  document.getElementById("rs-modal").classList.remove("on");try{var _mp=document.getElementById("mdc-painel");if(_mp&&_mp.classList.contains("on")&&typeof mdcAbrirPainel==="function")mdcAbrirPainel();}catch(e){} /* Rev145 */
 };
 // ---------- engrenagem da linha ----------
 var oM=window.abrirEquipMenu;
