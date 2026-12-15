@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev140</title>
+<title>Controle de Custos de Obra — Rev141</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev140 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev141 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -24272,6 +24272,143 @@ window.abrirEquipMenu=function(idx,ev){
     if(typeof AJUDA!=="undefined"){
       if(AJUDA.r99SetModo)AJUDA.abrirModoReceita={t:"Modo de receita",f:"Abre a janela Modo de receita (Controlador, pede a senha), onde se escolhe como a receita &eacute; reconhecida: Boletim de medi&ccedil;&atilde;o ou Percentual de conclus&atilde;o.",o:AJUDA.r99SetModo.o,telas:AJUDA.r99SetModo.telas};
       if(AJUDA.abrirEng&&AJUDA.abrirEng.f&&AJUDA.abrirEng.f.indexOf("Modo de receita")<0)AJUDA.abrirEng.f+=" O Modo de receita fica em Controlador &rarr; Modo de receita.";
+    }
+  }catch(e){}
+})();
+</script>
+
+<style id="rev141-ferramentas-css">
+/* Rev141: aba Ferramentas compacta, com um unico botao Salvar (Arquivo JSON ou Nuvem; Nuvem -> rapido, nova versao ou base existente) */
+#et4 .r141-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#et4 .r141-sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t{all:unset;box-sizing:border-box;display:flex!important;align-items:center;gap:10px;width:100%!important;min-height:54px;padding:9px 12px!important;border:1.5px solid #e2e8f0!important;border-radius:10px!important;background:#fff!important;color:#0f172a!important;cursor:pointer;text-align:left!important;font-family:inherit;transition:border-color .15s,background .15s,box-shadow .15s}
+body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t:hover{border-color:#93c5fd!important;background:#f8fafc!important}
+body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
+body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t:disabled{opacity:.6;cursor:wait}
+#et4 .r141-t .r141-ic{flex:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#eff6ff;color:#1e40af}
+#et4 .r141-t .r141-ic svg{width:17px!important;height:17px!important;margin:0!important}
+#et4 .r141-t .r141-tx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+#et4 .r141-t .r141-tx b{font-size:13px;font-weight:800}
+#et4 .r141-t .r141-tx small{font-size:11px;color:#64748b;font-weight:500}
+#et4 .r141-t .r141-seta{margin-left:auto;font-size:11px;color:#94a3b8;transition:transform .15s}
+#et4 .r141-t.on .r141-seta{transform:rotate(90deg)}
+body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t.r141-pri{background:#1e3a5f!important;border-color:#1e3a5f!important;color:#fff!important}
+body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t.r141-pri:hover{background:#274b78!important}
+#et4 .r141-t.r141-pri .r141-ic{background:rgba(255,255,255,.12);color:#fbbf24}
+#et4 .r141-t.r141-pri small{color:#cbd5e1}
+#et4 .r141-t.r141-pri .r141-seta{color:#cbd5e1}
+body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t.on:not(.r141-pri){border-color:#1e40af!important;background:#eff6ff!important}
+#et4 .r141-t.verde .r141-ic{background:#dcfce7;color:#15803d}
+#et4 .r141-t.cinza .r141-ic{background:#f1f5f9;color:#475569}
+#et4 .r141-t.ambar .r141-ic{background:#fef3c7;color:#b45309}
+#et4 .r141-op{display:none;margin-top:8px;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+#et4 .r141-op.on{display:block;animation:r141in .15s ease-out}
+#et4 .r141-op .r141-op{background:#fff;margin-top:8px}
+#et4 .r141-q{font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.4px;margin:0 0 7px 2px}
+#et4 .r141-nota{font-size:11px;color:#64748b;margin-top:8px}
+#et4 #nuvem-status:not(:empty){margin-top:6px}
+@keyframes r141in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#et4 .r141-op.on{animation:none}}
+@media (max-width:520px){#et4 .r141-grade{grid-template-columns:1fr}}
+</style>
+<script id="rev141-ferramentas-js">
+/* Rev141: aba Ferramentas (Configuracoes avancadas) compacta.
+   - Configurar Obra, Importar e Carregar JSON viram cartoes (2 por linha).
+   - Um unico botao "Salvar": ao clicar escolhe Arquivo JSON ou Nuvem; Nuvem abre Salvamento rapido, Nova versao ou
+     Base existente. Os botoes sao os originais (mesmos ids e onclick: salvarJSON, salvarNaNuvem, salvarNovaVersaoNuvem,
+     abrirModalSalvarVersaoExistente), so mudam de lugar e de texto. O tutorial guiado abre as escolhas sozinho.
+   Para remover: apague este bloco e o rev141-ferramentas-css. */
+(function(){
+  var SETA="<span class='r141-seta'>&#9654;</span>";
+  var ICO_SALVAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>';
+  var ICO_NUVEM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8a5 5 0 1 1 1.2-9.86A6 6 0 0 1 20.6 11 4 4 0 0 1 17.5 19z"/></svg>';
+  var ICO_RAPIDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+  var ICO_NOVA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var ICO_EXIST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>';
+  function svgDe(b){var s=b&&b.querySelector("svg");return s?s.outerHTML:"";}
+  function cartao(b,ico,tit,sub,cls){
+    if(!b)return null;
+    b.classList.add("r141-t");if(cls)cls.split(" ").forEach(function(c){if(c)b.classList.add(c);});
+    b.removeAttribute("style");
+    b.innerHTML="<span class='r141-ic'>"+(ico||svgDe(b))+"</span><span class='r141-tx'><b>"+tit+"</b><small>"+sub+"</small></span>";
+    return b;
+  }
+  function novoBotao(id,ico,tit,sub,cls,onc){
+    var b=document.createElement("button");b.type="button";b.id=id;b.className="btn r141-t "+(cls||"");b.setAttribute("onclick",onc);
+    b.innerHTML="<span class='r141-ic'>"+ico+"</span><span class='r141-tx'><b>"+tit+"</b><small>"+sub+"</small></span>"+SETA;
+    b.setAttribute("aria-expanded","false");return b;
+  }
+  function montar(){
+    var et=document.getElementById("et4");if(!et||et.querySelector(".r141-grade"))return;
+    var q=function(s){return et.querySelector(s);};
+    var bCfg=q("button[onclick*='toggleCfg']"),bImp=q("button[onclick*='setTab(7)']"),bJson=q("button[onclick='salvarJSON()']"),
+        bCarr=q("button[onclick*=\"'inp-json'\"]"),bNuv=document.getElementById("btn-salvar-nuvem"),bNova=document.getElementById("btn-nova-versao"),
+        bExist=document.getElementById("btn-salvar-existente"),st=document.getElementById("nuvem-status");
+    if(!bCfg||!bImp||!bJson||!bCarr||!bNuv||!bNova||!bExist)return;
+    var lista=bCfg.parentNode,nota=[].slice.call(lista.children).find(function(d){return /Atalhos/.test(d.textContent)&&d.tagName==="DIV";}),
+        sep=[].slice.call(lista.children).find(function(d){return d.tagName==="DIV"&&/dashed/.test(d.getAttribute("style")||"");});
+    var icJson=svgDe(bJson),icCarr=svgDe(bCarr);
+    var grade=document.createElement("div");grade.className="r141-grade";
+    grade.appendChild(cartao(bCfg,null,"Configurar Obra","Início, término e dados do cabeçalho","cinza"));
+    grade.appendChild(cartao(bImp,null,"Importar","Efetivo, cronograma, pedidos e planilhas",""));
+    grade.appendChild(cartao(bCarr,icCarr,"Carregar JSON","Abre uma base salva no computador","ambar"));
+    var bSalvar=novoBotao("r141-btn-salvar",ICO_SALVAR,"Salvar","Arquivo JSON ou nuvem","r141-pri","r141Abrir('r141-op-salvar',this)");
+    grade.appendChild(bSalvar);
+    // escolhas do Salvar
+    var op=document.createElement("div");op.className="r141-op";op.id="r141-op-salvar";
+    op.innerHTML="<div class='r141-q'>Onde salvar?</div><div class='r141-sub' id='r141-sub-salvar'></div>";
+    var sub1=op.querySelector("#r141-sub-salvar");
+    sub1.appendChild(cartao(bJson,icJson,"Arquivo JSON","Baixa no computador","verde"));
+    var bNuvem=novoBotao("r141-btn-nuvem",ICO_NUVEM,"Nuvem (Firebase)","Escolha como salvar na nuvem","","r141Abrir('r141-op-nuvem',this)");
+    sub1.appendChild(bNuvem);
+    var op2=document.createElement("div");op2.className="r141-op";op2.id="r141-op-nuvem";
+    op2.innerHTML="<div class='r141-q'>Na nuvem, como?</div><div class='r141-sub' id='r141-sub-nuvem'></div>";
+    var sub2=op2.querySelector("#r141-sub-nuvem");
+    sub2.appendChild(cartao(bNuv,ICO_RAPIDO,"Salvamento rápido","Grava no lugar de sempre",""));
+    sub2.appendChild(cartao(bNova,ICO_NOVA,"Nova versão","Cria uma versão com nome","verde"));
+    sub2.appendChild(cartao(bExist,ICO_EXIST,"Base existente","Sobrescreve uma versão","ambar"));
+    op.appendChild(op2);
+    lista.removeAttribute("style");lista.className="r141-lista";
+    lista.insertBefore(grade,lista.firstChild);
+    grade.parentNode.insertBefore(op,grade.nextSibling);
+    if(st)op.parentNode.insertBefore(st,op.nextSibling);
+    if(sep)sep.remove();
+    if(nota){nota.removeAttribute("style");nota.className="r141-nota";lista.appendChild(nota);}
+  }
+  function abrirPainel(id,on){
+    var p=document.getElementById(id);if(!p)return;
+    p.classList.toggle("on",on);
+    var b=document.getElementById(id==="r141-op-salvar"?"r141-btn-salvar":"r141-btn-nuvem");
+    if(b){b.classList.toggle("on",on);b.setAttribute("aria-expanded",on?"true":"false");}
+    if(!on&&id==="r141-op-salvar")abrirPainel("r141-op-nuvem",false);
+  }
+  window.r141Abrir=function(id){var p=document.getElementById(id);abrirPainel(id,!(p&&p.classList.contains("on")));};
+  // ao reabrir as Ferramentas, as escolhas comecam fechadas
+  var _se=window.setETab;
+  if(typeof _se==="function")window.setETab=function(i){try{montar();}catch(e){if(window.console)console.warn("Rev141:",e);}var r=_se.apply(this,arguments);if(i===4){abrirPainel("r141-op-salvar",false);}return r;};
+  try{montar();}catch(e){if(window.console)console.warn("Rev141:",e);}
+  // tutorial guiado: se o passo aponta para um botao dentro das escolhas, abre as escolhas antes
+  var _ta=window.tourAchar;
+  if(typeof _ta==="function"){
+    window.tourAchar=function(sel){
+      try{var el=sel&&document.querySelector(sel);if(el&&el.closest&&el.closest("#r141-op-salvar")){abrirPainel("r141-op-salvar",true);if(el.closest("#r141-op-nuvem"))abrirPainel("r141-op-nuvem",true);}}catch(e){}
+      return _ta.apply(this,arguments);
+    };
+    try{tourAchar=window.tourAchar;}catch(e){}
+  }
+  // Assistente / Modo Ajuda
+  try{
+    if(typeof AJUDA!=="undefined"){
+      AJUDA.r141Abrir={t:"Salvar",f:"Mostra onde salvar: <b>Arquivo JSON</b> (baixa no computador) ou <b>Nuvem (Firebase)</b>. Na nuvem, escolha <b>Salvamento r&aacute;pido</b>, <b>Nova vers&atilde;o</b> ou <b>Base existente</b>.",o:"Na pr&oacute;pria aba Ferramentas, logo abaixo do bot&atilde;o.",telas:[]};
+    }
+    if(typeof ASSIST_TAREFAS!=="undefined"){
+      var tr=function(s){return typeof s!=="string"?s:s
+        .replace(/<b>(?:💾\s*)?Salvar JSON<\/b>/g,"<b>Salvar → Arquivo JSON</b>")
+        .replace(/<b>(?:☁️?\s*)?Salvar na Nuvem(?: \(Firebase\))?<\/b>/g,"<b>Salvar → Nuvem → Salvamento rápido</b>")
+        .replace(/<b>(?:☁️?\s*)?Salvar Nova Versão<\/b>/g,"<b>Salvar → Nuvem → Nova versão</b>")
+        .replace(/<b>(?:☁️?\s*)?Salvar na Base Existente<\/b>/g,"<b>Salvar → Nuvem → Base existente</b>");};
+      ASSIST_TAREFAS.forEach(function(d){["passos","texto"].forEach(function(k){if(Array.isArray(d[k]))d[k]=d[k].map(tr);else d[k]=tr(d[k]);});});
+      if(typeof _assistIdx!=="undefined")_assistIdx=null;
     }
   }catch(e){}
 })();
