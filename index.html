@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev145</title>
+<title>Controle de Custos de Obra — Rev146</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev145 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev146 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -24674,6 +24674,33 @@ var o=window.ocvRender;
 if(typeof o==="function")window.ocvRender=function(){gravar();return o.apply(this,arguments);};
 // pagina aberta sem importar (sessao local): recupera o guardado
 if(!S.ocVis||!Object.keys(S.ocVis).length){var l=ler();if(l)S.ocVis=l;}
+})();
+</script>
+<script id="rev146-vinc-distribuir">
+/* ===================== Rev146: distribuir pelo cronograma dentro do "Vincular" =====================
+   Na janela "Vincular ao cronograma" (Editar item -> Cronograma -> Vincular) entra o botao
+   "Salvar e distribuir pelo cronograma": salva o vinculo e abre a janela "Redistribuir saldo da linha" (Rev142/145)
+   ja no modo Conforme cronograma, com o consolidado na soma do contrato. */
+(function(){
+var _idx=null,o=window.r87VincAbrir;
+if(typeof o!=="function")return;
+window.r87VincAbrir=function(idx){
+  var r=o.apply(this,arguments);
+  try{
+    _idx=idx;var it=S.indiretoData[idx],el=document.getElementById("r87-modal-vinc");if(!el||!it)return r;
+    if(document.body.classList.contains("modo-view")||it.qtdAuto||typeof rsAbrir!=="function")return r;
+    var sv=[...el.querySelectorAll(".mb button")].find(function(b){return /r87VincSalvar\(\)/.test(b.getAttribute("onclick")||"");});
+    if(sv&&!el.querySelector(".rs146-bt"))sv.insertAdjacentHTML("afterend","<button class='btn rs146-bt' style='background:#0f766e;color:#fff;border:none' title='Salva o vínculo e abre a redistribuição do saldo desta linha pelas atividades marcadas (o consolidado entra na soma e não muda)' onclick='rs146SalvarDistribuir()'>&#128197; Salvar e distribuir pelo cronograma</button>");
+  }catch(e){console.error("[Rev146]",e);}
+  return r;
+};
+window.rs146SalvarDistribuir=function(){
+  var idx=_idx;if(idx===null)return;
+  r87VincSalvar();
+  var it=S.indiretoData[idx];if(!it)return;
+  if(!(Array.isArray(it.cronoVinc)&&it.cronoVinc.length)){if(typeof alertaApp==="function")alertaApp("Marque ao menos uma atividade para distribuir pelo cronograma.");else alert("Marque ao menos uma atividade para distribuir pelo cronograma.");return;}
+  setTimeout(function(){rsAbrir(idx);try{rsModo("crono");}catch(e){}},60);
+};
 })();
 </script>
 </body>
