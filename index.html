@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev136</title>
+<title>Controle de Custos de Obra — Rev137</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev136 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev137 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -1520,7 +1520,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
         <span>&#129489;&#8205;&#128188; Controlador<span class="menu-badge" id="menu-ctl-badge" style="display:none"></span></span><span>&#9656;</span>
         <div class="ctl-sub">
           <div class="ctl-item" id="menu-config-avancadas" onclick="fecharControlesMenu();abrirEng()" title="Configura&ccedil;&otilde;es avan&ccedil;adas do Controlador (pede a senha)">&#9881;&#65039; Configura&ccedil;&otilde;es avan&ccedil;adas &#128274;</div>
-          <div class="ctl-item has-sub" id="menu-config-mo" title="Configura&ccedil;&atilde;o da m&atilde;o de obra (M.O)"><!-- Rev136: cascata Configuracao (M.O), conteudo a definir --><span>&#128119; Configura&ccedil;&atilde;o (M.O)</span><span>&#9656;</span><div class="ctl-sub"><div class="ctl-item r136-vazio" title="As op&ccedil;&otilde;es desta cascata ainda ser&atilde;o definidas" style="color:#94a3b8;cursor:default;font-style:italic">Nenhuma op&ccedil;&atilde;o ainda</div></div></div>
+          <div class="ctl-item" id="menu-config-mo" onclick="fecharControlesMenu();abrirConfigMO()" title="Configura&ccedil;&otilde;es da m&atilde;o de obra: alojamento, horas extras, coeficiente e encargos (pede a senha)"><!-- Rev137: Configuracoes (M.O.) em tela unica -->&#128119; Configura&ccedil;&otilde;es (M.O.) &#128274;</div>
           <div class="ctl-item" id="menu-alertas" onclick="fecharControlesMenu();alertasAbrir()" title="Todos os alertas do controle, separados por abas">&#128276; Alertas<span class="menu-badge" id="menu-alertas-badge" style="display:none"></span></div>
         </div>
       </div>
@@ -15041,13 +15041,13 @@ var ASSIST_A=[
  {t:"Senha incorreta nas Configurações",p:"senha incorreta configuracoes area restrita nao abre senha errada",aj:"tryPw",
   texto:"A tela <b>Área restrita</b> aceita a <b>senha mestre</b>. Quem entra como Controlador com o próprio e-mail e senha não precisa digitá-la: as Configurações abrem direto. Use o <b>👁</b> para conferir o que digitou."},
  {t:"Como preencho o Alojamento?",p:"alojamento alimentacao alojado valor diario dias mes moradia va vr configurar",tour:"conf_aloj",
-  passos:["<b>☰ Menu → 🧑‍💼 Controlador → ⚙️ Configurações avançadas → Alojamento</b>.","<b>Valor diário (R$)</b> da alimentação do alojado (ex.: 50) e <b>Dias no mês</b> (ex.: 26).","<b>Custo fixo mensal (R$)</b> da Moradia (ex.: 800).","<b>Valor mensal (R$)</b> do VA/VR, igual para todos (ex.: 600).","Confira o quadro escuro e clique em <b>Salvar configuração</b>."]},
+  passos:["<b>☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) → Alojamento</b>.","<b>Valor diário (R$)</b> da alimentação do alojado (ex.: 50) e <b>Dias no mês</b> (ex.: 26).","<b>Custo fixo mensal (R$)</b> da Moradia (ex.: 800).","<b>Valor mensal (R$)</b> do VA/VR, igual para todos (ex.: 600).","Confira o quadro escuro e clique em <b>Salvar configuração</b>."]},
  {t:"Como configuro as horas extras?",p:"configurar horas extras he adicional 50 100 funcao eap setor moi mod fim semana",tour:"conf_he",
-  passos:["<b>☰ Menu → 🧑‍💼 Controlador → ⚙️ Configurações avançadas → H. Extras</b>.","No quadro <b>MOD — HE por Função–EAP</b>, digite as horas extras do mês de cada combinação (dias úteis e fim de semana) e escolha o adicional (50% a 100%).","No quadro <b>MOI — HE por setor</b>, faça o mesmo por setor.","Clique em <b>Salvar configuração</b>. Só CLT horista recebe hora extra."]},
+  passos:["<b>☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) → Horas extras</b>.","No quadro <b>MOD — HE por Função–EAP</b>, digite as horas extras do mês de cada combinação (dias úteis e fim de semana) e escolha o adicional (50% a 100%).","No quadro <b>MOI — HE por setor</b>, faça o mesmo por setor.","Clique em <b>Salvar configuração</b>. Só CLT horista recebe hora extra."]},
  {t:"Como ajusto os coeficientes?",p:"coeficientes fator a b c d multiplicador ajustar reset composto",tour:"conf_coef_enc",
   texto:"Em <b>Configurações → Coeficientes</b>, digite o fator ou arraste a barra (A, B e C de 1,00 a 1,50; D de 1,00 a 2,00). O <b>Coeficiente composto</b> é o produto dos quatro. <b>reset</b> volta o fator a 1. Clique em <b>Salvar configuração</b> para recalcular."},
  {t:"Como mudo o percentual de encargos?",p:"encargos sociais percentual manual padrao fgts inss mudar alterar clt",tour:"conf_coef_enc",
-  passos:["<b>☰ Menu → 🧑‍💼 Controlador → ⚙️ Configurações avançadas → Encargos</b>.","Escolha <b>Usar cálculo padrão</b> (56,79%) ou <b>Usar percentual manual</b> e digite o percentual (ex.: 72,50).","Confira o <b>Percentual de encargo em uso</b> e clique em <b>Salvar configuração</b>. PJ não recebe encargos."]},
+  passos:["<b>☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) → Encargos</b>.","Escolha <b>Usar cálculo padrão</b> (56,79%) ou <b>Usar percentual manual</b> e digite o percentual (ex.: 72,50).","Confira o <b>Percentual de encargo em uso</b> e clique em <b>Salvar configuração</b>. PJ não recebe encargos."]},
  {t:"Mudei as configurações e os custos não mudaram",p:"mudei configuracoes custos nao mudaram nao recalculou esqueci salvar configuracao",
   texto:"Os valores de Alojamento, horas extras e Encargos só entram no cálculo depois de <b>Salvar configuração</b> (o botão azul no rodapé da janela). Ele fecha a janela e recalcula todas as abas."},
  {t:"O que tem na aba Ferramentas das Configurações?",p:"ferramentas configuracoes configurar obra importar salvar json carregar nuvem botoes",tour:"conf_ferr",
@@ -15287,7 +15287,7 @@ var TOURS_B=(function(){
     {aba:10,antes:abreNovaMod,sel:'#em2-distrib-soma',tit:"Confira o Total",
       txt:"Mostra a soma das porcentagens. Com 100% aparece ✅; diferente disso aparece em vermelho \"(precisa somar 100%)\"."},
     {aba:10,antes:abreNovaMod,sel:'#modal-edit-mod button[onclick^="salvarEditMod"]',tit:"Salvar com a distribuição",
-      txt:"O controle só salva se: todas as linhas têm atividade escolhida, nenhuma atividade se repete e a soma é 100%. Cada combinação Função–EAP aparece depois em ☰ Menu → 🧑‍💼 Controlador → ⚙️ Configurações avançadas → H. Extras para receber as horas."}
+      txt:"O controle só salva se: todas as linhas têm atividade escolhida, nenhuma atividade se repete e a soma é 100%. Cada combinação Função–EAP aparece depois em ☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) → Horas extras para receber as horas."}
   ],fim:fechaMod},
 
   // 8 ------------------------------------------------------------------
@@ -15523,7 +15523,7 @@ var ASSIST_B=[
  {t:"Como é calculada a hora extra da mão de obra?",p:"hora extra calculo he formula valor hora 220 adicional",aba:1,
   texto:"Hora extra = <b>horas × (salário ÷ 220) × (1 + adicional%)</b>, somando semana e fim de semana. Só CLT horista. Ex.: salário R$ 3.300 → hora R$ 15; 20 h a 50% = 20 × 15 × 1,5 = R$ 450; 8 h no fim de semana a 100% = 8 × 15 × 2 = R$ 240. Total R$ 690, que ainda recebe encargos e coeficientes."},
  {t:"Onde configuro a hora extra da M.O.I por setor?",p:"configurar hora extra moi setor horas semana fim de semana",aba:1,
-  texto:"Em <b>☰ Menu → 🧑‍💼 Controlador → ⚙️ Configurações avançadas 🔒 → H. Extras</b>, parte M.O.I: cada Área › Setor tem horas e adicional de semana e de fim de semana. Clique em <b>Salvar configuração</b>. Na tabela da M.O.I, as colunas HE Semana e HE Fim de Semana mostram as horas e o % do setor."},
+  texto:"Em <b>☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) 🔒 → Horas extras</b>, parte M.O.I: cada Área › Setor tem horas e adicional de semana e de fim de semana. Clique em <b>Salvar configuração</b>. Na tabela da M.O.I, as colunas HE Semana e HE Fim de Semana mostram as horas e o % do setor."},
  {t:"Como funciona a hora extra da M.O.D por Função–EAP?",p:"hora extra mod funcao eap distribuicao media ponderada atividade",aba:10,tour:"memoriaCalculoHE",
   texto:"Cada combinação <b>Função–atividade</b> recebe, em Configurações → H. Extras, as horas extras de um mês inteiro naquela atividade. A HE da função é a <b>média ponderada</b> pela % da Distribuição de trabalho. Ex.: 50% em atividade sem HE e 50% em atividade com 10 h a 50% → recebe o equivalente a 5 h. Função sem distribuição usa a combinação \"sem distribuição\"."},
  {t:"Como são calculados os encargos?",p:"encargos calculo percentual 56,79 fgts inss base clt",aba:1,
@@ -23719,6 +23719,141 @@ window.abrirEquipMenu=function(idx,ev){
     return oVis.apply(this,arguments);};
   function iniciarTudo(){montar();ligar();}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciarTudo);else iniciarTudo();
+})();
+</script>
+
+<style id="rev137-config-mo-css">
+/* Rev137: Configuracoes (M.O.) - tela unica no meio (70% do controle) */
+#modal-mo .modal.r137-modal{width:70vw;max-width:70vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+#modal-mo .r137-corpo{flex:1;overflow-y:auto;padding:16px 20px;background:#f8fafc}
+#modal-mo .r137-rodape{padding:12px 20px;border-top:1px solid #e2e8f0;display:flex;gap:8px;background:#fff}
+#modal-mo .r137-sec{background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:14px;overflow:hidden}
+#modal-mo .r137-sec-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#fff}
+#modal-mo .r137-sec-h b{font-size:14px;color:#0f172a}
+#modal-mo .r137-sec-h small{font-size:11.5px;color:#64748b;margin-left:auto;text-align:right}
+#modal-mo .r137-ic{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+#modal-mo .r137-sec-b{padding:14px}
+#modal-mo .r137-sec-b>.mb{padding:0!important;display:block!important}
+#modal-mo .r137-sec-b .ibox{display:none}
+#modal-mo .r137-duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#modal-mo .r137-duas>.r137-sec{margin-bottom:14px}
+#modal-mo .r137-fator{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#modal-mo .r137-fator input[type=number]{width:96px;border:2px solid #e2e8f0;border-radius:8px;padding:6px;font-family:monospace;text-align:center;font-size:14px}
+#modal-mo .r137-fator-info{font-size:11.5px;color:#64748b}
+#modal-mo #enc-pct-atual{font-size:16px!important;text-align:right}
+#modal-mo #r137-enc label{padding:10px!important}
+#modal-mo .r137-grp{border:1px solid #e2e8f0;border-radius:8px;margin:8px 0;background:#fff}
+#modal-mo .r137-grp-h{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:12.5px;font-weight:800;color:#1e3a5f;user-select:none}
+#modal-mo .r137-grp-h:hover{background:#f8fafc}
+#modal-mo .r137-grp-h .r137-seta{transition:transform .15s;color:#64748b;font-size:11px}
+#modal-mo .r137-grp.on .r137-grp-h .r137-seta{transform:rotate(90deg)}
+#modal-mo .r137-grp-h .r137-qtd{margin-left:auto;font-weight:600;font-size:11px;color:#64748b}
+#modal-mo .r137-grp-b{display:none;padding:0 12px 10px}
+#modal-mo .r137-grp.on .r137-grp-b{display:block}
+@media (max-width:900px){#modal-mo .modal.r137-modal{width:96vw;max-width:96vw}#modal-mo .r137-duas{grid-template-columns:1fr}#modal-mo #et0 .g2{grid-template-columns:1fr!important}}
+</style>
+<div class="modal-bg" id="modal-mo">
+  <div class="modal r137-modal" role="dialog" aria-labelledby="r137-tit">
+    <div class="mh"><h3 id="r137-tit">&#128119; Configura&ccedil;&otilde;es (M.O.)</h3><button class="mc" onclick="fecharConfigMO()" aria-label="Fechar">X</button></div>
+    <div class="r137-corpo">
+      <div class="r137-sec"><div class="r137-sec-h"><span class="r137-ic" style="background:#ffedd5">&#127968;</span><b>Alojamento</b><small>Custo por colaborador alojado (CLT ou PJ, MOD ou MOI)</small></div><div class="r137-sec-b" id="r137-aloj"></div></div>
+      <div class="r137-duas">
+        <div class="r137-sec"><div class="r137-sec-h"><span class="r137-ic" style="background:#dbeafe">&#128202;</span><b>Encargos</b><small>Sobre o sal&aacute;rio CLT (n&atilde;o se aplica a PJ)</small></div><div class="r137-sec-b" id="r137-enc"></div></div>
+        <div class="r137-sec"><div class="r137-sec-h"><span class="r137-ic" style="background:#ede9fe">&#10006;</span><b>Fator de coeficiente</b><small>Interno: n&atilde;o aparece em outras telas</small></div>
+          <div class="r137-sec-b">
+            <div class="r137-fator"><input type="number" id="r137-fator" step="0.01" min="1" max="3" oninput="r137FatorMudou(this.value,'n')"><input type="range" id="r137-fator-r" min="1" max="3" step="0.001" style="flex:1" oninput="r137FatorMudou(this.value,'r')"></div>
+            <div class="r137-fator-info" id="r137-fator-info">neutro</div>
+          </div>
+        </div>
+      </div>
+      <div class="r137-sec"><div class="r137-sec-h"><span class="r137-ic" style="background:#dcfce7">&#9200;</span><b>Horas extras</b><small>Separado para MOD e MOI. Aplicado somente sobre CLT</small></div><div class="r137-sec-b" id="r137-he"></div></div>
+    </div>
+    <div class="r137-rodape">
+      <button class="btn b-outline" style="flex:1" onclick="fecharConfigMO()">Cancelar</button>
+      <button class="btn b-blue" style="flex:1" onclick="salvarConfigMO()">&#128190; Salvar configura&ccedil;&atilde;o</button>
+    </div>
+  </div>
+</div>
+<script id="rev137-config-mo-js">
+/* Rev137: Configuracoes (M.O.) - as 4 abas de mao de obra (Alojamento, H. Extras, Coeficientes, Encargos)
+   saem das Configuracoes avancadas e ficam numa tela unica. Um so fator de coeficiente (o produto dos
+   fatores antigos, para o custo nao mudar) e o MOD - HE recolhido por funcao. */
+(function(){
+  var abertos={};            // funcoes do MOD - HE abertas (fica igual ao redesenhar)
+  function moverAbas(){
+    var pares=[["et0","r137-aloj"],["et3","r137-enc"],["et1","r137-he"]];
+    pares.forEach(function(p){var el=document.getElementById(p[0]),dest=document.getElementById(p[1]);if(el&&dest&&el.parentNode!==dest)dest.appendChild(el);});
+    var et2=document.getElementById("et2");if(et2)et2.setAttribute("data-r137","coef-oculto");
+    /* abas antigas somem das Configuracoes avancadas (Ferramentas e Atalhos ficam) */
+    var tabs=document.querySelectorAll("#modal-eng .mtabs .mtab");
+    for(var i=0;i<4&&i<tabs.length;i++){tabs[i].style.display="none";tabs[i].classList.remove("on");}
+    var e4=document.getElementById("et4"),e5=document.getElementById("et5");
+    if(e4&&e5&&e4.style.display==="none"&&e5.style.display==="none"){e4.style.display="block";if(tabs[4])tabs[4].classList.add("on");}
+  }
+  function fatorAtual(){try{return getFM();}catch(e){return 1;}}
+  function mostrarFator(v){
+    var n=document.getElementById("r137-fator"),r=document.getElementById("r137-fator-r"),inf=document.getElementById("r137-fator-info");
+    var max=Math.max(3,Math.ceil(v*10)/10);n.max=max;r.max=max;
+    if(document.activeElement!==n)n.value=(+v).toFixed(2);
+    if(document.activeElement!==r)r.value=v;
+    inf.textContent=v>1?"+"+((v-1)*100).toFixed(1)+"% sobre o custo unitário":"neutro (1,00)";
+  }
+  window.r137FatorMudou=function(v){var n=parseFloat(v);if(isNaN(n))return;if(n<1)n=1;window.__r137Fator=n;mostrarFator(n);};
+  /* MOD - HE: cada funcao fica fechada (so o nome); ao clicar abre as opcoes de horas e % */
+  function recolherModHE(){
+    var box=document.getElementById("he-rows");if(!box)return;
+    var quadro=[].slice.call(box.children).find(function(d){return /MOD\s*[—-]\s*HE por Fun/.test(d.textContent);});
+    if(!quadro)return;
+    var corpo=quadro.children[1];if(!corpo)return;
+    [].slice.call(corpo.children).forEach(function(g){
+      if(g.classList.contains("r137-grp"))return;
+      var nomeEl=g.firstElementChild;if(!nomeEl||g.children.length<2)return;
+      var nome=nomeEl.textContent.trim(),combos=[].slice.call(g.children,1);
+      var grp=document.createElement("div");grp.className="r137-grp"+(abertos[nome]?" on":"");
+      var hd=document.createElement("div");hd.className="r137-grp-h";hd.setAttribute("role","button");hd.tabIndex=0;
+      hd.innerHTML="<span class='r137-seta'>&#9654;</span>";hd.appendChild(document.createTextNode(nome));
+      var q=document.createElement("span");q.className="r137-qtd";q.textContent=combos.length+(combos.length===1?" atividade":" atividades");hd.appendChild(q);
+      var bd=document.createElement("div");bd.className="r137-grp-b";combos.forEach(function(c){bd.appendChild(c);});
+      function alternar(){grp.classList.toggle("on");abertos[nome]=grp.classList.contains("on");}
+      hd.onclick=alternar;hd.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();alternar();}};
+      grp.appendChild(hd);grp.appendChild(bd);
+      g.parentNode.replaceChild(grp,g);
+    });
+  }
+  var oBuildHE=window.buildHERows;
+  if(typeof oBuildHE==="function")window.buildHERows=function(){var r=oBuildHE.apply(this,arguments);try{recolherModHE();}catch(e){}return r;};
+  try{buildHERows=window.buildHERows;}catch(e){}
+  window.abrirConfigMO=function(){
+    if(typeof engDesbloqueado!=="undefined"&&!engDesbloqueado){return window.pedirSenhaEngPara(function(){window.abrirConfigMO();});}
+    moverAbas();
+    try{buildEngPainel();}catch(e){if(window.console)console.warn("Configurações (M.O.):",e);}
+    ["et0","et1","et3"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display="block";});
+    window.__r137Fator=null;mostrarFator(fatorAtual());
+    document.getElementById("modal-mo").classList.add("on");
+  };
+  window.fecharConfigMO=function(){document.getElementById("modal-mo").classList.remove("on");};
+  window.salvarConfigMO=function(){
+    var f=window.__r137Fator;
+    if(f!=null&&Math.abs(f-fatorAtual())>1e-9){
+      var ks=Object.keys(S.mult||{});
+      ks.forEach(function(k,i){var m=S.mult[k];if(i===0){m.val=f;if(m.max<f)m.max=Math.max(3,f);m.label="Fator de coeficiente";}else m.val=1;});
+    }
+    window.fecharConfigMO();
+    salvarEng();   /* grava alojamento, horas extras e encargos e recalcula, como antes */
+  };
+  /* Configuracoes avancadas abre direto em Ferramentas */
+  function ligarEng(){
+    var oAbrir=window.abrirEng;
+    if(typeof oAbrir!=="function"||oAbrir.__r137)return;
+    var novo=function(){var r=oAbrir.apply(this,arguments);Promise.resolve(r).then(function(){moverAbas();var aberto=document.getElementById("eng-main");if(aberto&&aberto.style.display!=="none")setETab(4);});return r;};
+    novo.__r137=true;window.abrirEng=novo;
+  }
+  var oSetETab=window.setETab;
+  if(typeof oSetETab==="function")window.setETab=function(i){if(i<4&&document.getElementById("eng-main")&&document.getElementById("modal-eng").classList.contains("on")&&document.getElementById("et0")&&document.getElementById("et0").closest("#modal-mo"))i=4;return oSetETab.call(this,i);};
+  try{setETab=window.setETab;}catch(e){}
+  function iniciar(){moverAbas();ligarEng();setTimeout(ligarEng,1500);}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("modal-mo").classList.contains("on"))window.fecharConfigMO();});
 })();
 </script>
 </body>
