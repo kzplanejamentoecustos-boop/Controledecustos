@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev137</title>
+<title>Controle de Custos de Obra — Rev138</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev137 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev138 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -23856,5 +23856,173 @@ window.abrirEquipMenu=function(idx,ev){
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("modal-mo").classList.contains("on"))window.fecharConfigMO();});
 })();
 </script>
+<script id="rev138-assistente-js">
+// Rev138: Assistente e Modo Ajuda atualizados com o que entrou da Rev101 a Rev137 (colunas de saldo, composicao no Razao,
+// rateio da hora extra, relatorio, Travar Real na RAO, Coletor com Previsto/Desvio, contratos da Medicao, mao de obra no
+// Custo Indireto, Item EAP, tela de entrada pelo Portal KZ, Configuracoes (M.O.)) e respostas antigas corrigidas.
+// So conteudo (perguntas/respostas e apresentacoes dos botoes). Para remover: apague este bloco.
+(function(){
+  if(typeof ASSIST_TAREFAS==="undefined")return;
+  var CFG="fecharControlesMenu();abrirConfigMO()",CFG_TXT="Abrir Configurações (M.O.)";
+  var ATL="abrirEng();setETab(5)",ATL_TXT="Abrir Atalhos";
+
+  // ---------- 1) respostas antigas que ficaram erradas (procuradas pelo titulo) ----------
+  var COLETOR="<b>Coletor Total</b> (botão <b>+</b> de cada item)";
+  var FIX={
+   "Novidades: o que mudou nas últimas versões":{t:"Novidades anteriores (Rev81 a Rev99)",
+     trocaPasso:[/<b>Tela de entrada<\/b>.*$/,"<b>Razão e mão de obra</b>: classificações guardadas e Real da M.O.D e M.O.I pelo Razão."]},
+   "Real da mão de obra (M.O.D e M.O.I) pelo Razão":{texto:"Coletor Total, Dashboard, DRE, Curva ABC e a exportação usam o real até o Razão e a projeção depois."},
+   "Entrar no controle (tela de entrada e Portal KZ)":{passos:[
+     "Na tela inicial, clique em <b>Base de dados</b> e escolha <b>Base na nuvem</b> (última versão salva da obra) ou <b>Arquivo JSON</b> (arquivo do computador).",
+     "Clique em <b>Entrar com o login do Portal KZ</b>. Se ainda não estiver conectado, digite o mesmo e-mail e senha do Portal.",
+     "Na janela <b>Como você vai acessar?</b>, escolha <b>Visualizador</b> (só leitura), <b>Controlador</b> (edição completa) ou <b>Administrador</b> (gerenciar acessos). Perfis que o seu papel no Portal não libera ficam apagados.",
+     "Embaixo da tela ficam os links <b>Privacidade</b> e <b>Termos de Uso</b>."],
+     texto:"Desde a Rev131 só se entra pelo login do Portal KZ. Saíram da tela de entrada: Começar do zero, Iniciar controle (projeto novo), Tutorial e o seletor de perfil. As senhas antigas do controle não liberam mais a entrada."},
+   "Abrir uma versão da nuvem ou um arquivo JSON":{passos:["Na tela inicial, clique em <b>Base de dados</b>.","Escolha <b>Base na nuvem</b> (lista as versões salvas) ou <b>Arquivo JSON</b> (arquivo do computador).","Aguarde a animação de carregamento terminar: o botão Base de dados mostra a base carregada.","Depois clique em <b>Entrar com o login do Portal KZ</b> e escolha o acesso."]},
+   "Salvar o Previsto (Replan) e comparar com o Real":{aba:8,passos:["Para salvar: <b>☰ Menu → 🧑‍💼 Controlador → Configurações avançadas → ⚡ Atalhos → Salvar Previsto a partir do Real</b>.","Para comparar: abra o <b>Coletor Total</b> e clique em <b>Ver Previsto Salvo</b> (ou escolha o Replan na coluna Replan).","Clique no <b>+</b> de um item para ver PREVISTO, REAL e DESVIO; em <b>Ocultar/Reexibir</b> ligue <b>Previstos/Desvios</b>, <b>Meses</b> ou <b>Só itens com desvio</b>."]},
+   "Configurar horas extras, encargos, alojamento e coeficientes":{t:"Configurar alojamento, encargos, fator de coeficiente e horas extras (Configurações M.O.)",abrir:CFG,abrirTxt:CFG_TXT,passos:["Abra <b>☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) 🔒</b>.","Tudo fica numa tela só: <b>Alojamento</b>, <b>Encargos</b>, <b>Fator de coeficiente</b> e <b>Horas extras</b> (na M.O.D, cada função abre as horas e o % ao clicar no ▶).","Clique em <b>Salvar configuração</b>; os custos são recalculados."],
+     texto:"Desde a Rev137 as Configurações avançadas ficam só com <b>Ferramentas</b> e <b>Atalhos</b>."},
+   "Como funciona o controle (visão geral)":{trocaPasso:[/<b>Previsto x Real:<\/b>.*$/,"<b>Previsto x Real:</b> o Previsto (atual ou um Replan) é comparado com o Real no "+COLETOR+", por item da EAP."]},
+   "Para que serve cada aba":{trocaPasso:[[/, Prev x Real,/," com Previsto x Real pelo botão +,"],[/<b>⚙️ Configurações avançadas:<\/b>.*$/,"<b>🧑‍💼 Controlador:</b> Configurações avançadas (Ferramentas e Atalhos), Configurações (M.O.) (alojamento, encargos, fator de coeficiente e horas extras), Alertas, Privacidade e Termos e Sair/Trocar."]]},
+   "O que é Replan (Previsto salvo)":{texto:"<b>Replan</b> é uma foto do Previsto guardada com nome e data. Serve para comparar a obra com um planejamento anterior no <b>Coletor Total → Ver Previsto Salvo</b> ou na coluna <b>Replan</b>. Para criar: ☰ Menu → Controlador → Configurações avançadas → ⚡ Atalhos → Salvar Previsto a partir do Real."},
+   "O que é a EAP":{texto:"<b>EAP</b> (Estrutura Analítica do Projeto) é a lista de itens da obra organizada em níveis (ex.: 1.1.1.4). Os custos são ligados a um <b>Item EAP</b> final para somar no Coletor Total e na DRE. Itens de soma (que têm filhos) não recebem custo. A Receita tem uma EAP própria (de venda)."},
+   "O que é o Prev x Real":{aba:8,p:"prev x real previsto real onde ficou saiu menu sumiu aba comparar",texto:"Era a aba que comparava o <b>Previsto</b> com o <b>Real</b> por item da EAP. Desde a Rev121 ela saiu do menu e a comparação fica no <b>Coletor Total</b>: o <b>+</b> de cada item abre um painel com PREVISTO, REAL e DESVIO (R$ e % de cada mês). Quem abrir o Prev x Real cai no Coletor."},
+   "Como entro no controle?":{passos:["Clique em <b>Base de dados</b> e escolha <b>Base na nuvem</b> ou <b>Arquivo JSON</b>.","Clique em <b>Entrar com o login do Portal KZ</b> (mesmo e-mail e senha do Portal).","Em <b>Como você vai acessar?</b> escolha <b>Visualizador</b>, <b>Controlador</b> ou <b>Administrador</b>, conforme o seu papel no Portal."],texto:"Na tela inicial: <b>1.</b> abra a base da obra e <b>2.</b> entre com o login do Portal KZ."},
+   "Como entro como Controlador para editar?":{passos:["Abra a base da obra em <b>Base de dados</b>.","Clique em <b>Entrar com o login do Portal KZ</b>.","Na janela <b>Como você vai acessar?</b>, clique em <b>Controlador</b> (edição completa). Ele só fica ativo se o seu papel no Portal KZ liberar a edição."]},
+   "O que só o Administrador pode fazer?":{texto:"O Administrador cria e remove acessos, configura a nuvem, consulta o histórico de ações e renomeia ou exclui versões da nuvem (✎). Ele também é o único que <b>abre o cadeado</b> e <b>exclui</b> uma coluna de saldo, <b>trava o Real na RAO</b> (e volta ou exclui travas) e usa <b>Corrigir previsto guardado</b>. Nessas ações o controle pede a senha do Administrador (3 tentativas); quem é Administrador no Portal KZ só confirma."},
+   "O que é a senha mestre?":{texto:"É a senha do <b>Administrador</b>. Hoje ela é pedida para abrir o cadeado ou excluir uma coluna de saldo, travar o Real na RAO e mexer nas travas, e no ✎ das versões da nuvem (3 tentativas). Quem é Administrador no Portal KZ só confirma. Ela fica gravada no próprio controle e <b>não pode ser trocada</b> pelas telas. Para entrar no controle não se usa mais senha do controle: a entrada é pelo login do Portal KZ."},
+   "Aparece \"Importe um arquivo JSON antes de continuar\"":{p:"importe json antes continuar abra base dados antes entrar aviso",texto:"O controle só entra com uma obra aberta. Clique em <b>Base de dados</b>, escolha <b>Base na nuvem</b> ou <b>Arquivo JSON</b> e só depois clique em <b>Entrar com o login do Portal KZ</b>. A mensagem atual é \"Abra a base da obra em Base de dados antes de entrar\"."},
+   "O que é \"Começar do zero\"?":{aj:"",texto:"Era o link que entrava como Controlador sem importar arquivo. Ele saiu da tela de entrada na Rev131: hoje só se entra abrindo a base em <b>Base de dados</b> e clicando em <b>Entrar com o login do Portal KZ</b>."},
+   "Para que serve o aviso de privacidade ao entrar?":{texto:"O <b>Aviso de Privacidade</b> e os <b>Termos de Uso</b> explicam como os dados são tratados. Ficam nos links embaixo da tela de entrada e em <b>☰ Menu → Controlador → Privacidade e Termos</b>. Quando o controle pede o aceite, marque <b>Li e estou de acordo</b> para acender o botão <b>Concordo e continuar</b>."},
+   "Como abro uma versão salva na nuvem?":{passos:["Na tela inicial, clique em <b>Base de dados → Base na nuvem</b>.","Na lista, procure o bloco <b>📁 Projeto</b> da sua obra (as versões mais novas ficam em cima).","Clique em <b>Carregar</b> na versão desejada e confirme.","Aguarde a animação; os anexos são baixados em seguida. Depois clique em <b>Entrar com o login do Portal KZ</b> e escolha o acesso."]},
+   "Como abro as Configurações?":{passos:["<b>Configurações avançadas</b> (Ferramentas e ⚡ Atalhos): <b>☰ Menu → 🧑‍💼 Controlador → Configurações avançadas</b>.","<b>Configurações (M.O.)</b> (Alojamento, Encargos, Fator de coeficiente e Horas extras): <b>☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) 🔒</b>.","Se pedir, digite a <b>senha de acesso</b>. Quem entrou como Controlador já está liberado."]},
+   "Como ajusto os coeficientes?":{abrir:CFG,abrirTxt:CFG_TXT,texto:"Em <b>☰ Menu → Controlador → Configurações (M.O.)</b>, no quadro <b>Fator de coeficiente</b>, digite o fator (de 1,00 a 3,00) ou arraste a barra. Desde a Rev137 existe um <b>único fator</b>, que é o produto dos antigos A, B, C e D. Ele é interno: não aparece em outras telas. Clique em <b>Salvar configuração</b> para recalcular."},
+   "O que são os coeficientes (Fator A, B, C e D)?":{t:"O que é o Fator de coeficiente (antigos Fatores A, B, C e D)?",texto:"Desde a Rev137 os Fatores A, B, C e D viraram um <b>único Fator de coeficiente</b> (o produto deles), em Configurações (M.O.). Ele multiplica salário, adicionais, HE e encargos. Moradia, alimentação e VA/VR <b>não</b> são multiplicados. Com 1,00 não muda nada."},
+   "Como é calculado o custo unitário de um colaborador ou função?":{trocaPasso:[/× FM \(A×B×C×D\)/,"× Fator de coeficiente (Configurações M.O.)"]},
+   "Por que o custo da mão de obra mudou sem eu mexer no cadastro?":{trocaPasso:[/^Alguém alterou.*$/,"Alguém alterou Alojamento, Encargos, Fator de coeficiente ou Horas extras em <b>Configurações (M.O.)</b> (valem após <b>Salvar configuração</b>)."]},
+   "O que é a Classificação EAP da aba M.O.I / M.O.D?":{texto:"O botão <b>🏷 Classificação EAP</b> no topo da aba diz em qual item da EAP o custo da aba inteira (Real e Previsto) entra no <b>Coletor Total</b>. Vermelho = Não classificada (ou código que não existe na EAP). Itens de soma (com filhos) não podem ser escolhidos."},
+   "Onde o custo da mão de obra aparece no resto do controle?":{texto:"Nos totais das abas, no <b>Resumo M.O.</b>, no <b>Coletor Total</b> (pelo item escolhido na Classificação EAP da aba, com Previsto e Desvio no +), na <b>DRE</b>, no <b>Dashboard</b> e na <b>Curva ABC</b>. O efetivo também alimenta as linhas automáticas do Custo Indireto (alimentação, exames, EPI...) e as linhas com mão de obra vinculada (ex.: veículos)."},
+   "O que é a linha PREVISTO?":{texto:"Cada item tem duas linhas: a <b>Real</b> (branca, a que soma no Coletor Total) e a <b>PREVISTO</b> (amarela), com Valor Unitário e quantidades próprios. O Previsto serve para comparar no <b>Coletor Total</b> (botão + do item)."},
+   "O que é a coluna Replan do Coletor Total?":{texto:"Mostra o previsto de cada item segundo o Replan escolhido no cabeçalho: um previsto registrado (nome e data) ou <b>Replan atual (ao vivo)</b>. Passe o mouse no valor para ver Replan, Real e a diferença. A escolha é independente do botão <b>Ver Previsto Salvo</b>, que muda as linhas PREVISTO e DESVIO do +."},
+   "Como vejo a descrição completa de um item da EAP?":{texto:"No Coletor Total, clique na <b>descrição</b> do item: abre a janela <b>Descrição completa</b> com o código e o texto inteiro."},
+   "Como é calculado o desvio no Prev x Real?":{t:"Como é calculado o desvio (Previsto x Real) no Coletor Total?",aba:8,texto:"<b>Desvio = Previsto − Real</b>. <b>Desvio % = Desvio ÷ Previsto × 100.</b> O Previsto vem das linhas PREVISTO das abas de custo (ou do Replan escolhido em Ver Previsto Salvo). No Coletor Total o desvio aparece no painel do + de cada item (total e mês a mês, em R$ e %) e no rodapé <b>TOTAL DESVIO</b>."},
+   "Como interpretar as cores do desvio?":{aba:8},
+   "Como volto ao Previsto Atual depois de ver um Replan?":{aba:8,texto:"Clique em <b>Voltar ao Previsto Atual</b> na faixa azul “Visualizando o previsto salvo…” ou abra <b>Ver Previsto Salvo</b> (no Coletor Total) e escolha <b>Previsto Atual (ao vivo)</b>. A consulta de um Replan não altera nenhum dado."},
+   "Como mostro só os itens com desvio num período?":{t:"Como mostro só os itens com desvio?",aba:8,aj:"",passos:["No <b>Coletor Total</b>, abra <b>Ocultar/Reexibir</b> e ligue <b>Só itens com desvio</b>: ficam só os itens em que o Real difere do Previsto, já abertos.","Para tirar o filtro, desligue a mesma chave."],texto:"O filtro do Coletor Total não tem escolha de período (o filtro por período era da antiga aba Prev x Real)."},
+   "O filtro de período muda o Total do Prev x Real?":{t:"O filtro de período ainda existe? (antigo Prev x Real)",aba:8,texto:"Não. O filtro por período era da aba Prev x Real, que saiu do menu na Rev121. No Coletor Total, <b>Só itens com desvio</b> não escolhe período, e <b>Meses</b> (em Ocultar/Reexibir) mostra ou esconde as colunas de mês."},
+   "Quais itens aparecem no filtro de desvio?":{aba:8,texto:"Os itens em que o Real difere do Previsto. Eles já aparecem abertos, com o painel PREVISTO, REAL e DESVIO."},
+   "Como vejo o Previsto e o Desvio de um item no Prev x Real?":{t:"Como vejo o Previsto e o Desvio de um item no Coletor Total?",aba:8,aj:"",texto:"Clique no <b>+</b> antes do código do item: abre um painel com cabeçalho azul (item, desvio total e %) e as linhas PREVISTO, REAL e DESVIO, com o desvio de cada mês em R$ e %. Para todos de uma vez, ligue <b>Previstos/Desvios</b> em Ocultar/Reexibir."},
+   "Por que não consigo editar no Prev x Real?":{t:"Por que não consigo editar as linhas PREVISTO e DESVIO do Coletor?",texto:"As linhas PREVISTO e DESVIO do Coletor Total são só consulta. O Previsto vem das linhas PREVISTO das abas de custo (ou de um Replan). A aba Prev x Real saiu do menu na Rev121: quem a abre cai no Coletor Total."},
+   "O que acontece quando salvo o Previsto a partir do Real?":{aba:8,texto:"Em uma única ação o controle: 1) copia o <b>Real</b> (quantidades e custo/valor unitário) para o <b>Previsto</b> de todas as linhas de M.O.D, M.O.I, Custo Indireto, Serviço, Material e Equipamento; 2) <b>trava</b> todos os previstos; 3) guarda uma cópia com o nome informado, que aparece na coluna Replan e no Ver Previsto Salvo do Coletor Total."},
+   "Como renomeio ou excluo um Replan?":{aba:8}
+  };
+  var achou=0;
+  ASSIST_TAREFAS.forEach(function(x){
+    var f=FIX[x.t];if(!f)return;achou++;
+    if(f.trocaPasso&&x.passos){var lst=f.trocaPasso[0] instanceof RegExp?[f.trocaPasso]:f.trocaPasso;
+      x.passos=x.passos.map(function(p){lst.forEach(function(tr){p=p.replace(tr[0],tr[1]);});return p;});}
+    ["t","p","aba","aj","abrir","abrirTxt","passos","texto"].forEach(function(k){if(k in f)x[k]=f[k];});
+    if(f.aj==="")delete x.aj;
+  });
+
+  // ---------- 2) perguntas novas (Rev101 a Rev137) ----------
+  var NOVAS=[
+   {t:"Novidades: o que mudou nas últimas versões",p:"novidades novo nova atualizacao atualizou versao revisao rev mudou mudanca recente lancamento dezembro",
+    passos:["<b>Entrada</b>: botão <b>Base de dados</b> (nuvem ou JSON) e <b>Entrar com o login do Portal KZ</b>; o controle recarrega sozinho quando sai revisão nova.",
+     "<b>Colunas de saldo</b>: renomear, cadeado em botão (só o Administrador abre), colunas anteriores congeladas e mês fechado, coluna nova herda o contrato, Ocultar/Reexibir por coluna.",
+     "<b>Razão</b>: composição <b>por item</b> ou <b>pelo total</b>, rateio M.O.D / M.O.I da hora extra, mais rápido (mostra as NFs aos poucos).",
+     "<b>Coletor Total</b>: botão <b>+</b> com PREVISTO, REAL e DESVIO (a aba Prev x Real saiu do menu), <b>Travar Real na RAO</b> e barra do Saldo pela conta escolhida.",
+     "<b>Exportar</b>: relatório com painel executivo e gráficos e a opção <b>Comparar o Real com</b> Previsto, Orçado ou RAO.",
+     "<b>Linhas de custo</b>: lista de Item EAP com busca (só itens finais), mão de obra vinculada no Custo Indireto, contratos do Controle de Medição e, na engrenagem da linha, Redistribuir pelo cronograma e Contratos da Medição.",
+     "<b>Mão de obra</b>: adicional de transferência na M.O.D, Curva ABC com o Real da M.O. e <b>Configurações (M.O.)</b> numa tela só, com um único Fator de coeficiente."]},
+   {t:"Entrar no controle pelo login do Portal KZ",p:"entrar entrada login portal kz acessar base dados nuvem json perfil visualizador controlador administrador como voce vai acessar",
+    passos:["Clique em <b>Base de dados</b> e escolha <b>Base na nuvem</b> ou <b>Arquivo JSON</b>.","Clique em <b>Entrar com o login do Portal KZ</b> (mesmo e-mail e senha do Portal).","Em <b>Como você vai acessar?</b> escolha <b>Visualizador</b>, <b>Controlador</b> ou <b>Administrador</b>. Os perfis que o seu papel no Portal não libera ficam apagados."],
+    texto:"Se tentar entrar sem abrir a base, aparece o aviso \"Abra a base da obra em Base de dados antes de entrar\". Se o seu acesso no Portal não libera o controle, fale com o gestor da obra."},
+   {t:"O controle recarregou sozinho ao abrir",p:"recarregou sozinho atualizou recarregar revisao nova versao cache abriu de novo",
+    texto:"Ao abrir, o controle confere a revisão publicada. Se houver uma mais nova e você ainda estiver na tela de entrada sem base carregada, ele recarrega uma vez (mantendo o <b>?obra=</b> do link). Nada é perdido."},
+   {t:"Configurações (M.O.): alojamento, encargos, fator de coeficiente e horas extras",p:"configuracoes mo mao obra alojamento encargos fator coeficiente horas extras he tela unica",abrir:CFG,abrirTxt:CFG_TXT,aj:"abrirConfigMO",
+    passos:["Abra <b>☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) 🔒</b>.","<b>Alojamento</b>: alimentação do alojado (valor diário × dias), moradia e VA/VR.","<b>Encargos</b>: cálculo padrão (56,79%) ou percentual manual.","<b>Fator de coeficiente</b>: um único fator de 1,00 a 3,00 (interno).","<b>Horas extras</b>: na M.O.D por função (clique no ▶ para abrir as horas e o %) e na M.O.I por setor.","Clique em <b>Salvar configuração</b>."]},
+   {t:"Cadeado da coluna de saldo (congelar o A distribuir)",p:"cadeado coluna saldo travar congelar a distribuir abrir fechar administrador senha",aba:12,aj:"saldoColCadeado",
+    passos:["O cadeado fica na barra da coluna de saldo, depois da lixeira.","<b>Aberto</b>: o A distribuir muda com a redistribuição.","<b>Fechado</b>: Qtd Total, Valor Total e A distribuir ficam congelados com os valores de agora; Colar novamente e Atualizar somem.","Fechar é livre. <b>Abrir</b> um cadeado fechado pede a senha do Administrador (3 tentativas; Administrador do Portal KZ só confirma)."],
+    texto:"Cadeado fechado à mão não abre sozinho ao colar outra coluna. Tudo fica no histórico."},
+   {t:"Por que a coluna de saldo anterior ficou congelada ou com A distribuir zerado?",p:"coluna saldo anterior congelada zerada mes fechado a distribuir zerado saldo segue coluna posterior",aba:12,
+    passos:["Quando uma coluna de vigência <b>posterior</b> é colada, as colunas anteriores ficam <b>congeladas</b> e viram <b>mês fechado</b>: o A distribuir delas fica zerado.","O saldo segue na coluna posterior, que <b>herda</b> o contrato (Qtd Total e Valor Total) da coluna anterior.","Colar de novo uma coluna zera o congelamento dela. Se a última coluna colada for excluída, a anterior volta a calcular ao vivo."]},
+   {t:"Renomear, ocultar ou excluir uma coluna de saldo",p:"renomear nome coluna saldo ocultar reexibir esconder excluir apagar coluna",aba:12,aj:"saldoColRenomear",
+    passos:["<b>Renomear</b>: botão de renomear na barra da coluna. Muda só o nome; o mês de vigência e os valores colados continuam iguais.","<b>Ocultar/Reexibir</b>: cada coluna de saldo tem a sua chave.","<b>Excluir</b>: lixeira da coluna. Pede a senha do Administrador."]},
+   {t:"Colar saldo: o que é travado e como corrigir o previsto guardado",p:"colar saldo trava previsto todos meses contar duas vezes redistribuido corrigir previsto guardado batimetria",aba:12,aj:"saldoColCorrigirGuardado",
+    passos:["<b>Colar saldo</b> trava o previsto de todos os meses. Nos meses que já viraram Real do Razão, entra o previsto digitado antes, para o A distribuir mostrar o desvio do real.","Ao redistribuir, o previsto guardado dos meses reais passa a ser o que foi gasto no mês, para o saldo não contar duas vezes (Desfazer restaura).","<b>Corrigir previsto guardado</b> (botão na janela Redistribuir pelo cronograma; só o Administrador) corrige bases antigas pelos meses que já eram reais na última redistribuição.","Passe o mouse na Qtd Total da coluna de saldo para ver a conta mês a mês."]},
+   {t:"Composição no Razão: classificar por item ou pelo total",p:"composicao razao classificar por item pelo total nf desconsiderada modo itens compilar",aba:24,
+    passos:["Ao compilar uma composição, escolha se as NFs vão <b>Por item</b> (cada item recebe o real e a composição soma) ou <b>Pelo total</b> (as NFs vão na linha da composição).","A lista de classificação do Razão mostra só o lado que vale. O selo do modo aparece ao lado do nome da composição.","Para mudar depois: engrenagem da composição. O controle avisa quantas NFs ficam desconsideradas e quantas voltam a contar (fica no histórico).","NFs no lado que não vale saem do custo e aparecem em alerta no Razão."]},
+   {t:"Rateio M.O.D / M.O.I da hora extra no Razão",p:"rateio hora extra mod moi razao folha sem cargo dividir valor",aba:24,
+    passos:["No Razão, classifique o lançamento de folha sem cargo (ex.: MÃO DE OBRA | - | HORA EXTRA) como <b>Mão de obra – Rateio M.O.D / M.O.I (hora extra)</b>.","<b>Automático</b> (campo vazio): divide pela proporção da hora extra calculada de M.O.D e M.O.I no mês.","<b>Informado</b>: digite o valor (R$) da M.O.D ou da M.O.I; o outro é a diferença até o total."],
+    texto:"O rateio fica salvo no JSON e na nuvem e é mantido ao reimportar o Razão."},
+   {t:"O Razão mostra só parte das NFs?",p:"razao mostra parte nfs 300 mostrar mais lento rapido rolagem",aba:24,
+    texto:"Para ficar rápido, o Razão desenha as primeiras 300 NFs e mais 300 a cada vez que a rolagem chega perto do fim (ou no botão <b>Mostrar mais</b>). Filtros, contador, classificação, Classificar automaticamente, Ctrl+C/Ctrl+V e Enter valem para todas as NFs da lista filtrada."},
+   {t:"Ver Previsto e Desvio no Coletor Total",p:"previsto desvio coletor total mais item painel previsto real desvio mes ver previsto salvo so itens com desvio",aba:8,
+    passos:["No <b>Coletor Total</b>, clique no <b>+</b> do item: abre um painel com PREVISTO, REAL e DESVIO, com o desvio de cada mês em R$ e %.","Em <b>Ocultar/Reexibir</b>: <b>Previstos/Desvios</b> (abre todos), <b>Meses</b> e <b>Só itens com desvio</b>.","<b>Ver Previsto Salvo</b>: compara com um Replan em vez do previsto atual.","A faixa no topo mostra Previsto, Desvio e Desvio %; o rodapé mostra TOTAL PREVISTO e TOTAL DESVIO."]},
+   {t:"Travar o Real na RAO do Coletor Total",p:"travar real rao coletor total bloquear coluna rao trava em uso administrador",abrir:ATL,abrirTxt:ATL_TXT,aj:"travarRealNaRao",
+    passos:["Abra <b>☰ Menu → 🧑‍💼 Controlador → Configurações avançadas → ⚡ Atalhos</b>, cartão <b>Travar Real na RAO</b>.","Dê um nome à trava e clique em <b>Travar Real na RAO</b>: o Real de cada item da EAP é copiado para a RAO e a coluna RAO fica bloqueada.","Na lista de travas: usar uma trava anterior, renomear ou excluir. A trava ativa tem o selo <b>EM USO</b>; excluir a trava em uso libera a RAO para digitar."],
+    texto:"Só o Administrador trava, volta para uma trava anterior ou exclui (senha do Administrador; Administrador do Portal KZ só confirma). As travas vão no JSON e na nuvem e ficam no histórico."},
+   {t:"O que mostra a barra do Saldo no Coletor Total?",p:"barra saldo coletor conta escolhida consumo base vermelha",aba:8,aj:"saldoFormulaAbrir",
+    texto:"A barra mostra o consumo (colunas que subtraem) sobre a base (colunas que somam) da conta escolhida em <b>Escolher conta</b>. Ex.: Real / RAO ou (Real + Saldo a Contratar) / RAO. Fica vermelha quando o Saldo é negativo; passe o mouse para ver a conta e a porcentagem."},
+   {t:"Exportar relatório de custos em PDF, Word ou PowerPoint",p:"exportar relatorio pdf word powerpoint pptx apresentacao custos gerencial painel executivo comparar real previsto orcado rao",abrir:"abrirEng();setETab(5)",abrirTxt:ATL_TXT,
+    passos:["Abra <b>☰ Menu → 🧑‍💼 Controlador → Configurações avançadas → ⚡ Atalhos</b> e clique em <b>Exportar</b> (último cartão).","Escolha <b>Compilado Excel</b>, <b>Apresentação</b> (PowerPoint) ou <b>Relatório</b> (PDF e/ou Word).","Na Apresentação e no Relatório: <b>Só desvios</b> ou <b>Tudo</b>, <b>Toda a obra</b> ou <b>Um mês</b>, e <b>Comparar o Real com</b> Previsto, Orçado da EAP ou RAO do Coletor Total."],
+    texto:"O Relatório em PDF abre com um <b>painel executivo</b> (frase principal, cartões, faróis, custo no término por natureza, maiores desvios, Curva S e alertas) e tem gráficos nos capítulos de desvios, previsão no término e próximos meses. Só o Controlador e o Administrador exportam."},
+   {t:"Escolher o Item EAP de uma linha (só itens finais)",p:"item eap escolher lista busca arvore item soma cinza nao pode receber custo editar item",aba:12,
+    passos:["Em <b>Editar Item</b>, clique no campo <b>Item EAP</b>: abre a lista em árvore com busca por código ou nome.","Itens de soma aparecem em cinza e não podem ser escolhidos: escolha um item final.","Linhas antigas lançadas em item de soma ganham um selo no grupo da aba e uma faixa no Coletor Total com o valor que fica de fora (botão <b>Ver linhas</b>)."]},
+   {t:"Vincular mão de obra a um item do Custo Indireto (ex.: veículo)",p:"vincular mao obra custo indireto veiculo quantidade pessoas funcoes mod moi compartilhado",aba:11,
+    passos:["Na janela do item do Custo Indireto, na caixa <b>Quantidade</b>, escolha <b>Mão de obra</b>.","Marque as pessoas da M.O.I e/ou funções da M.O.D (com busca).","A quantidade de cada mês acompanha a Qtd delas: 1 por pessoa, ou <b>1 por mês (compartilhado)</b> enquanto houver alguém.","A linha mostra o selo com o vínculo e só o Valor Unitário é digitado."]},
+   {t:"Contratos do Controle de Medição nas linhas de custo",p:"contratos controle medicao vincular contrato aditivos linha custo juridico conciliacao nuvem json",aba:12,aj:"mdcAbrirPainel",
+    passos:["Na aba de custo, clique na <b>engrenagem</b> da linha → <b>Contratos da Medição</b>.","No painel, use <b>Atualizar da nuvem</b> (mesmo login do Portal KZ) ou <b>Importar JSON</b> exportado do Controle de Medição.","Vincule cada contrato à linha de custo (com sugestão por nome e valor). Se o contrato se divide em várias linhas, escolha os itens de cada uma.","Use a <b>busca</b> para filtrar; a coluna <b>Jurídico</b> alerta diferenças, que também aparecem no Painel de alertas."],
+    texto:"O controle traz só o valor do contrato e dos aditivos (nenhum BM ou valor medido) e nunca grava no Controle de Medição."},
+   {t:"Adicional de transferência na M.O.D",p:"adicional transferencia mod funcao percentual clt",aba:10,
+    texto:"A M.O.D tem o adicional de <b>Transferência</b> (% sobre o salário, só CLT), como a M.O.I: campo na janela da função. Entra na base de encargos do custo unitário, aparece na memória de cálculo e na coluna <b>Transf.</b> da planilha detalhada. O modelo Excel de importação da M.O.D tem a coluna \"Adicional de Transferência (%)\"."},
+   {t:"A Curva ABC usa o Real da mão de obra?",p:"curva abc real mao obra mod moi acumulado dashboard bater",aba:22,
+    texto:"Sim. A Curva ABC tem as linhas <b>M.O.D real acumulado</b> e <b>M.O.I real acumulado</b> com as NFs do Razão nos meses com Real aplicado. Nas pessoas e funções entram só os meses sem Real (projetado). O total da Curva ABC bate com o Dashboard."}
+  ];
+  ASSIST_TAREFAS.unshift.apply(ASSIST_TAREFAS,NOVAS);
+  if(typeof _assistIdx!=="undefined")_assistIdx=null;
+  window.__r138Fix=achou;
+
+  // ---------- 3) Modo Ajuda: botoes novos e textos antigos ----------
+  if(typeof AJUDA==="object"&&AJUDA){
+    var A=function(t,f,o,passos){var d={t:t,f:f,o:o};if(passos)d.telas=[{h:"Como usar",passos:passos}];return d;};
+    AJUDA.abrirConfigMO=A("Configura&ccedil;&otilde;es (M.O.)","Abre numa tela s&oacute; o Alojamento, os Encargos, o Fator de coeficiente e as Horas extras da m&atilde;o de obra.","Custo unit&aacute;rio da M.O.I e da M.O.D e tudo que usa esse custo.",
+      ["Ajuste os quadros.","Na M.O.D, clique no &#9654; da fun&ccedil;&atilde;o para abrir as horas e o %.","Clique em Salvar configura&ccedil;&atilde;o."]);
+    AJUDA.salvarConfigMO=A("Salvar configura&ccedil;&atilde;o (M.O.)","Grava Alojamento, Encargos, Fator de coeficiente e Horas extras e recalcula o controle.","M.O.I, M.O.D, Resumo M.O., Coletor Total, DRE e Dashboard.");
+    AJUDA.saldoColRenomear=A("Renomear coluna de saldo","Troca s&oacute; o nome da coluna. O m&ecirc;s de vig&ecirc;ncia e os valores colados n&atilde;o mudam.","No t&iacute;tulo da coluna de saldo.");
+    AJUDA.saldoColCadeado=A("Cadeado da coluna de saldo","Fechado: congela Qtd Total, Valor Total e A distribuir. Aberto: o A distribuir acompanha a redistribui&ccedil;&atilde;o. Abrir pede a senha do Administrador.","Na coluna de saldo (e no hist&oacute;rico).");
+    AJUDA.saldoColCorrigirGuardado=A("Corrigir previsto guardado","Corrige o previsto guardado pelos meses que j&aacute; eram reais na &uacute;ltima redistribui&ccedil;&atilde;o, para o saldo n&atilde;o contar duas vezes. S&oacute; o Administrador.","Na janela Redistribuir pelo cronograma; muda o A distribuir das colunas de saldo.");
+    AJUDA.travarRealNaRao=A("Travar Real na RAO","Copia o Real de cada item da EAP para a coluna RAO do Coletor Total e bloqueia a RAO. S&oacute; o Administrador.","Coluna RAO do Coletor Total e lista de travas (selo EM USO).");
+    AJUDA.usarRaoTrava=A("Usar uma trava anterior","Volta a RAO para os valores de uma trava registrada. S&oacute; o Administrador.","Coluna RAO do Coletor Total.");
+    AJUDA.renomearRaoTrava=A("Renomear trava","Troca o nome da trava da RAO.","Lista de travas.");
+    AJUDA.excluirRaoTrava=A("Excluir trava","Apaga a trava. Se era a trava em uso, a RAO fica livre para digitar. S&oacute; o Administrador.","Lista de travas e coluna RAO.");
+    AJUDA.mdcAbrirPainel=A("Contratos da Medi&ccedil;&atilde;o","Abre o painel com os contratos e aditivos do Controle de Medi&ccedil;&atilde;o para vincular &agrave;s linhas de custo.","Valor do contrato da linha, coluna Jur&iacute;dico e Painel de alertas.",
+      ["Atualizar da nuvem ou Importar JSON.","Vincule cada contrato &agrave; linha (com sugest&atilde;o por nome e valor).","Use a busca para filtrar."]);
+    AJUDA.mdcLerDaNuvem=A("Atualizar da nuvem","L&ecirc; a &uacute;ltima vers&atilde;o do Controle de Medi&ccedil;&atilde;o salva na nuvem da obra (s&oacute; contratos, itens e aditivos).","Painel Contratos da Medi&ccedil;&atilde;o.");
+    AJUDA.r119VerLinhasEmSoma=A("Ver linhas","Lista as linhas das abas de custo lan&ccedil;adas em item de soma da EAP, que ficam de fora do Coletor Total.","Faixa do Coletor Total.");
+    AJUDA.exportarAbrir=A("Exportar","Compilado Excel, Apresenta&ccedil;&atilde;o (PowerPoint) ou Relat&oacute;rio (PDF e/ou Word), com a op&ccedil;&atilde;o Comparar o Real com Previsto, Or&ccedil;ado ou RAO.","Arquivo baixado no computador.");
+    // textos antigos que citam a aba Prev x Real
+    var troca=function(k,campo,de,para){var d=AJUDA[k];if(d&&typeof d[campo]==="string")d[campo]=d[campo].replace(de,para);};
+    troca("razaoVigenciaDashboard","o",/Coletor Total, Prev x Real e DRE/,"Coletor Total e DRE");
+    troca("abrirVerPrevistoModal","o",/^Prev x Real e abas de custo/,"Coletor Total (linhas PREVISTO e DESVIO) e abas de custo");
+    troca("selecionarPrevistoSalvo","o",/^Prev x Real e abas de custo/,"Coletor Total e abas de custo");
+    troca("abrirClassifEapAba","o",/no Coletor Total e no Prev x Real/,"no Coletor Total");
+    ["moiIgualarComReal","modIgualarComReal","equipIgualarComReal"].forEach(function(k){troca(k,"o",/Prev x Real/,"Previsto do Coletor Total");});
+    troca("inp:inp-coletor","o",/Coletor Total e Prev x Real/,"Coletor Total");
+    troca("confirmarSalvarPrevistoDoReal","o",/<b>Ver Previsto Salvo<\/b> do Prev x Real/,"<b>Ver Previsto Salvo</b> do Coletor Total");
+    if(AJUDA["sel:coletorEscolherPrevisto"]&&AJUDA["sel:coletorEscolherPrevisto"].telas)AJUDA["sel:coletorEscolherPrevisto"].telas.forEach(function(tl){if(tl.aviso)tl.aviso=tl.aviso.replace(/do Prev x Real/,"(linhas PREVISTO e DESVIO do +)");});
+    if(AJUDA.abrirEng)AJUDA.abrirEng.f="Abre as Configura&ccedil;&otilde;es Avan&ccedil;adas do Controlador: Ferramentas e Atalhos. Alojamento, Encargos, Fator de coeficiente e Horas extras ficam em Configura&ccedil;&otilde;es (M.O.).";
+    if(AJUDA.abrirEng&&AJUDA.abrirEng.telas)AJUDA.abrirEng.telas.forEach(function(tl){if(tl.passos)tl.passos=tl.passos.filter(function(p){return !/Alojamento|horas extras|Coeficientes/i.test(p);});});
+    if(AJUDA.salvarEng)AJUDA.salvarEng.f="Grava as configura&ccedil;&otilde;es das Configura&ccedil;&otilde;es avan&ccedil;adas e recalcula o controle.";
+  }
+  if(typeof AJUDA_ABAS==="object"&&AJUDA_ABAS&&AJUDA_ABAS.coef){
+    AJUDA_ABAS.coef.t="Fator de coeficiente";
+    AJUDA_ABAS.coef.f="Desde a Rev137 &eacute; um &uacute;nico fator (o produto dos antigos A, B, C e D), em Configura&ccedil;&otilde;es (M.O.).";
+    if(AJUDA_ABAS.coef.telas)AJUDA_ABAS.coef.telas=[{h:"Aplica&ccedil;&atilde;o",passos:["Digite o fator (1,00 a 3,00) ou arraste a barra.","Multiplica sal&aacute;rio, adicionais, HE e encargos. Moradia, alimenta&ccedil;&atilde;o e VA/VR n&atilde;o.","Com 1,00 n&atilde;o muda nada."]}];
+  }
+})();
+</script>
+
 </body>
 </html>
