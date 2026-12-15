@@ -3,7 +3,28 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev131</title>
+<title>Controle de Custos de Obra — Rev132</title>
+<script id="rev132-versao-nova">
+/* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
+(function(){
+  try{
+    if(!/^https?:$/.test(location.protocol))return;
+    var m=/Rev(\d+)/.exec(document.title);if(!m)return;var atual=+m[1];
+    fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(txt){
+      var n=/<title>[^<]*Rev(\d+)/.exec(txt);if(!n)return;var nova=+n[1];
+      if(!(nova>atual))return;
+      var chave="r132-recarregou-"+nova;
+      if(sessionStorage.getItem(chave))return;
+      var tela=document.getElementById("landing-screen");
+      if(typeof S!=="undefined"&&S.landingJsonCarregado)return;
+      if(tela&&getComputedStyle(tela).display==="none")return;
+      sessionStorage.setItem(chave,"1");
+      var u=new URL(location.href);u.searchParams.set("v",String(nova));
+      location.replace(u.toString());
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 <style>
 /* Rev79: janela Novo/Editar Item (Custo Indireto/Servico/Material/Equipamento) enxuta */
 .em3-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -1419,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev131 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev132 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
