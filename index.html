@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev148</title>
+<title>Controle de Custos de Obra — Rev149</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev148 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev149 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -24808,6 +24808,83 @@ window.rs146SalvarDistribuir=function(){
   };
   try{assistResposta=window.assistResposta;}catch(e){}
   if(typeof _assistIdx!=="undefined")_assistIdx=null;
+})();
+</script>
+
+<script id="rev149-assist-mo-mes-js">
+/* Rev149: Assistente responde o custo da M.O.D e da M.O.I de um mes (ex.: "qual o custo de moi e mod em out/26").
+   Usa custoPorMes(), a mesma conta do Dashboard (com o Real do Razao quando aplicado no mes).
+   Mostra M.O.D, M.O.I e a soma, com as pessoas no mes e se o mes e Real (Razao) ou projecao.
+   Sem mes na pergunta: usa o mes de analise do Dashboard. So o Assistente muda. Para remover: apague este bloco. */
+(function(){
+  if(typeof assistDados!=="function"||typeof custoPorMes!=="function")return;
+  function mesDa(n){
+    var m=(typeof assistMesDaPergunta==="function")?assistMesDaPergunta(n):null;if(m)return m;
+    var x=n.match(/\b(0?[1-9]|1[0-2])\s+(20\d{2}|\d{2})\b/);   // "10 2026" ou "10 26" (vem de 10/2026, 10/26)
+    if(x){var a=x[2].length===2?"20"+x[2]:x[2];return a+"-"+("0"+x[1]).slice(-2);}
+    return null;
+  }
+  var RX_MOD=/\b(mod|m o d|mao de obra direta|direta)\b/,RX_MOI=/\b(moi|m o i|mao de obra indireta|indireta)\b/,RX_MO=/\b(mao de obra|mo|m o)\b/;
+  function resposta(pergunta){
+    var n=assistNorm(pergunta);if(!n)return null;
+    if(/\b(o que e|o que sao|significa|como funciona|como (lanc|inclu|cadastr|import|edit)\w*|incluir|cadastrar|lancar)\b/.test(n))return null;
+    var temMod=RX_MOD.test(n),temMoi=RX_MOI.test(n),temMo=RX_MO.test(n);
+    if(!(temMod||temMoi||temMo))return null;
+    if(!/\b(custo|custos|custou|valor|gasto|gastos|gastei|gastamos|quanto|total|soma|somando)\b/.test(n))return null;
+    if(/\b(pessoas|quantos|quantas|efetivo|colaboradores)\b/.test(n)&&!/\b(custo|valor|gasto|gastei)\b/.test(n))return null;
+    if(!(S.landingJsonCarregado||(S.moiData||[]).length||(S.modData||[]).length))return "Não há uma obra carregada para calcular o custo da mão de obra.";
+    var ms=mesesObra(),mes=mesDa(n),avisoMes="";
+    if(mes&&ms.indexOf(mes)<0){avisoMes="<div class='as-aviso'>&#9888;&#65039; "+mlbl(mes)+" está fora do período da obra ("+mlbl(ms[0])+" a "+mlbl(ms[ms.length-1])+").</div>";return "<div class='as-tit'>&#128119; Custo da mão de obra</div>"+avisoMes;}
+    if(!mes)mes=ms.indexOf(S.mesSel)>=0?S.mesSel:(ms.indexOf(getMA())>=0?getMA():ms[0]);
+    var cp=custoPorMes()||{},d=cp[mes]||{mod:0,moi:0,qMOD:0,qMOI:0};
+    var ambos=(temMod&&temMoi)||(!temMod&&!temMoi);
+    var real=!!(S.razaoRealAte&&mes<=S.razaoRealAte),selo=real?"<span class='as-selo-real' style='background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700'>Real do Razão</span>":"<span style='background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700'>Projeção</span>";
+    var pes=function(q){return q?" <small>("+Math.round(q).toLocaleString("pt-BR")+(Math.round(q)===1?" pessoa":" pessoas")+")</small>":"";};
+    var h="<div class='as-tit'>&#128119; Custo da mão de obra — "+mlbl(mes)+" "+selo+"</div><table class='as-tab'>";
+    if(ambos||temMod)h+=assistLinha("M.O.D (mão de obra direta)",fmt(d.mod||0)+(real?"":pes(d.qMOD)));
+    if(ambos||temMoi)h+=assistLinha("M.O.I (mão de obra indireta)",fmt(d.moi||0)+(real?"":pes(d.qMOI)));
+    if(ambos)h+=assistLinha("<b>Total M.O.D + M.O.I</b>","<b>"+fmt((d.mod||0)+(d.moi||0))+"</b>");
+    h+="</table>";
+    if(d.aloj>0&&!real)h+="<p class='as-txt' style='font-size:11.5px'>Inclui alojamento: "+fmt(d.aloj)+".</p>";
+    h+="<p class='as-txt' style='font-size:11.5px;color:#64748b'>"+(real?"Valor do Real do Razão aplicado até "+mlbl(S.razaoRealAte)+".":"Valor calculado pelo cadastro (salário, encargos, adicionais e horas extras) e pela quantidade do mês.")+" É a mesma conta do Dashboard.</p>";
+    var i=ms.indexOf(mes),viz=[ms[i-1],ms[i+1]].filter(Boolean);
+    if(viz.length)h+="<div class='as-outros'>Ver outro mês: "+viz.map(function(m){var q=(ambos?"custo de mod e moi":temMod?"custo da mod":"custo da moi")+" em "+mlbl(m).toLowerCase();return "<a href='#' onclick=\"assistEnviar('"+q+"');return false\">"+mlbl(m)+"</a>";}).join(" · ")+"</div>";
+    return h;
+  }
+  var oDados=window.assistDados;
+  window.assistDados=function(pergunta){
+    try{var r=resposta(pergunta);if(r)return r;}catch(e){if(window.console)console.warn("Rev149:",e);}
+    return oDados.apply(this,arguments);
+  };
+  try{assistDados=window.assistDados;}catch(e){}
+  window.r149RespostaMO=resposta;
+})();
+</script>
+
+<style id="rev149-novo-projeto-css">
+/* Rev149: botao "Novo projeto" na tela de entrada (sumiu na Rev131, que escondeu os botoes antigos) */
+#r149-btn-novo{margin-top:8px}
+#r149-btn-novo .ic{background:#0f766e;color:#fff}
+#r149-btn-novo:hover{border-color:#0f766e}
+</style>
+<script id="rev149-novo-projeto-js">
+/* Rev149: "Novo projeto" volta para a tela de entrada, abaixo de "Base de dados", no mesmo estilo.
+   Chama a mesma funcao de antes (landingIniciarProjetoNovo): aceite de Privacidade, cadastro da obra em branco
+   (nome, local, periodo; Manual ou EAP do Lumina) e o acesso pelo Portal KZ. O passo a passo "Criar um projeto novo"
+   passa a apontar para este botao. Para remover: apague este bloco e o rev149-novo-projeto-css. */
+(function(){
+  var ICO='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15h6"/></svg>';
+  function montar(){
+    var base=document.getElementById("r131-btn-base");if(!base)return false;
+    if(document.getElementById("r149-btn-novo"))return true;
+    var b=document.createElement("button");b.type="button";b.id="r149-btn-novo";b.className="r131-base";
+    b.setAttribute("onclick","landingIniciarProjetoNovo()");b.title="Criar uma obra em branco";
+    b.innerHTML="<span class='ic'>"+ICO+"</span><span><b>Novo projeto</b><small>Criar uma obra em branco</small></span><span class='seta'>&#8250;</span>";
+    base.parentNode.insertBefore(b,base.nextSibling);
+    try{if(typeof TOURS!=="undefined"&&TOURS.projeto_novo&&TOURS.projeto_novo.passos[0])TOURS.projeto_novo.passos[0].sel="#r149-btn-novo";}catch(e){}
+    return true;
+  }
+  if(!montar()){var n=0,t=setInterval(function(){if(montar()||++n>60)clearInterval(t);},250);}
 })();
 </script>
 
