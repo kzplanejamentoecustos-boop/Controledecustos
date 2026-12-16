@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev153</title>
+<title>Controle de Custos de Obra — Rev154</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev153 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev154 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25062,6 +25062,88 @@ body:not(#r152) #modal-eng #et4 .r141-grade #r141-btn-salvar{grid-column:1/-1!im
     try{toast("Configurações da obra salvas","ok");}catch(e){}
   };
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el("modal-obra").classList.contains("on"))window.fecharConfigObra();});
+})();
+</script>
+<script id="rev154-capex-dre">
+/* ===================== Rev154: previsto da aba CAPEX do BM na DRE =====================
+   Ao incluir o BM (ou atualizar pelo RESUMO), o controle tambem le a aba CAPEX: linha "Contrato Principal", previsto de
+   cada mes (Atual / Tendencia P6). Guarda em S.receitaCapex.
+   So na DRE (linha Receita Contrato, modo Boletim de medicao): mes com BM lancado = medido; mes sem BM = previsto do CAPEX.
+   O Total da linha passa a ser o valor do contrato (medido + previsto dos meses nao realizados).
+   Dashboard e aba Receita nao mudam. */
+(function(){
+function nrm(s){return typeof rcNorm==="function"?rcNorm(s):String(s==null?"":s).toUpperCase().trim();}
+function chaveMes(v){
+  if(v instanceof Date&&!isNaN(v))return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0");
+  if(typeof v==="number"&&v>30000&&v<80000&&window.XLSX&&XLSX.SSF){var d=XLSX.SSF.parse_date_code(v);if(d)return d.y+"-"+String(d.m).padStart(2,"0");}
+  if(typeof v==="string"){var m=v.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+"-"+m[2];m=v.match(/^(\d{1,2})\/(\d{4})$/);if(m)return m[2]+"-"+m[1].padStart(2,"0");}
+  return null;
+}
+function lerCapex(wb){
+  var nome=(wb.SheetNames||[]).find(function(n){return nrm(n)==="CAPEX";});if(!nome)return null;
+  var arr=XLSX.utils.sheet_to_json(wb.Sheets[nome],{header:1,defval:null,raw:true}),lh=-1;
+  for(var i=0;i<Math.min(arr.length,15)&&lh<0;i++){var n=0;(arr[i]||[]).forEach(function(v){if(chaveMes(v))n++;});if(n>=3)lh=i;}
+  if(lh<0)return null;
+  var H=arr[lh]||[],H2=arr[lh+1]||[],lin=null;
+  for(var r=lh+1;r<arr.length&&!lin;r++){if((arr[r]||[]).some(function(v){return nrm(v).indexOf("CONTRATO PRINCIPAL")>=0;}))lin=arr[r];}
+  if(!lin)return null;
+  var por={},real={},cont=null;
+  for(var c=0;c<H.length;c++){
+    var k=chaveMes(H[c]);if(!k)continue;
+    var sub=nrm(H2[c]);if(sub.indexOf("REALIZ")>=0)continue;
+    var p=typeof lin[c]==="number"?lin[c]:parseValorIndiretoBR(lin[c]);por[k]=Math.round((p||0)*100)/100;
+    if(nrm(H2[c+1]).indexOf("REALIZ")>=0&&typeof lin[c+1]==="number")real[k]=Math.round(lin[c+1]*100)/100;
+  }
+  lin.forEach(function(v,ix){if(cont===null&&typeof v==="number"&&ix<6&&v>1000)cont=v;});
+  return Object.keys(por).length?{porMes:por,realizado:real,contrato:cont,aba:nome,lidoEm:new Date().toISOString()}:null;
+}
+window.receitaLerCapexBM=lerCapex;
+var oA=window.receitaAplicarResumoBM;
+if(typeof oA==="function")window.receitaAplicarResumoBM=function(wb,medRef,forcar){
+  var txt=oA.apply(this,arguments);
+  try{
+    var cx=wb?lerCapex(wb):null;
+    if(cx){
+      var n=medRef&&typeof bmNumero==="function"?bmNumero(medRef.nome):null;cx.bm=n;
+      S.receitaCapex=cx;
+      var tp=0;Object.keys(cx.porMes).forEach(function(k){tp+=cx.porMes[k];});
+      if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Leu o previsto da aba CAPEX do BM"+(n!==null?" "+String(n).padStart(2,"0"):"")+" ("+Object.keys(cx.porMes).length+" meses, "+fmt(tp)+") para a DRE");
+      txt=(txt||"")+"\n\nCAPEX: previsto de "+Object.keys(cx.porMes).length+" meses lido para a DRE (nos meses sem BM a Receita Contrato da DRE usa o previsto).";
+    }
+  }catch(e){console.error("[Rev154]",e);}
+  return txt;
+};
+// DRE: Receita Contrato no modo BM = medido nos meses com BM + previsto CAPEX nos meses sem BM
+var oD=window.drgReceitaPorModo;
+if(typeof oD==="function")window.drgReceitaPorModo=function(meses){
+  var r=oD.apply(this,arguments);
+  try{
+    var cx=S.receitaCapex;if(!cx||!cx.porMes||(S.receitaModo||"bm")!=="bm"||!meses||!meses.length)return r;
+    var comBM={};(S.receitaMedicoes||[]).forEach(function(md){var k=String(md.periodo||"").slice(0,7);if(k)comBM[k]=1;});
+    var set={};meses.forEach(function(m){set[m]=1;});
+    var ultBM="";Object.keys(comBM).forEach(function(k){if(k>ultBM)ultBM=k;});
+    var prev=0,fora=0,antes=0,nM=0;
+    Object.keys(cx.porMes).forEach(function(k){
+      if(comBM[k]||k<=ultBM)return; // mes ja realizado (tem BM, ou e anterior ao ultimo BM)
+      var v=cx.porMes[k]||0;if(!v)return;
+      if(set[k]){r.meses[k]=(r.meses[k]||0)+v;nM++;}else if(k<meses[0]){antes+=v;}else fora+=v;
+      prev+=v;
+    });
+    if(fora){var ult=meses[meses.length-1];r.meses[ult]=(r.meses[ult]||0)+fora;}if(antes)r.meses[meses[0]]=(r.meses[meses[0]]||0)+antes;
+    r.total+=prev;
+    r.capex={previsto:prev,fora:fora,antes:antes,meses:nM};
+    var tit="Meses com BM lançado = medido. Meses sem BM = previsto da aba CAPEX"+(cx.bm!==null&&cx.bm!==undefined?" do BM "+String(cx.bm).padStart(2,"0"):"")+" ("+fmt(prev)+")."+(antes?" Inclui "+fmt(antes)+" previstos antes do período da obra, somados no primeiro mês.":"")+(fora?" Inclui "+fmt(fora)+" previstos depois do período da obra, somados no último mês.":"")+" Total = valor do contrato.";
+    r.chip=(r.chip||"")+" <span class='drg-fora r99-dre-chip' style='background:#e0e7ff;color:#3730a3' title='"+tit+"'>+ previsto CAPEX</span>";
+  }catch(e){console.error("[Rev154]",e);}
+  return r;
+};
+// salvar / carregar / obra nova
+var oM=window.montarDadosCompletos;
+if(typeof oM==="function")window.montarDadosCompletos=function(){var d=oM.apply(this,arguments);if(d&&typeof d==="object")d.receitaCapex=S.receitaCapex||null;return d;};
+var oI=window.aplicarDadosImportados;
+if(typeof oI==="function")window.aplicarDadosImportados=function(d){S.receitaCapex=(d&&d.receitaCapex)||null;var r=oI.apply(this,arguments);S.receitaCapex=(d&&d.receitaCapex)||null;return r;};
+var oV=window.criarEstadoProjetoVazio;
+if(typeof oV==="function")window.criarEstadoProjetoVazio=function(){var r=oV.apply(this,arguments);S.receitaCapex=null;return r;};
 })();
 </script>
 </body>
