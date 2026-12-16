@@ -25123,18 +25123,27 @@ if(typeof oD==="function")window.drgReceitaPorModo=function(meses){
     var comBM={};(S.receitaMedicoes||[]).forEach(function(md){var k=String(md.periodo||"").slice(0,7);if(k)comBM[k]=1;});
     var set={};meses.forEach(function(m){set[m]=1;});
     var ultBM="";Object.keys(comBM).forEach(function(k){if(k>ultBM)ultBM=k;});
-    var prev=0,fora=0,antes=0,nM=0;
-    Object.keys(cx.porMes).forEach(function(k){
+    // Rev154: medido + previsto deve bater o Valor Total do Contrato. O previsto dos meses nao realizados e o CAPEX
+    // ajustado na proporcao: restante = contrato - medido, repartido pelos meses conforme o previsto de cada um no CAPEX.
+    var lst=[],somaP=0;
+    Object.keys(cx.porMes).sort().forEach(function(k){
       if(comBM[k]||k<=ultBM)return; // mes ja realizado (tem BM, ou e anterior ao ultimo BM)
-      var v=cx.porMes[k]||0;if(!v)return;
+      var v=cx.porMes[k]||0;if(!v)return;lst.push([k,v]);somaP+=v;
+    });
+    var medido=r.total,alvo=(typeof receitaTotalContratado==="function"&&receitaTotalContratado())||cx.contrato||0;
+    var restante=alvo>0?Math.max(0,alvo-medido):somaP,fator=somaP>0?restante/somaP:0;
+    var prev=0,fora=0,antes=0,nM=0;
+    lst.forEach(function(p,i){
+      var k=p[0],v=Math.round(p[1]*fator*100)/100;
+      if(i===lst.length-1)v=Math.round((restante-prev)*100)/100; // centavos de arredondamento no ultimo mes
       if(set[k]){r.meses[k]=(r.meses[k]||0)+v;nM++;}else if(k<meses[0]){antes+=v;}else fora+=v;
       prev+=v;
     });
     if(fora){var ult=meses[meses.length-1];r.meses[ult]=(r.meses[ult]||0)+fora;}if(antes)r.meses[meses[0]]=(r.meses[meses[0]]||0)+antes;
     r.total+=prev;
-    r.capex={previsto:prev,fora:fora,antes:antes,meses:nM};
+    r.capex={previsto:prev,capexBruto:somaP,fator:fator,alvo:alvo,medido:medido,fora:fora,antes:antes,meses:nM};
     var cm={};meses.forEach(function(m){if(comBM[m])cm[m]="m";else if(Math.abs(r.meses[m]||0)>=0.005)cm[m]="p";});r.capexMes=cm; // cores das celulas na DRE
-    var tit="Meses com BM lançado = medido. Meses sem BM = previsto da aba CAPEX"+(cx.bm!==null&&cx.bm!==undefined?" do BM "+String(cx.bm).padStart(2,"0"):"")+" ("+fmt(prev)+")."+(antes?" Inclui "+fmt(antes)+" previstos antes do período da obra, somados no primeiro mês.":"")+(fora?" Inclui "+fmt(fora)+" previstos depois do período da obra, somados no último mês.":"")+" Total = valor do contrato.";
+    var tit="Contrato "+fmt(alvo)+" = medido nos meses com BM "+fmt(medido)+" + previsto nos meses sem BM "+fmt(prev)+". O previsto segue a curva da aba CAPEX"+(cx.bm!==null&&cx.bm!==undefined?" do BM "+String(cx.bm).padStart(2,"0"):"")+" (soma "+fmt(somaP)+"), ajustada para fechar com o contrato (fator "+fator.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4})+")."+(alvo>0&&medido>alvo?" O medido já passa o contrato: sem previsto.":"")+(antes?" Inclui "+fmt(antes)+" previstos antes do período da obra, somados no primeiro mês.":"")+(fora?" Inclui "+fmt(fora)+" previstos depois do período da obra, somados no último mês.":"");
     r.chip=(r.chip||"")+" <span class='drg-fora r99-dre-chip' style='background:#e0e7ff;color:#3730a3' title='"+tit+"'>+ previsto CAPEX</span>";
   }catch(e){console.error("[Rev154]",e);}
   return r;
