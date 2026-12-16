@@ -11080,7 +11080,7 @@ function drgCalcular(){
     var r={meses:{},total:0};
     var val=function(c,m){var x=porCod[c];if(!x)return 0;var rr=calc(x);return m===null?rr.total:(rr.meses[m]||0);};
     if(l.tipo==="rotulo"){}
-    else if(l.tipo==="valor"&&l.fonte==="rec_contratado"&&typeof window.drgReceitaPorModo==="function"){var rm=window.drgReceitaPorModo(meses,ctx);r.meses=rm.meses;r.total=rm.total;r.chip=rm.chip;} // Rev99: receita conforme o Modo de receita (Ferramentas)
+    else if(l.tipo==="valor"&&l.fonte==="rec_contratado"&&typeof window.drgReceitaPorModo==="function"){var rm=window.drgReceitaPorModo(meses,ctx);r.meses=rm.meses;r.total=rm.total;r.chip=rm.chip;r.capexMes=rm.capexMes;} // Rev99: receita conforme o Modo de receita (Ferramentas)
     else if(l.tipo==="valor"&&l.fonte==="rec_contratado"){r.total=receitaTotalContratado();r.soTotal=true;}
     else if(l.tipo==="valor"&&l.fonte==="tio"){r.total=drgTioValor(l.tioModo||"saldo");r.soTotal=true;} // Rev52: valor unico da aba Take In/Take Out // Rev46: valor unico do card (nao e mensal)
     else if(l.tipo==="valor"){meses.forEach(function(m){var v=l.fonte==="manual"?(parseFloat(l.manual[m])||0):drgFonteMes(l.fonte,m,ctx,l.fdModo,l.classif);r.meses[m]=v;r.total+=v;});}
@@ -11126,7 +11126,7 @@ function renderDreGer(){
     meses.forEach(function(m){
       if(l.tipo==="rotulo"){h+="<td></td>";return;}
       if(edit){var v=l.manual[m];h+="<td><input class='drg-inp' value='"+(v===undefined||v===null||v===""?"":(pct?String(v).replace(".",","):fmtNumBR(Number(v))))+"' placeholder='"+(pct?"%":"")+"' onchange='drgSetManual(\""+l.id+"\",\""+m+"\",this.value)'></td>";return;}
-      var v=r.meses[m];h+="<td"+(pct?" class='drg-pctv'":"")+">"+(pct?(v===undefined?"":drgNum(v)+"%"):drgNum(v))+"</td>";
+      var v=r.meses[m],cx=r.capexMes&&r.capexMes[m];h+="<td"+(pct?" class='drg-pctv'":cx?" class='drg-cx-"+cx+"' title='"+(cx==="p"?"Previsto da aba CAPEX (mês sem BM)":"Medido (BM lançado)")+"'":"")+">"+(pct?(v===undefined?"":drgNum(v)+"%"):drgNum(v))+"</td>";
     });
     h+="</tr>";
   });
@@ -25064,6 +25064,7 @@ body:not(#r152) #modal-eng #et4 .r141-grade #r141-btn-salvar{grid-column:1/-1!im
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el("modal-obra").classList.contains("on"))window.fecharConfigObra();});
 })();
 </script>
+<style id="rev154-capex-dre-css">#sec20 td.drg-cx-m{background:#ccfbf1!important;color:#0f766e}#sec20 td.drg-cx-p{background:#e0e7ff!important;color:#3730a3}</style>
 <script id="rev154-capex-dre">
 /* ===================== Rev154: previsto da aba CAPEX do BM na DRE =====================
    Ao incluir o BM (ou atualizar pelo RESUMO), o controle tambem le a aba CAPEX: linha "Contrato Principal", previsto de
@@ -25132,6 +25133,7 @@ if(typeof oD==="function")window.drgReceitaPorModo=function(meses){
     if(fora){var ult=meses[meses.length-1];r.meses[ult]=(r.meses[ult]||0)+fora;}if(antes)r.meses[meses[0]]=(r.meses[meses[0]]||0)+antes;
     r.total+=prev;
     r.capex={previsto:prev,fora:fora,antes:antes,meses:nM};
+    var cm={};meses.forEach(function(m){if(comBM[m])cm[m]="m";else if(Math.abs(r.meses[m]||0)>=0.005)cm[m]="p";});r.capexMes=cm; // cores das celulas na DRE
     var tit="Meses com BM lançado = medido. Meses sem BM = previsto da aba CAPEX"+(cx.bm!==null&&cx.bm!==undefined?" do BM "+String(cx.bm).padStart(2,"0"):"")+" ("+fmt(prev)+")."+(antes?" Inclui "+fmt(antes)+" previstos antes do período da obra, somados no primeiro mês.":"")+(fora?" Inclui "+fmt(fora)+" previstos depois do período da obra, somados no último mês.":"")+" Total = valor do contrato.";
     r.chip=(r.chip||"")+" <span class='drg-fora r99-dre-chip' style='background:#e0e7ff;color:#3730a3' title='"+tit+"'>+ previsto CAPEX</span>";
   }catch(e){console.error("[Rev154]",e);}
