@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev155</title>
+<title>Controle de Custos de Obra — Rev156</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev155 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev156 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25180,6 +25180,166 @@ var oI=window.aplicarDadosImportados;
 if(typeof oI==="function")window.aplicarDadosImportados=function(d){var cx=(d&&d.receitaCapex)||null,ab=(d&&d.receitaCapexAteBM!=null)?d.receitaCapexAteBM:null;S.receitaCapex=cx;S.receitaCapexAteBM=ab;var r=oI.apply(this,arguments);S.receitaCapex=cx;S.receitaCapexAteBM=ab;return r;};
 var oV=window.criarEstadoProjetoVazio;
 if(typeof oV==="function")window.criarEstadoProjetoVazio=function(){var r=oV.apply(this,arguments);S.receitaCapex=null;S.receitaCapexAteBM=null;return r;};
+})();
+</script>
+<style id="rev156-fd-css">
+#rcsec3 .fd-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 14px}
+#rcsec3 .fd-cards div{border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;font-size:11px;color:#64748b}
+#rcsec3 .fd-cards b{display:block;font-size:16px;color:#0f172a;margin-top:2px}
+#rcsec3 .fd-tw{overflow:auto;max-height:62vh;margin:0 14px 14px;border:1px solid #e2e8f0;border-radius:8px}
+#rcsec3 table{border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+#rcsec3 th{background:#1e3a5f;color:#fff;padding:6px 8px;text-align:right;position:sticky;top:0;z-index:2;font-weight:600}
+#rcsec3 th small{display:block;font-weight:400;opacity:.8;font-size:10px}
+#rcsec3 th.re{background:#0f766e}#rcsec3 th.pv{background:#4338ca}
+#rcsec3 td{padding:5px 8px;border-bottom:1px solid #eef2f7;text-align:right;font-family:Consolas,monospace}
+#rcsec3 th:first-child,#rcsec3 td:first-child{text-align:left;position:sticky;left:0;z-index:1;background:#fff;font-family:Segoe UI,sans-serif;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+#rcsec3 th:first-child{z-index:3;background:#1e3a5f}
+#rcsec3 td.re{background:#f0fdfa;color:#0f766e}#rcsec3 td.pv{background:#eef2ff;color:#3730a3}
+#rcsec3 tr.tot td{font-weight:700;background:#f1f5f9}#rcsec3 tr.tot td.re{background:#ccfbf1}#rcsec3 tr.tot td.pv{background:#e0e7ff}
+#rcsec3 .fd-vazio{padding:30px 14px;text-align:center;color:#64748b;font-size:13px}
+#sec20 tr.fd156-sep td{background:#f8fafc;color:#64748b;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+#sec20 tr.fd156 td{color:#64748b;font-style:italic}
+#sec20 tr.fd156 td.fd156-re{background:#f0fdfa;color:#0f766e}#sec20 tr.fd156 td.fd156-pv{background:#eef2ff;color:#3730a3}
+</style>
+<script id="rev156-fd-receita">
+/* ===================== Rev156: Faturamento Direto realizado x previsto (aba Receita) + informacao na DRE =====================
+   Aba Receita -> sub-aba "4 Faturamento Direto": importa a planilha "Projecao por BM" (Insumo | Valor do Insumo | BM1 (ago/2026) ...).
+   Realizado = BMs ate o "Medido consolidado ate" da DRE (Rev155) ou, sem essa escolha, ate o ultimo BM lancado na Receita.
+   Previsto = os BMs seguintes. Na DRE aparecem 3 linhas a titulo de informacao (nao somam em nenhuma linha). */
+(function(){
+var MES={JAN:1,FEV:2,MAR:3,ABR:4,MAI:5,JUN:6,JUL:7,AGO:8,SET:9,OUT:10,NOV:11,DEZ:12};
+var ML=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+function nrm(s){return typeof rcNorm==="function"?rcNorm(s):String(s==null?"":s).toUpperCase().trim();}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function mlb(k){return ML[+k.slice(5)-1]+"/"+k.slice(2,4);}
+function so(){return document.body.classList.contains("modo-view");}
+function ler(wb,arquivo){
+  for(var s=0;s<wb.SheetNames.length;s++){
+    var arr=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[s]],{header:1,defval:null,raw:true}),lh=-1;
+    for(var i=0;i<Math.min(arr.length,30);i++){if(nrm((arr[i]||[])[0])==="INSUMO"){lh=i;break;}}
+    if(lh<0)continue;
+    var H=arr[lh],bms=[],cVal=-1;
+    H.forEach(function(h,c){var t=nrm(h);if(cVal<0&&t.indexOf("VALOR")===0)cVal=c;
+      var m=t.match(/^BM\s*0*(\d+)\s*\(\s*([A-Z]{3})\w*\s*\/\s*(\d{4})\s*\)/);if(m&&MES[m[2]])bms.push({n:+m[1],mes:m[3]+"-"+String(MES[m[2]]).padStart(2,"0"),c:c});});
+    if(!bms.length)continue;
+    var linhas=[];
+    for(var r=lh+1;r<arr.length;r++){var row=arr[r]||[],nm=row[0];if(nm===null||String(nm).trim()==="")continue;if(nrm(nm)==="TOTAL")continue;
+      var v=bms.map(function(b){var x=row[b.c];return Math.round((typeof x==="number"?x:(parseValorIndiretoBR(x)||0))*100)/100;});
+      if(!v.some(function(x){return x;})&&!(+row[cVal]))continue;
+      linhas.push({insumo:String(nm).trim(),valor:cVal>=0?Math.round((+row[cVal]||0)*100)/100:v.reduce(function(a,b){return a+b;},0),v:v});}
+    if(!linhas.length)continue;
+    return {arquivo:arquivo||"",aba:wb.SheetNames[s],lidoEm:new Date().toISOString(),bms:bms.map(function(b){return {n:b.n,mes:b.mes};}),linhas:linhas};
+  }
+  return null;
+}
+// ate qual BM e realizado
+function ateReal(){
+  var v=S.receitaCapexAteBM;if(v!==null&&v!==undefined&&v!==""&&!isNaN(+v))return {n:+v,f:"Medido consolidado até da DRE"};
+  var mx=0;(S.receitaMedicoes||[]).forEach(function(m){var n=typeof bmNumero==="function"?bmNumero(m.nome):null;if(n>mx)mx=n;});
+  return {n:mx,f:"último BM lançado na Receita"};
+}
+function totais(){
+  var P=S.receitaFDProj;if(!P)return null;var a=ateReal(),porMes={},re=0,pv=0,tot=0;
+  P.bms.forEach(function(b,j){var s=0;P.linhas.forEach(function(l){s+=l.v[j]||0;});s=Math.round(s*100)/100;
+    var real=b.n<=a.n;porMes[b.mes]=porMes[b.mes]||{re:0,pv:0};porMes[b.mes][real?"re":"pv"]+=s;if(real)re+=s;else pv+=s;tot+=s;});
+  return {ate:a,porMes:porMes,re:re,pv:pv,tot:tot};
+}
+window.fdProjTotais=totais;
+// ---------- sub-aba na Receita ----------
+function montarAba(){
+  var tabs=document.getElementById("rc-tabs");if(!tabs||document.getElementById("rcsec3"))return;
+  var b0=tabs.querySelector(".rc-tab[data-rcidx='2']");if(!b0)return;
+  var b=b0.cloneNode(true);b.setAttribute("data-rcidx","3");b.setAttribute("onclick","receitaSetSubTab(3)");b.classList.remove("on");
+  b.style.borderBottomColor="transparent";b.style.color="#64748b";b.style.background="none";
+  b.innerHTML="<span class='r84-n'>4</span>Faturamento Direto";tabs.appendChild(b);
+  var s2=document.getElementById("rcsec2"),d=document.createElement("div");
+  d.className="rc-sub";d.id="rcsec3";d.style.cssText="display:none;background:#fff;border-radius:0 0 10px 10px;box-shadow:0 1px 3px #0000001a;margin-bottom:14px";
+  s2.parentNode.insertBefore(d,s2.nextSibling);
+}
+window.fdProjRender=function(){
+  var d=document.getElementById("rcsec3");if(!d)return;var P=S.receitaFDProj,T=totais(),ro=so();
+  var h="<div class='bh' style='padding:10px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px'><h3 style='font-size:13px;font-weight:700'>Faturamento Direto — Realizado x Previsto por BM</h3><div style='display:flex;gap:8px'>"+
+    (ro?"":"<button class='btn b-sm' style='background:#15803d;color:#fff;border:none' onclick=\"document.getElementById('fd156-arq').click()\" title='Planilha Projeção por BM (Insumo | Valor do Insumo | BM1 (ago/2026) ...)'>&#128229; Importar planilha</button>")+
+    (P&&!ro?"<button class='btn b-sm' style='background:#fff;color:#b91c1c;border:1px solid #fecaca' onclick='fdProjExcluir()'>Excluir</button>":"")+
+    "<input type='file' id='fd156-arq' accept='.xlsx,.xlsm,.xls' style='display:none' onchange='fdProjImportar(this)'></div></div>";
+  if(!P){d.innerHTML=h+"<div class='fd-vazio'>Importe a planilha <b>Projeção por BM</b> do faturamento direto (insumos nas linhas, BMs nas colunas).<br>Os BMs consolidados entram como <b>realizado</b> e os seguintes como <b>previsto</b>. Na DRE aparecem a título de informação.</div>";return;}
+  var lanc=0;Object.keys(S.receitaFaturamentoDireto||{}).forEach(function(k){lanc+=+S.receitaFaturamentoDireto[k]||0;});
+  h+="<div style='padding:8px 14px 0;font-size:11.5px;color:#64748b'>Arquivo <b>"+esc(P.arquivo||P.aba)+"</b>, lido em "+new Date(P.lidoEm).toLocaleString("pt-BR")+". Realizado até o <b>BM "+String(T.ate.n).padStart(2,"0")+"</b> ("+esc(T.ate.f)+"); depois, previsto.</div>";
+  h+="<div class='fd-cards'><div>Valor total dos insumos<b>"+fmt(T.tot)+"</b>"+P.linhas.length+" insumos</div><div>Realizado (BM 01 a "+String(T.ate.n).padStart(2,"0")+")<b style='color:#0f766e'>"+fmt(T.re)+"</b>"+(T.tot?fmtPctBR(T.re/T.tot*100)+"%":"")+(Math.abs(lanc-T.re)>=0.01?" &middot; <span title='Soma do Faturamento Direto dos BMs lançados na Receita'>nos BMs: "+fmt(lanc)+"</span>":" &middot; confere com os BMs")+"</div><div>Previsto (BM "+String(T.ate.n+1).padStart(2,"0")+" em diante)<b style='color:#4338ca'>"+fmt(T.pv)+"</b>"+(T.tot?fmtPctBR(T.pv/T.tot*100)+"%":"")+"</div><div>Realizado + previsto<b>"+fmt(T.re+T.pv)+"</b>a título de informação na DRE</div></div>";
+  var th="<tr><th>Insumo</th><th>Valor do Insumo</th>",cl=[];
+  P.bms.forEach(function(b){var re=b.n<=T.ate.n;cl.push(re?"re":"pv");th+="<th class='"+(re?"re":"pv")+"'>BM "+String(b.n).padStart(2,"0")+"<small>"+mlb(b.mes)+" &middot; "+(re?"realizado":"previsto")+"</small></th>";});
+  th+="<th>Total</th></tr>";
+  var tt=P.bms.map(function(){return 0;}),tv=0,rows="";
+  P.linhas.forEach(function(l){var s=0;rows+="<tr><td title='"+esc(l.insumo)+"'>"+esc(l.insumo)+"</td><td>"+drgNum(l.valor)+"</td>";l.v.forEach(function(x,j){s+=x;tt[j]+=x;rows+="<td class='"+cl[j]+"'>"+drgNum(x)+"</td>";});tv+=l.valor;rows+="<td><b>"+drgNum(s)+"</b></td></tr>";});
+  var tot="<tr class='tot'><td>TOTAL</td><td>"+drgNum(tv)+"</td>"+tt.map(function(x,j){return "<td class='"+cl[j]+"'>"+drgNum(x)+"</td>";}).join("")+"<td>"+drgNum(tt.reduce(function(a,b){return a+b;},0))+"</td></tr>";
+  d.innerHTML=h+"<div class='fd-tw'><table><thead>"+th+"</thead><tbody>"+tot+rows+"</tbody></table></div>";
+};
+window.fdProjImportar=function(inp){
+  var f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  var rd=new FileReader();rd.onload=function(e){
+    try{var wb=XLSX.read(new Uint8Array(e.target.result),{type:"array"}),P=ler(wb,f.name);
+      if(!P){alert("Não encontrei a tabela do faturamento direto (coluna \"Insumo\" e colunas \"BM1 (ago/2026)\"...) nesta planilha.");return;}
+      S.receitaFDProj=P;var T=totais();
+      if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Importou a projeção do Faturamento Direto ("+f.name+"): "+P.linhas.length+" insumos, "+P.bms.length+" BMs, realizado "+fmt(T.re)+", previsto "+fmt(T.pv));
+      fdProjRender();try{var s=document.getElementById("sec20");if(s&&s.offsetParent)renderDreGer();}catch(x){}
+    }catch(er){console.error("[Rev156]",er);alert("Não foi possível ler a planilha: "+er.message);}
+  };rd.readAsArrayBuffer(f);
+};
+window.fdProjExcluir=async function(){
+  if(so()||!S.receitaFDProj)return;
+  var ok=typeof confirmarApp==="function"?await confirmarApp("Excluir a projeção do Faturamento Direto importada?\nSai também das linhas informativas da DRE."):confirm("Excluir a projeção do Faturamento Direto importada?");if(!ok)return;
+  S.receitaFDProj=null;if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Excluiu a projeção do Faturamento Direto");fdProjRender();
+};
+window.fdProjLer=ler;
+var oS=window.receitaSetSubTab;
+if(typeof oS==="function")window.receitaSetSubTab=function(i){
+  montarAba();var r;
+  if(i===3){document.querySelectorAll(".rc-tab").forEach(function(t,idx){var on=idx===3;t.classList.toggle("on",on);t.style.borderBottomColor=on?"#1e293b":"transparent";t.style.color=on?"#1e293b":"#64748b";t.style.background=on?"#f1f5f9":"none";});
+    [0,1,2].forEach(function(j){var s=document.getElementById("rcsec"+j);if(s)s.style.display="none";});
+    document.getElementById("rcsec3").style.display="block";try{receitaRenderKPIs();}catch(e){}fdProjRender();return;}
+  var s3=document.getElementById("rcsec3");if(s3)s3.style.display="none";
+  return oS.apply(this,arguments);
+};
+var oA=window.receitaRenderAtivo;
+if(typeof oA==="function")window.receitaRenderAtivo=function(){
+  var t=document.querySelector(".rc-tab[data-rcidx='3']");
+  if(t&&t.classList.contains("on")){try{receitaRenderKPIs();}catch(e){}fdProjRender();return;}
+  return oA.apply(this,arguments);
+};
+// ---------- DRE: linhas informativas ----------
+var oR=window.renderDreGer;
+if(typeof oR==="function")window.renderDreGer=function(){
+  var r=oR.apply(this,arguments);
+  try{
+    var T=totais(),t=document.querySelector("#sec20 table");if(!T||!t||!t.tBodies[0])return r;
+    var meses=mesesObra(),set={};meses.forEach(function(m){set[m]=1;});
+    var re={},pv={},foraA={re:0,pv:0},foraD={re:0,pv:0};
+    Object.keys(T.porMes).forEach(function(k){var o=T.porMes[k];
+      if(set[k]){re[k]=(re[k]||0)+o.re;pv[k]=(pv[k]||0)+o.pv;}else if(k<meses[0]){foraA.re+=o.re;foraA.pv+=o.pv;}else{foraD.re+=o.re;foraD.pv+=o.pv;}});
+    var m0=meses[0],mN=meses[meses.length-1];re[m0]=(re[m0]||0)+foraA.re;pv[m0]=(pv[m0]||0)+foraA.pv;re[mN]=(re[mN]||0)+foraD.re;pv[mN]=(pv[mN]||0)+foraD.pv;
+    var nota=(foraA.re+foraA.pv?" Inclui "+fmt(foraA.re+foraA.pv)+" de BMs antes do período da obra no primeiro mês.":"")+(foraD.re+foraD.pv?" Inclui "+fmt(foraD.re+foraD.pv)+" de BMs depois do período da obra no último mês.":"");
+    var ncol=t.tHead&&t.tHead.rows[0]?t.tHead.rows[0].cells.length:meses.length+2,extra=Math.max(0,ncol-2-meses.length);
+    function linha(lbl,obj,cls,tit){var tot=0;meses.forEach(function(m){tot+=obj[m]||0;});
+      var h="<tr class='drg-r drg-item drg-n2 fd156' title='"+esc(tit)+"'><td class='drg-c0'><span class='drg-lbl'>"+lbl+"</span></td><td class='drg-c1'>"+drgNum(tot)+"</td>";
+      meses.forEach(function(m){var v=obj[m]||0;h+="<td"+(cls&&Math.abs(v)>=0.005?" class='"+cls+"'":"")+">"+drgNum(v)+"</td>";});
+      for(var i=0;i<extra;i++)h+="<td></td>";return h+"</tr>";}
+    var tot={};meses.forEach(function(m){tot[m]=(re[m]||0)+(pv[m]||0);});
+    var tb=t.tBodies[0];tb.querySelectorAll("tr.fd156,tr.fd156-sep").forEach(function(x){x.remove();});
+    tb.insertAdjacentHTML("beforeend","<tr class='fd156-sep'><td class='drg-c0' colspan='2'>A título de informação — não soma na DRE</td>"+"<td colspan='"+(ncol-2)+"'></td></tr>"+
+      linha("Faturamento Direto — Realizado (até BM "+String(T.ate.n).padStart(2,"0")+")",re,"fd156-re","Projeção do Faturamento Direto (aba Receita → Faturamento Direto): BMs até o "+String(T.ate.n).padStart(2,"0")+"."+nota)+
+      linha("Faturamento Direto — Previsto",pv,"fd156-pv","Projeção do Faturamento Direto: BMs depois do "+String(T.ate.n).padStart(2,"0")+"."+nota)+
+      linha("Faturamento Direto — Realizado + Previsto",tot,"","Soma das duas linhas acima."+nota));
+  }catch(e){console.error("[Rev156]",e);}
+  return r;
+};
+// salvar / carregar / obra nova
+var oM=window.montarDadosCompletos;
+if(typeof oM==="function")window.montarDadosCompletos=function(){var d=oM.apply(this,arguments);if(d&&typeof d==="object")d.receitaFDProj=S.receitaFDProj||null;return d;};
+var oI=window.aplicarDadosImportados;
+if(typeof oI==="function")window.aplicarDadosImportados=function(d){var p=(d&&d.receitaFDProj)||null;S.receitaFDProj=p;var r=oI.apply(this,arguments);S.receitaFDProj=p;return r;};
+var oV=window.criarEstadoProjetoVazio;
+if(typeof oV==="function")window.criarEstadoProjetoVazio=function(){var r=oV.apply(this,arguments);S.receitaFDProj=null;return r;};
+try{montarAba();}catch(e){}
 })();
 </script>
 </body>
