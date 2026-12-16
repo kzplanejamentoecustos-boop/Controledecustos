@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev156</title>
+<title>Controle de Custos de Obra — Rev157</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev156 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev157 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25340,6 +25340,57 @@ if(typeof oI==="function")window.aplicarDadosImportados=function(d){var p=(d&&d.
 var oV=window.criarEstadoProjetoVazio;
 if(typeof oV==="function")window.criarEstadoProjetoVazio=function(){var r=oV.apply(this,arguments);S.receitaFDProj=null;return r;};
 try{montarAba();}catch(e){}
+})();
+</script>
+<script id="rev157-fd-dre">
+/* ===================== Rev157: linha "Faturamento Direto" da DRE recebe a projecao do FD =====================
+   Nova fonte de vinculo "fd_proj" = aba Receita -> Faturamento Direto (realizado ate o BM consolidado + previsto).
+   A linha FD do modelo (tag FD) que estiver manual e sem valores digitados passa a usar essa fonte quando ha projecao importada.
+   BMs fora do periodo da obra: antes -> primeiro mes, depois -> ultimo mes (o Total nao perde valor). */
+(function(){
+function porMesDRE(){
+  var T=typeof fdProjTotais==="function"?fdProjTotais():null;if(!T)return null;
+  var meses=mesesObra(),set={},o={},cor={};meses.forEach(function(m){set[m]=1;});
+  Object.keys(T.porMes).forEach(function(k){var v=T.porMes[k],s=v.re+v.pv,km=set[k]?k:(k<meses[0]?meses[0]:meses[meses.length-1]);
+    o[km]=(o[km]||0)+s;if(set[k]&&Math.abs(s)>=0.005)cor[k]=v.re&&!v.pv?"m":"p";});
+  return {v:o,cor:cor,ate:T.ate};
+}
+var cache=null,cacheT=0;
+function dados(){var t=Date.now();if(!cache||t-cacheT>300){cache=porMesDRE();cacheT=t;}return cache;}
+try{if(!DRG_FONTES.some(function(f){return f[0]==="fd_proj";}))DRG_FONTES.splice(2,0,["fd_proj","Aba Receita \u2014 Faturamento Direto (realizado + previsto da proje\u00e7\u00e3o por BM)"]);}catch(e){}
+var oF=window.drgFonteMes;
+if(typeof oF==="function")window.drgFonteMes=function(fonte,m){
+  if(fonte==="fd_proj"){var d=dados();return d?(d.v[m]||0):0;}
+  return oF.apply(this,arguments);
+};
+var oG=window.drgGarantir;
+if(typeof oG==="function")window.drgGarantir=function(){
+  var G=oG.apply(this,arguments);
+  try{if(S.receitaFDProj&&!G.migrRev157){
+    var l=G.linhas.find(function(x){return x.tipo==="valor"&&x.fonte==="manual"&&(x.cod==="FD"||x.tag==="FD")&&!Object.keys(x.manual||{}).some(function(k){return x.manual[k]!==""&&x.manual[k]!==null&&x.manual[k]!==undefined;});});
+    if(l){l.fonte="fd_proj";G.migrRev157=true;if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("DRE: linha \""+l.label+"\" vinculada à projeção do Faturamento Direto (aba Receita)");}
+  }}catch(e){console.error("[Rev157]",e);}
+  return G;
+};
+// cores: verde = realizado, lilas = previsto
+var oR=window.renderDreGer;
+if(typeof oR==="function")window.renderDreGer=function(){
+  cache=null;var r=oR.apply(this,arguments);
+  try{
+    var d=dados(),t=document.querySelector("#sec20 table");if(!d||!t)return r;
+    var L=drgGarantir().linhas.filter(function(x){return x.fonte==="fd_proj";});if(!L.length)return r;
+    var meses=mesesObra(),labels={};L.forEach(function(x){labels[String(x.label).trim()]=1;});
+    t.querySelectorAll("tbody tr").forEach(function(tr){
+      if(tr.classList.contains("fd156"))return;var lb=tr.querySelector(".drg-lbl");if(!lb||!labels[lb.textContent.trim()])return;
+      meses.forEach(function(m,i){var td=tr.cells[i+2],c=d.cor[m];if(td&&c){td.classList.add("drg-cx-"+c);td.title=c==="m"?"Faturamento Direto realizado (até o BM "+String(d.ate.n).padStart(2,"0")+")":"Faturamento Direto previsto (projeção por BM)";}});
+      var info=tr.querySelector(".drg-info");if(info&&!info.querySelector(".fd157"))info.insertAdjacentHTML("afterbegin","<span class='drg-fora r99-dre-chip fd157' style='background:#e0e7ff;color:#3730a3' title='Aba Receita → Faturamento Direto: realizado até o BM "+String(d.ate.n).padStart(2,"0")+" + previsto dos BMs seguintes'>proje\u00e7\u00e3o FD</span> ");
+    });
+  }catch(e){console.error("[Rev157]",e);}
+  return r;
+};
+// ao importar a projecao: vincula a linha e redesenha a DRE
+var oI=window.fdProjImportar;
+if(typeof oI==="function")window.fdProjImportar=function(){var r=oI.apply(this,arguments);setTimeout(function(){try{cache=null;drgGarantir();var s=document.getElementById("sec20");if(s&&s.offsetParent)renderDreGer();}catch(e){}},900);return r;};
 })();
 </script>
 </body>
