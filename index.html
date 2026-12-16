@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev151</title>
+<title>Controle de Custos de Obra — Rev152</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev151 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev152 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -1519,6 +1519,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <div class="ctl-item has-sub" id="menu-config" title="Controlador: configura&ccedil;&otilde;es avan&ccedil;adas e alertas"><!-- Rev80: Controlador em cascata -->
         <span>&#129489;&#8205;&#128188; Controlador<span class="menu-badge" id="menu-ctl-badge" style="display:none"></span></span><span>&#9656;</span>
         <div class="ctl-sub">
+          <div class="ctl-item" id="menu-config-obra" onclick="fecharControlesMenu();abrirConfigObra()" title="Configura&ccedil;&otilde;es da obra: logo, t&iacute;tulo, local, per&iacute;odo do contrato e prazo (pede a senha)"><!-- Rev152: Configuracoes da Obra -->&#127959;&#65039; Configura&ccedil;&otilde;es da Obra &#128274;</div>
           <div class="ctl-item" id="menu-config-avancadas" onclick="fecharControlesMenu();abrirEng()" title="Configura&ccedil;&otilde;es avan&ccedil;adas do Controlador (pede a senha)">&#9881;&#65039; Configura&ccedil;&otilde;es avan&ccedil;adas &#128274;</div>
           <div class="ctl-item" id="menu-config-mo" onclick="fecharControlesMenu();abrirConfigMO()" title="Configura&ccedil;&otilde;es da m&atilde;o de obra: alojamento, horas extras, coeficiente e encargos (pede a senha)"><!-- Rev137: Configuracoes (M.O.) em tela unica -->&#128119; Configura&ccedil;&otilde;es (M.O.) &#128274;</div>
           <div class="ctl-item" id="menu-alertas" onclick="fecharControlesMenu();alertasAbrir()" title="Todos os alertas do controle, separados por abas">&#128276; Alertas<span class="menu-badge" id="menu-alertas-badge" style="display:none"></span></div>
@@ -24918,5 +24919,150 @@ html:has(#landing-screen[style*="display:flex"]),html:has(#landing-screen[style*
 html:has(#landing-screen[style*="display:flex"]) body,html:has(#landing-screen[style*="display: flex"]) body{overflow:hidden!important}
 </style>
 
+
+<style id="rev152-config-obra-css">
+/* Rev152: Configuracoes da Obra (menu Controlador) + Configurar Obra sai das Ferramentas */
+body:not(#r94a):not(#r94b):not(#r141):not(#r152) #modal-eng #et4 .btn.r141-t[onclick*='toggleCfg']{display:none!important}
+body:not(#r152) #modal-eng #et4 .r141-grade #r141-btn-salvar{grid-column:1/-1!important}
+#modal-obra .modal.r152-modal{width:min(760px,94vw);max-width:none;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+#modal-obra .r152-corpo{flex:1;overflow-y:auto;padding:16px 20px;background:#f8fafc}
+#modal-obra .r152-rodape{padding:12px 20px;border-top:1px solid #e2e8f0;display:flex;gap:8px;background:#fff}
+#modal-obra .r152-sec{background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:14px}
+#modal-obra .r152-sec-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e2e8f0}
+#modal-obra .r152-sec-h b{font-size:14px;color:#0f172a}
+#modal-obra .r152-sec-h small{margin-left:auto;font-size:11.5px;color:#64748b;text-align:right}
+#modal-obra .r152-ic{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+#modal-obra .r152-sec-b{padding:14px}
+#modal-obra .r152-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#modal-obra .r152-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+#modal-obra .fg{margin-bottom:0}
+#modal-obra .r152-ident{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+#modal-obra .r152-logo{border:2px dashed #cbd5e1;border-radius:12px;background:#1e3a5f;height:110px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
+#modal-obra .r152-logo img{max-width:100%;max-height:100%;object-fit:contain}
+#modal-obra .r152-logo span{color:#cbd5e1;font-size:12px}
+#modal-obra .r152-logo-bts{display:flex;gap:6px;margin-top:8px}
+#modal-obra .r152-logo-bts .btn{flex:1}
+#modal-obra .r152-info{font-size:12px;color:#475569;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin-top:10px}
+#modal-obra .r152-info b{color:#0f172a}
+#modal-obra .r152-dica{font-size:11.5px;color:#64748b;margin-top:4px}
+@media (max-width:640px){#modal-obra .r152-ident,#modal-obra .r152-g2,#modal-obra .r152-g3{grid-template-columns:1fr}}
+</style>
+<div class="modal-bg" id="modal-obra">
+  <div class="modal r152-modal" role="dialog" aria-labelledby="r152-tit">
+    <div class="mh"><h3 id="r152-tit">&#127959;&#65039; Configura&ccedil;&otilde;es da Obra</h3><button class="mc" onclick="fecharConfigObra()" aria-label="Fechar">X</button></div>
+    <div class="r152-corpo">
+      <div class="r152-sec"><div class="r152-sec-h"><span class="r152-ic" style="background:#dbeafe">&#127991;&#65039;</span><b>Identidade do controle</b><small>Aparece no cabe&ccedil;alho, na tela de entrada e nos relat&oacute;rios</small></div>
+        <div class="r152-sec-b r152-ident">
+          <div>
+            <div class="r152-logo" id="r152-logo"><span>Sem logo</span></div>
+            <div class="r152-logo-bts"><button type="button" class="btn b-outline b-sm" onclick="document.getElementById('r152-logo-inp').click()">Trocar logo</button><button type="button" class="btn b-outline b-sm" id="r152-logo-rem" onclick="r152RemoverLogo()">Remover</button></div>
+            <input type="file" id="r152-logo-inp" accept="image/*" style="display:none" onchange="r152LerLogo(this)">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="fg"><label>T&iacute;tulo do controle</label><input type="text" id="r152-nome" placeholder="Ex: Controle de Custos de Obra"></div>
+            <div class="fg"><label>Subt&iacute;tulo</label><input type="text" id="r152-sub" placeholder="Ex: Cons&oacute;rcio / contrato"></div>
+            <div class="fg"><label>Local da obra</label><input type="text" id="r152-local" placeholder="Ex: Salvador - BA"></div>
+          </div>
+        </div>
+      </div>
+      <div class="r152-sec"><div class="r152-sec-h"><span class="r152-ic" style="background:#dcfce7">&#128197;</span><b>Per&iacute;odo do contrato</b><small>Define as colunas de m&ecirc;s de todas as abas</small></div>
+        <div class="r152-sec-b">
+          <div class="r152-g2">
+            <div class="fg"><label>In&iacute;cio do contrato</label><input type="month" id="r152-ini" oninput="r152Resumo()"></div>
+            <div class="fg"><label>Fim do contrato</label><input type="month" id="r152-fim" oninput="r152Resumo()"></div>
+          </div>
+          <div class="r152-info" id="r152-per-info"></div>
+        </div>
+      </div>
+      <div class="r152-sec"><div class="r152-sec-h"><span class="r152-ic" style="background:#ffedd5">&#9201;&#65039;</span><b>Prazo da obra</b><small>Tempo de obra no Dashboard</small></div>
+        <div class="r152-sec-b">
+          <div class="r152-g2">
+            <div class="fg"><label>Data de in&iacute;cio da obra</label><input type="date" id="r152-dtini" oninput="r152Resumo()"></div>
+            <div class="fg"><label>Prazo da obra (dias corridos)</label><input type="number" id="r152-prazo" min="1" step="1" placeholder="Ex: 660" oninput="r152Resumo()"></div>
+          </div>
+          <div class="r152-info" id="r152-prazo-info"></div>
+        </div>
+      </div>
+    </div>
+    <div class="r152-rodape">
+      <button class="btn b-outline" style="flex:1" onclick="fecharConfigObra()">Cancelar</button>
+      <button class="btn b-blue" style="flex:1" onclick="salvarConfigObra()">&#128190; Salvar configura&ccedil;&atilde;o</button>
+    </div>
+  </div>
+</div>
+<script id="rev152-config-obra-js">
+/* Rev152: Controlador > Configuracoes da Obra: logo, titulo, subtitulo, local, periodo do contrato e prazo da obra
+   numa janela so. Grava pelos mesmos caminhos de antes (salvarDadosObra, salvarTempoObra, S.projSub, S.logoB64).
+   O "Configurar Obra" sai das Ferramentas das Configuracoes avancadas. */
+(function(){
+  var logoPend=null;   // null = sem mudanca; "" = remover; dataURL = nova logo
+  function el(id){return document.getElementById(id);}
+  function mostrarLogo(src){
+    var box=el("r152-logo");
+    box.innerHTML=src?"<img alt='Logo do controle'>":"<span>Sem logo</span>";
+    if(src)box.querySelector("img").src=src;
+    el("r152-logo-rem").disabled=!src;
+  }
+  function mesesEntre(a,b){if(!a||!b)return 0;var x=a.split("-"),y=b.split("-");return (+y[0]-+x[0])*12+(+y[1]-+x[1])+1;}
+  function nomeMes(v){if(!v)return "-";try{return mlbl(v);}catch(e){return v;}}
+  window.r152Resumo=function(){
+    var ini=el("r152-ini").value,fim=el("r152-fim").value,n=mesesEntre(ini,fim);
+    el("r152-per-info").innerHTML=ini&&fim?(n>0?"<b>"+nomeMes(ini)+"</b> a <b>"+nomeMes(fim)+"</b> &middot; "+n+(n===1?" m&ecirc;s":" meses"):"<span style='color:#dc2626'>O fim do contrato precisa ser depois do in&iacute;cio.</span>"):"Informe o in&iacute;cio e o fim do contrato.";
+    var di=el("r152-dtini").value,pz=parseInt(el("r152-prazo").value,10);
+    if(di&&pz>0){var d=new Date(di+"T12:00:00");d.setDate(d.getDate()+pz-1);
+      el("r152-prazo-info").innerHTML="T&eacute;rmino previsto da obra: <b>"+String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()+"</b>";}
+    else el("r152-prazo-info").textContent="Informe a data de início e o prazo para calcular o término.";
+  };
+  window.r152LerLogo=function(inp){
+    var f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+    if(!/^image\//.test(f.type)){try{janelaAviso("Escolha um arquivo de imagem (PNG, JPG ou SVG).","aviso");}catch(e){}return;}
+    var r=new FileReader();r.onload=function(ev){logoPend=ev.target.result;mostrarLogo(logoPend);};r.readAsDataURL(f);
+  };
+  window.r152RemoverLogo=function(){logoPend="";mostrarLogo("");};
+  window.abrirConfigObra=function(){
+    if(typeof engDesbloqueado!=="undefined"&&!engDesbloqueado){return window.pedirSenhaEngPara(function(){window.abrirConfigObra();});}
+    logoPend=null;
+    el("r152-nome").value=S.projNome||"";
+    el("r152-sub").value=S.projSub||"";
+    el("r152-local").value=S.projLocal||"";
+    el("r152-ini").value=(el("obra-ini")&&el("obra-ini").value)||S.obraIni||"";
+    el("r152-fim").value=(el("obra-fim")&&el("obra-fim").value)||S.obraFim||"";
+    el("r152-dtini").value=S.obraDataInicio||"";
+    el("r152-prazo").value=S.obraPrazoDias||"";
+    mostrarLogo(S.logoB64||"");
+    window.r152Resumo();
+    el("modal-obra").classList.add("on");
+    setTimeout(function(){el("r152-nome").focus();},80);
+  };
+  window.fecharConfigObra=function(){el("modal-obra").classList.remove("on");};
+  window.salvarConfigObra=function(){
+    var ini=el("r152-ini").value,fim=el("r152-fim").value;
+    if(ini&&fim&&mesesEntre(ini,fim)<1){try{janelaAviso("O fim do contrato precisa ser depois do início.","aviso");}catch(e){}return;}
+    var pz=el("r152-prazo").value;
+    if(pz!==""&&!(parseInt(pz,10)>=1)){try{janelaAviso("Informe o prazo em dias corridos (número inteiro maior que zero).","aviso");}catch(e){}return;}
+    var mudou=[];
+    if((S.projNome||"")!==el("r152-nome").value)mudou.push("título");
+    if((S.projSub||"")!==el("r152-sub").value)mudou.push("subtítulo");
+    if((S.projLocal||"")!==el("r152-local").value)mudou.push("local");
+    if(logoPend!==null)mudou.push(logoPend?"logo":"logo removida");
+    /* mesmos caminhos de antes: aba Dados da Obra */
+    S.projSub=el("r152-sub").value||"";
+    if(logoPend!==null)S.logoB64=logoPend;
+    el("obra2-nome").value=el("r152-nome").value;
+    el("obra2-local").value=el("r152-local").value;
+    if(ini)el("obra2-ini").value=ini;
+    if(fim)el("obra2-fim").value=fim;
+    salvarDadosObra();
+    var dtAnt=S.obraDataInicio||"",pzAnt=S.obraPrazoDias==null?"":String(S.obraPrazoDias);
+    if(dtAnt!==el("r152-dtini").value||pzAnt!==pz){el("obra2-dtini").value=el("r152-dtini").value;el("obra2-prazo").value=pz;salvarTempoObra();}
+    try{atualizarResumoDadosObra();}catch(e){}
+    try{renderHeader();}catch(e){}
+    if(mudou.length&&typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Configurações da Obra: alterou "+mudou.join(", "));
+    window.fecharConfigObra();
+    try{toast("Configurações da obra salvas","ok");}catch(e){}
+  };
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el("modal-obra").classList.contains("on"))window.fecharConfigObra();});
+})();
+</script>
 </body>
 </html>
