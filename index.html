@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev150</title>
+<title>Controle de Custos de Obra — Rev151</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev150 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev151 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -24911,6 +24911,12 @@ var LOGO_PADRAO_CSD="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAADgCAYAA
   logoEntrada();document.addEventListener("DOMContentLoaded",logoEntrada);
 })();
 </script>
+
+<style id="rev151-entrada-sem-rolagem-css">
+/* Rev151: com a tela de entrada aberta, a pagina de tras nao rola (some a barra de rolagem). Ao entrar no controle, a rolagem volta. */
+html:has(#landing-screen[style*="display:flex"]),html:has(#landing-screen[style*="display: flex"]),
+html:has(#landing-screen[style*="display:flex"]) body,html:has(#landing-screen[style*="display: flex"]) body{overflow:hidden!important}
+</style>
 
 </body>
 </html>
