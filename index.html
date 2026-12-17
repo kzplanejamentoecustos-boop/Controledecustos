@@ -2795,6 +2795,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
           <label class="mx-ad" title="Insalubridade (% sobre o sal&aacute;rio; padr&atilde;o 25%)"><input type="checkbox" id="em2-insal-ativo" onchange="aplicarPercPadrao(this,'em2-insal-perc',25)"><span>Insalubridade</span><input type="number" step="0.01" id="em2-insal-perc" placeholder="% sal&aacute;rio"></label>
           <label class="mx-ad" title="Adicional de transfer&ecirc;ncia (% sobre o sal&aacute;rio)"><input type="checkbox" id="em2-transf-ativo"><span>Transfer&ecirc;ncia</span><input type="number" step="0.01" id="em2-transf-perc" placeholder="% sal&aacute;rio"></label><!-- Rev123 -->
           <label class="mx-ad" title="Adicional noturno (% sobre o sal&aacute;rio; padr&atilde;o 20%)"><input type="checkbox" id="em2-noturno-ativo" onchange="aplicarPercPadrao(this,'em2-noturno-perc',20)"><span>Noturno</span><input type="number" step="0.01" id="em2-noturno-perc" placeholder="% sal&aacute;rio"></label>
+          <label class="mx-ad" title="Quantidade de horas por m&ecirc;s com adicional de 50%"><span style="margin-left:22px">Hora adic. 50%</span><input type="number" step="0.01" id="em2-hora50" placeholder="h/m&ecirc;s"></label><!-- Rev170 -->
           <label class="mx-ad" title="Quantidade de horas por m&ecirc;s com adicional de 70%"><span style="margin-left:22px">Hora adic. 70%</span><input type="number" step="0.01" id="em2-hora70" placeholder="h/m&ecirc;s"></label>
           <label class="mx-ad" title="Quantidade de horas por m&ecirc;s com adicional de 100%"><span style="margin-left:22px">Hora adic. 100%</span><input type="number" step="0.01" id="em2-hora100" placeholder="h/m&ecirc;s"></label>
       </div>
@@ -3060,6 +3061,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
           <label class="mx-ad" title="Insalubridade (% sobre o sal&aacute;rio; padr&atilde;o 25%)"><input type="checkbox" id="em-insal-ativo" onchange="aplicarPercPadrao(this,'em-insal-perc',25)"><span>Insalubridade</span><input type="number" step="0.01" id="em-insal-perc" placeholder="% sal&aacute;rio"></label>
           <label class="mx-ad" title="Adicional de transfer&ecirc;ncia (% sobre o sal&aacute;rio)"><input type="checkbox" id="em-transf-ativo"><span>Transfer&ecirc;ncia</span><input type="number" step="0.01" id="em-transf-perc" placeholder="% sal&aacute;rio"></label>
           <label class="mx-ad" title="Adicional noturno (% sobre o sal&aacute;rio; padr&atilde;o 20%)"><input type="checkbox" id="em-noturno-ativo" onchange="aplicarPercPadrao(this,'em-noturno-perc',20)"><span>Noturno</span><input type="number" step="0.01" id="em-noturno-perc" placeholder="% sal&aacute;rio"></label>
+          <label class="mx-ad" title="Quantidade de horas por m&ecirc;s com adicional de 50%"><span style="margin-left:22px">Hora adic. 50%</span><input type="number" step="0.01" id="em-hora50" placeholder="h/m&ecirc;s"></label><!-- Rev170 -->
           <label class="mx-ad" title="Quantidade de horas por m&ecirc;s com adicional de 70%"><span style="margin-left:22px">Hora adic. 70%</span><input type="number" step="0.01" id="em-hora70" placeholder="h/m&ecirc;s"></label>
           <label class="mx-ad" title="Quantidade de horas por m&ecirc;s com adicional de 100%"><span style="margin-left:22px">Hora adic. 100%</span><input type="number" step="0.01" id="em-hora100" placeholder="h/m&ecirc;s"></label>
       </div>
@@ -3830,6 +3832,7 @@ function normMoi(p){
   if(p.desmobilizado===undefined)p.desmobilizado=false;
   if(!p.moradiaCustom)p.moradiaCustom={ativo:false,valor:0};
   if(p.alojLinhaId===undefined)p.alojLinhaId="";
+  if(p.horaAdc50===undefined)p.horaAdc50=0; // Rev170
   if(p.horaAdc70===undefined)p.horaAdc70=0;
   if(p.trabNoturno===undefined)p.trabNoturno=false; // Rev42
   if(p.horaAdc100===undefined)p.horaAdc100=0;
@@ -3862,6 +3865,7 @@ function normMod(fn){
   if(!fn.moradiaCustom)fn.moradiaCustom={ativo:false,valor:0};
   if(fn.alojLinhaId===undefined)fn.alojLinhaId="";
   if(fn.desmobilizado===undefined)fn.desmobilizado=false;
+  if(fn.horaAdc50===undefined)fn.horaAdc50=0; // Rev170
   if(fn.horaAdc70===undefined)fn.horaAdc70=0;
   if(fn.trabNoturno===undefined)fn.trabNoturno=false; // Rev42
   if(fn.horaAdc100===undefined)fn.horaAdc100=0;
@@ -4145,6 +4149,7 @@ function custoUnitMOD(fn){
   var heVal=(fn.regime==="CLT"&&fn.tipoHora==="horista")?calcHEMod(fn):0; // Rev70: ponderada pela distribuicao Funcao - EAP
   var vh=fn.salario/HMES;
   var ehHorista=(fn.regime==="CLT"&&fn.tipoHora==="horista");
+  var hAdc50Val=ehHorista?(parseFloat(fn.horaAdc50)||0)*vh*(1.50+exN):0; // Rev170
   var hAdc70Val=ehHorista?(parseFloat(fn.horaAdc70)||0)*vh*(1.70+exN):0;
   var hAdc100Val=ehHorista?(parseFloat(fn.horaAdc100)||0)*vh*(2.00+exN):0;
   // Rev41: base de encargos = Salario + Adicionais (Insalubridade/Noturno) + HE (horas extras configuradas e horas adicionais 70%/100%)
@@ -4155,7 +4160,7 @@ function custoUnitMOD(fn){
     if(fn.transferencia.ativo)adicSal+=fn.salario*(parseFloat(fn.transferencia.percentual)||0)/100; // Rev123
     if(fn.noturno.ativo)adicSal+=fn.salario*(parseFloat(fn.noturno.percentual)||0)/100;
   }
-  var baseEncargos=fn.salario+adicSal+heVal+hAdc70Val+hAdc100Val;
+  var baseEncargos=fn.salario+adicSal+heVal+hAdc50Val+hAdc70Val+hAdc100Val;
   var baseSal=fn.regime==="PJ"?fn.salario:baseEncargos*getFENCAtual();
   var fm=getFM();
   var temAlojamento=(fn.alojamento==="Familiar"||fn.alojamento==="Republica");
@@ -4169,7 +4174,7 @@ function custoUnitMOD(fn){
   var alojVal=alimAloj+moradiaVal;
   var vavrBruto=S.aloj.vlrVaVr||0,vavr=alimAtivaVavr?0:vavrBruto; // mesmo valor configurado em Eng.Custos, aplicado a todos (igual MOI)
   var baseComFm=(baseSal+adicionais)*fm;
-  return{alimAtiva:alimAtivaAloj||alimAtivaVavr,alimAlojAtiva:alimAtivaAloj,vavrAtiva:alimAtivaVavr,alimAlojInfo:alimAtivaAloj?alimAlojBruto:0,vavrInfo:alimAtivaVavr?vavrBruto:0,base:baseComFm,alojVal:alojVal,moradiaVal:moradiaVal,alimAlojVal:alimAloj,vavrVal:vavr,total:baseComFm+alojVal+vavr,heVal:heVal,baseEncargos:baseEncargos,adicionaisVal:adicionais*fm,horaAdc70Val:hAdc70Val*fm,horaAdc100Val:hAdc100Val*fm};
+  return{alimAtiva:alimAtivaAloj||alimAtivaVavr,alimAlojAtiva:alimAtivaAloj,vavrAtiva:alimAtivaVavr,alimAlojInfo:alimAtivaAloj?alimAlojBruto:0,vavrInfo:alimAtivaVavr?vavrBruto:0,base:baseComFm,alojVal:alojVal,moradiaVal:moradiaVal,alimAlojVal:alimAloj,vavrVal:vavr,total:baseComFm+alojVal+vavr,heVal:heVal,baseEncargos:baseEncargos,adicionaisVal:adicionais*fm,horaAdc50Val:hAdc50Val*fm,horaAdc70Val:hAdc70Val*fm,horaAdc100Val:hAdc100Val*fm};
 }
 // Custo unitario MOI com adicionais individuais (Insalubridade/Transferencia/Noturno) e Alojamento (Familiar/Republica/N-A)
 function custoUnitMOI(p){
@@ -4178,6 +4183,7 @@ function custoUnitMOI(p){
   var heVal=(p.regime==="CLT"&&p.tipoHora==="horista")?calcHE(p.salario,heCfgMoi(p),heExtraNoturno(p)):0;
   var vh=p.salario/HMES;
   var ehHorista=(p.regime==="CLT"&&p.tipoHora==="horista");
+  var hAdc50Val=ehHorista?(parseFloat(p.horaAdc50)||0)*vh*(1.50+exN):0; // Rev170
   var hAdc70Val=ehHorista?(parseFloat(p.horaAdc70)||0)*vh*(1.70+exN):0;
   var hAdc100Val=ehHorista?(parseFloat(p.horaAdc100)||0)*vh*(2.00+exN):0;
   // Rev41: base de encargos = Salario + Adicionais (Insalubridade/Transferencia/Noturno) + HE (horas extras configuradas e horas adicionais 70%/100%)
@@ -4188,7 +4194,7 @@ function custoUnitMOI(p){
     if(p.transferencia.ativo)adicSal+=p.salario*(parseFloat(p.transferencia.percentual)||0)/100;
     if(p.noturno.ativo)adicSal+=p.salario*(parseFloat(p.noturno.percentual)||0)/100;
   }
-  var baseEncargos=p.salario+adicSal+heVal+hAdc70Val+hAdc100Val;
+  var baseEncargos=p.salario+adicSal+heVal+hAdc50Val+hAdc70Val+hAdc100Val;
   var baseSal=p.regime==="PJ"?p.salario:baseEncargos*getFENCAtual();
   var fm=getFM();
   var temAlojamento=(p.alojamento==="Familiar"||p.alojamento==="Republica");
@@ -4202,7 +4208,7 @@ function custoUnitMOI(p){
   var alojVal=alimAloj+moradiaVal;
   var vavrBruto=S.aloj.vlrVaVr||0,vavr=alimAtivaVavr?0:vavrBruto;
   var baseComFm=(baseSal+adicionais)*fm;
-  return{alimAtiva:alimAtivaAloj||alimAtivaVavr,alimAlojAtiva:alimAtivaAloj,vavrAtiva:alimAtivaVavr,alimAlojInfo:alimAtivaAloj?alimAlojBruto:0,vavrInfo:alimAtivaVavr?vavrBruto:0,base:baseComFm,alojVal:alojVal,moradiaVal:moradiaVal,vavrVal:vavr,alimAlojVal:alimAloj,total:baseComFm+alojVal+vavr,heVal:heVal,baseEncargos:baseEncargos,adicionaisVal:adicionais*fm,horaAdc70Val:hAdc70Val*fm,horaAdc100Val:hAdc100Val*fm};
+  return{alimAtiva:alimAtivaAloj||alimAtivaVavr,alimAlojAtiva:alimAtivaAloj,vavrAtiva:alimAtivaVavr,alimAlojInfo:alimAtivaAloj?alimAlojBruto:0,vavrInfo:alimAtivaVavr?vavrBruto:0,base:baseComFm,alojVal:alojVal,moradiaVal:moradiaVal,vavrVal:vavr,alimAlojVal:alimAloj,total:baseComFm+alojVal+vavr,heVal:heVal,baseEncargos:baseEncargos,adicionaisVal:adicionais*fm,horaAdc50Val:hAdc50Val*fm,horaAdc70Val:hAdc70Val*fm,horaAdc100Val:hAdc100Val*fm};
 }
 // === Memoria de calculo detalhada (modal) para linhas de colaborador MOD/MOI ===
 function calcSecHeader(t){return "<tr><td colspan='2' style='padding:10px 8px 4px;font-size:11px;font-weight:700;color:#1e40af;text-transform:uppercase;border-bottom:1px solid #e2e8f0'>"+t+"</td></tr>";}
@@ -4705,6 +4711,7 @@ function abrirCalcMod(idx){
     if(fn.insalubridade.ativo){h+=calcLinha("Insalubridade ("+fn.insalubridade.percentual+"%)",fmt(fn.salario*(parseFloat(fn.insalubridade.percentual)||0)/100));temAdic=true;}
     if(fn.transferencia.ativo){h+=calcLinha("Transferência ("+pct2Txt(fn.transferencia.percentual)+"%)",fmt(fn.salario*(parseFloat(fn.transferencia.percentual)||0)/100));temAdic=true;} // Rev123
     if(fn.noturno.ativo){h+=calcLinha("Noturno ("+fn.noturno.percentual+"%)",fmt(fn.salario*(parseFloat(fn.noturno.percentual)||0)/100));temAdic=true;}
+    if(ehHorista&&(parseFloat(fn.horaAdc50)||0)>0){h+=calcLinha("Hora Adicional "+(50+heNotMemo)+"% ("+fn.horaAdc50+"h x "+fmt(vh)+" x "+(1.50+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc50Val));temAdic=true;} // Rev170
     if(ehHorista&&(parseFloat(fn.horaAdc70)||0)>0){h+=calcLinha("Hora Adicional "+(70+heNotMemo)+"% ("+fn.horaAdc70+"h x "+fmt(vh)+" x "+(1.70+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc70Val));temAdic=true;}
     if(ehHorista&&(parseFloat(fn.horaAdc100)||0)>0){h+=calcLinha("Hora Adicional "+(100+heNotMemo)+"% ("+fn.horaAdc100+"h x "+fmt(vh)+" x "+(2.00+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc100Val));temAdic=true;}
     if(!temAdic)h+=calcLinha("Nenhum adicional ativo","-");
@@ -4774,6 +4781,7 @@ function abrirCalcMoi(idx){
     if(p.insalubridade.ativo){h+=calcLinha("Insalubridade ("+p.insalubridade.percentual+"%)",fmt(p.salario*(parseFloat(p.insalubridade.percentual)||0)/100));temAdic=true;}
     if(p.transferencia.ativo){h+=calcLinha("Transferência ("+pct2Txt(p.transferencia.percentual)+"%)",fmt(p.salario*(parseFloat(p.transferencia.percentual)||0)/100));temAdic=true;}
     if(p.noturno.ativo){h+=calcLinha("Noturno ("+p.noturno.percentual+"%)",fmt(p.salario*(parseFloat(p.noturno.percentual)||0)/100));temAdic=true;}
+    if(ehHorista&&(parseFloat(p.horaAdc50)||0)>0){h+=calcLinha("Hora Adicional "+(50+heNotMemo)+"% ("+p.horaAdc50+"h x "+fmt(vh)+" x "+(1.50+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc50Val));temAdic=true;} // Rev170
     if(ehHorista&&(parseFloat(p.horaAdc70)||0)>0){h+=calcLinha("Hora Adicional "+(70+heNotMemo)+"% ("+p.horaAdc70+"h x "+fmt(vh)+" x "+(1.70+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc70Val));temAdic=true;}
     if(ehHorista&&(parseFloat(p.horaAdc100)||0)>0){h+=calcLinha("Hora Adicional "+(100+heNotMemo)+"% ("+p.horaAdc100+"h x "+fmt(vh)+" x "+(2.00+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc100Val));temAdic=true;}
     if(!temAdic)h+=calcLinha("Nenhum adicional ativo","-");
@@ -5391,6 +5399,7 @@ function novoColaboradorMoi(){
   document.getElementById("em-noturno-ativo").checked=false;
   document.getElementById("em-trabnot").checked=false; // Rev42
   document.getElementById("em-noturno-perc").value=0;
+  document.getElementById("em-hora50").value=0;
   document.getElementById("em-hora70").value=0;
   document.getElementById("em-hora100").value=0;
   alojPopularSelect("em","");
@@ -5438,6 +5447,7 @@ function abrirEditMoi(idx){
   document.getElementById("em-noturno-ativo").checked=p.noturno.ativo;
   document.getElementById("em-trabnot").checked=!!p.trabNoturno; // Rev42
   document.getElementById("em-noturno-perc").value=p.noturno.percentual||0;
+  document.getElementById("em-hora50").value=p.horaAdc50||0;
   document.getElementById("em-hora70").value=p.horaAdc70||0;
   document.getElementById("em-hora100").value=p.horaAdc100||0;
   alojPopularSelect("em",p.alojLinhaId||"");
@@ -5482,6 +5492,7 @@ function salvarEditMoi(){
   p.transferencia={ativo:document.getElementById("em-transf-ativo").checked,percentual:parseFloat(document.getElementById("em-transf-perc").value)||0};
   p.trabNoturno=document.getElementById("em-trabnot").checked; // Rev42
   p.noturno={ativo:document.getElementById("em-noturno-ativo").checked,percentual:parseFloat(document.getElementById("em-noturno-perc").value)||0};
+  p.horaAdc50=parseFloat(document.getElementById("em-hora50").value)||0;
   p.horaAdc70=parseFloat(document.getElementById("em-hora70").value)||0;
   p.horaAdc100=parseFloat(document.getElementById("em-hora100").value)||0;
   var modoMoradiaSel=document.querySelector("input[name='em-moradia-modo']:checked");
@@ -5581,6 +5592,7 @@ function novaFuncaoMod(){
   document.getElementById("em2-transf-ativo").checked=false;document.getElementById("em2-transf-perc").value=0; // Rev123
   document.getElementById("em2-trabnot").checked=false; // Rev42
   document.getElementById("em2-noturno-perc").value=0;
+  document.getElementById("em2-hora50").value=0;
   document.getElementById("em2-hora70").value=0;
   document.getElementById("em2-hora100").value=0;
   document.getElementById("em2-alojamento").value="N/A";
@@ -5630,6 +5642,7 @@ function abrirEditMod(idx){
   document.getElementById("em2-transf-ativo").checked=fn.transferencia.ativo;document.getElementById("em2-transf-perc").value=fn.transferencia.percentual||0; // Rev123
   document.getElementById("em2-trabnot").checked=!!fn.trabNoturno; // Rev42
   document.getElementById("em2-noturno-perc").value=fn.noturno.percentual||0;
+  document.getElementById("em2-hora50").value=fn.horaAdc50||0;
   document.getElementById("em2-hora70").value=fn.horaAdc70||0;
   document.getElementById("em2-hora100").value=fn.horaAdc100||0;
   document.getElementById("em2-alojamento").value=fn.alojamento;
@@ -5702,6 +5715,7 @@ function salvarEditMod(){
   fn.trabNoturno=document.getElementById("em2-trabnot").checked; // Rev42
   fn.noturno={ativo:document.getElementById("em2-noturno-ativo").checked,percentual:parseFloat(document.getElementById("em2-noturno-perc").value)||0};
   fn.transferencia={ativo:document.getElementById("em2-transf-ativo").checked,percentual:parseFloat(document.getElementById("em2-transf-perc").value)||0}; // Rev123
+  fn.horaAdc50=parseFloat(document.getElementById("em2-hora50").value)||0;
   fn.horaAdc70=parseFloat(document.getElementById("em2-hora70").value)||0;
   fn.horaAdc100=parseFloat(document.getElementById("em2-hora100").value)||0;
   fn.alojamento=document.getElementById("em2-alojamento").value;
@@ -5768,7 +5782,7 @@ async function exportarModeloModExcel(comDados){
     await carregarExcelJS();
     var wb=new ExcelJS.Workbook();wb.creator="Controle de Custos de Obra";wb.created=new Date();
     var ws=wb.addWorksheet("Modelo M.O.D.",{views:[{state:"frozen",xSplit:1,ySplit:1}]});
-    var cab=[["Função",32],["Salário (R$)",15],["Regime",10],["Tipo de Hora",14],["Alojamento",14],["Moradia customizada (R$)",22],["Insalubridade (%)",16],["Adicional de Transferência (%)",24],["Adicional Noturno (%)",20],["Hora Adicional 70% (h/mês)",24],["Hora Adicional 100% (h/mês)",25],["Desmobilizado",15]];
+    var cab=[["Função",32],["Salário (R$)",15],["Regime",10],["Tipo de Hora",14],["Alojamento",14],["Moradia customizada (R$)",22],["Insalubridade (%)",16],["Adicional de Transferência (%)",24],["Adicional Noturno (%)",20],["Hora Adicional 50% (h/mês)",24],["Hora Adicional 70% (h/mês)",24],["Hora Adicional 100% (h/mês)",25],["Desmobilizado",15]];
     var NFIX=cab.length,linhaCab=[];
     cab.forEach(function(x,i){linhaCab.push(x[0]);ws.getColumn(i+1).width=x[1];});
     meses.forEach(function(m,i){var p=m.split("-");linhaCab.push(p[1]+"/"+p[0]);ws.getColumn(NFIX+i+1).width=9;});
@@ -5785,7 +5799,7 @@ async function exportarModeloModExcel(comDados){
         var linha=[fn.funcao,fn.salario,fn.regime,fn.regime==="CLT"?(fn.tipoHora==="mensalista"?"Mensalista":"Horista"):"",nomeAloj[fn.alojamento]||"N/A",
           (fn.moradiaCustom&&fn.moradiaCustom.ativo&&fn.moradiaCustom.valor>0)?fn.moradiaCustom.valor:"",
           fn.insalubridade.ativo?fn.insalubridade.percentual:"",fn.transferencia.ativo?fn.transferencia.percentual:"",fn.noturno.ativo?fn.noturno.percentual:"",
-          fn.horaAdc70||"",fn.horaAdc100||"",fn.desmobilizado?"Sim":"Não"];
+          fn.horaAdc50||"",fn.horaAdc70||"",fn.horaAdc100||"",fn.desmobilizado?"Sim":"Não"];
         meses.forEach(function(m){linha.push(fn.qtdPorMes[m]||"");});
         ws.addRow(linha);
       });
@@ -5812,7 +5826,7 @@ async function exportarModeloModExcel(comDados){
       ["Alojamento: N/A, Familiar ou República. Familiar recebe Moradia; República recebe Moradia + Alimentação Alojado. Vazio = N/A para função nova.",false],
       ["Moradia customizada (R$): valor mensal de moradia só para esta função. Vazio ou 0 = usar o valor calculado em Eng. Custos.",false],
       ["Insalubridade (%) e Adicional Noturno (%): percentual sobre o salário (só CLT). 0 = desativa. Vazio = não altera (função nova: sem adicional).",false],
-      ["Hora Adicional 70% / 100% (h/mês): quantidade de horas por mês (só CLT horista).",false],
+      ["Hora Adicional 50% / 70% / 100% (h/mês): quantidade de horas por mês (só CLT horista).",false],
       ["Desmobilizado: Sim ou Não. Funções desmobilizadas vão para o fim da lista.",false],
       ["Colunas dos meses (MM/AAAA): quantidade de PESSOAS naquela função em cada mês da obra. Meses fora do período da obra são ignorados.",false],
       ["",false],
@@ -5854,6 +5868,7 @@ function analisarPlanilhaModExterno(arr){
     else if(/^insalubridade/.test(n))mapa.insal=ci;
     else if(n.indexOf("transfer")>=0)mapa.transf=ci; // Rev123
     else if(n.indexOf("noturno")>=0)mapa.noturno=ci;
+    else if(/^hora/.test(n)&&/\b50\b/.test(n))mapa.h50=ci; // Rev170
     else if(/^hora/.test(n)&&/\b70\b/.test(n))mapa.h70=ci;
     else if(/^hora/.test(n)&&/\b100\b/.test(n))mapa.h100=ci;
     else if(/^desmobiliz/.test(n))mapa.desmob=ci;
@@ -5894,6 +5909,8 @@ function analisarPlanilhaModExterno(arr){
     var trf=modLerNum(cel(row,mapa.transf)); // Rev123
     if(trf!==undefined){if(isNaN(trf)||trf<0||trf>100){res.erros.push("Linha "+L+" ("+funcao+"): Adicional de Transferência (%) inválido (0 a 100).");continue;}d.transferencia={ativo:trf>0,percentual:trf};}
     var h70=modLerNum(cel(row,mapa.h70)),h100=modLerNum(cel(row,mapa.h100));
+    var h50=modLerNum(cel(row,mapa.h50)); // Rev170
+    if(h50!==undefined){if(isNaN(h50)||h50<0){res.erros.push("Linha "+L+" ("+funcao+"): Hora Adicional 50% inválida.");continue;}d.horaAdc50=h50;}
     if(h70!==undefined){if(isNaN(h70)||h70<0){res.erros.push("Linha "+L+" ("+funcao+"): Hora Adicional 70% inválida.");continue;}d.horaAdc70=h70;}
     if(h100!==undefined){if(isNaN(h100)||h100<0){res.erros.push("Linha "+L+" ("+funcao+"): Hora Adicional 100% inválida.");continue;}d.horaAdc100=h100;}
     var dm=cel(row,mapa.desmob);
@@ -5976,7 +5993,7 @@ function confirmarImportModExterno(){
     if(!fn){fn={qtdPorMes:{}};S.modData.push(fn);novas++;}else atualizadas++;
     normMod(fn);
     var d=op.dados,antesDesmob=!!fn.desmobilizado;
-    ["funcao","salario","regime","tipoHora","alojamento","moradiaCustom","insalubridade","transferencia","noturno","horaAdc70","horaAdc100","desmobilizado"].forEach(function(k){if(d[k]!==undefined)fn[k]=d[k];});
+    ["funcao","salario","regime","tipoHora","alojamento","moradiaCustom","insalubridade","transferencia","noturno","horaAdc50","horaAdc70","horaAdc100","desmobilizado"].forEach(function(k){if(d[k]!==undefined)fn[k]=d[k];});
     if(!fn.regime)fn.regime="CLT";
     Object.keys(d.meses).forEach(function(m){if(d.meses[m]>0)fn.qtdPorMes[m]=d.meses[m];else delete fn.qtdPorMes[m];});
     normMod(fn);
