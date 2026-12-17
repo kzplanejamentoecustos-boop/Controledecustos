@@ -11330,8 +11330,8 @@ function dqvQuadValor(el,cfg){
       "<div class='dash-money-wrap'><span class='dash-money-rs'>R$</span><input type='text' inputmode='decimal' class='dash-money-inp' id='dash-inp-"+c+"' value='"+val+"' placeholder='0,00' onchange='dashSetFD(\""+c+"\",this.value)' onkeydown='if(event.key===\"Enter\")this.blur()'></div>"+sub+"</div>";}
   el.className="dqv dqv-q34";
   el.innerHTML="<div class='dqv-tile'><div class='dqv-tit'>"+cfg.titGauge+"</div>"+dqvGauge(pct,pct!==null&&pct>100?"re":"")+"<div class='dqv-sub'>"+cfg.subGauge+"</div></div>"+
-    "<div class='dqv-list'>"+campo(cfg.lblA,cfg.campoA,"#cbd5e1")+campo(cfg.lblB,cfg.campoB,"var(--qbar)")+
-      "<div class='dqv-li'><i style='background:"+(saldo!==null&&saldo<0?"#dc2626":"#16a34a")+"'></i><span>"+cfg.lblSaldo+"</span><b class='"+(saldo!==null&&saldo<0?"re":"gr")+"'>"+(saldo===null?"—":fmt(saldo))+"</b>"+
+    "<div class='dqv-list'>"+campo(cfg.lblA,cfg.campoA,"transparent")+campo(cfg.lblB,cfg.campoB,"var(--qbar)")+
+      "<div class='dqv-li'><i style='background:"+(saldo!==null&&saldo<0?"#dc2626":"#cbd5e1")+"'></i><span>"+cfg.lblSaldo+"</span><b class='"+(saldo!==null&&saldo<0?"re":"gr")+"'>"+(saldo===null?"—":fmt(saldo))+"</b>"+
       (pct===null?"":"<div class='dqv-stack' style='grid-column:2'><span style='width:"+Math.min(100,pct).toFixed(2)+"%;background:var(--qbar)'></span></div>")+"</div>"+
     "</div>";
 }
