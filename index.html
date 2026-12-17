@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev162</title>
+<title>Controle de Custos de Obra — Rev163</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev162 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev163 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25619,6 +25619,98 @@ window.rcOrdenarSubabas=function(){
 var oS=window.receitaSetSubTab;
 if(typeof oS==="function")window.receitaSetSubTab=function(){var r=oS.apply(this,arguments);try{rcOrdenarSubabas();}catch(e){}return r;};
 try{rcOrdenarSubabas();}catch(e){}
+})();
+</script>
+<style id="rev163-capex-planilha-css">
+#rcsec4 table.cx163{font-size:11.5px;width:auto}
+#rcsec4 table.cx163 th{background:#1e293b;color:#fff;padding:5px 8px;text-align:right;font-weight:600;position:sticky;z-index:2}
+#rcsec4 table.cx163 thead tr:first-child th{top:0;text-align:center;border-left:1px solid #ffffff26}
+#rcsec4 table.cx163 thead tr:nth-child(2) th{top:26px;font-weight:500;font-size:10.5px;border-left:1px solid #ffffff22}
+#rcsec4 table.cx163 th.c0,#rcsec4 table.cx163 td.c0{position:sticky;left:0;z-index:3;text-align:left;width:270px;font-family:Segoe UI,sans-serif}
+#rcsec4 table.cx163 td{overflow:hidden;padding:5px 8px;border-bottom:1px solid #e2e8f0;color:#1e293b;background:#fff;font-family:Consolas,monospace;text-align:right}
+#rcsec4 table.cx163 tr.n0 td{background:#e2e8f0;color:#0f172a;font-weight:700}
+#rcsec4 table.cx163 tr.n1 td{background:#f1f5f9;color:#0f172a;font-weight:700}
+
+#rcsec4 table.cx163 tr.n2:hover td{background:#f8fafc}
+#rcsec4 table.cx163 tr.n2 td.c0{padding-left:18px}
+#rcsec4 table.cx163 td.re{color:#0f766e}
+#rcsec4 table.cx163 td.atual{box-shadow:inset 0 0 0 999px #3b82f614}#rcsec4 table.cx163 th.atual{background:#334155}
+#rcsec4 table.cx163 tr.dre td{background:#f8fafc;color:#0f172a;font-weight:600;border-top:2px solid #1e293b}
+#rcsec4 table.cx163 tr.dre td.m{background:#ccfbf1;color:#0f766e}#rcsec4 table.cx163 tr.dre td.p{background:#e0e7ff;color:#3730a3}
+</style>
+<script id="rev163-capex-planilha">
+/* ===================== Rev163: sub-aba CAPEX no formato da planilha =====================
+   Ao importar o CAPEX (botao ou junto com o BM) guarda a aba inteira em S.receitaCapex.tabela: linhas (Contrato Principal,
+   grupos e itens, pelo agrupamento da planilha), total e, por mes, previsto (rotulo da planilha: Atual P6 / Tendencia P6 /
+   Previsto LB...) e realizado. A sub-aba mostra a tabela como na planilha, com a linha "Receita Contrato na DRE" no fim. */
+(function(){
+function nrm(s){return typeof rcNorm==="function"?rcNorm(s):String(s==null?"":s).toUpperCase().trim();}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function mesDe(c){if(!c)return null;var v=c.v;
+  if(c.t==="n"&&v>30000&&v<80000&&XLSX.SSF){var d=XLSX.SSF.parse_date_code(v);if(d)return d.y+"-"+String(d.m).padStart(2,"0");}
+  if(v instanceof Date&&!isNaN(v))return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0");
+  if(typeof v==="string"){var m=v.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+"-"+m[2];}return null;}
+function lerTabela(wb){
+  var nomes=wb.SheetNames||[],cand=nomes.filter(function(n){return nrm(n)==="CAPEX";}).concat(nomes.filter(function(n){return nrm(n)!=="CAPEX";}));
+  for(var s=0;s<cand.length;s++){
+    var ws=wb.Sheets[cand[s]];if(!ws||!ws["!ref"])continue;var R=XLSX.utils.decode_range(ws["!ref"]),cel=function(r,c){return ws[XLSX.utils.encode_cell({r:r,c:c})];};
+    var lh=-1;for(var r=R.s.r;r<=Math.min(R.e.r,R.s.r+15)&&lh<0;r++){var n=0;for(var c=R.s.c;c<=R.e.c;c++)if(mesDe(cel(r,c)))n++;if(n>=3)lh=r;}
+    if(lh<0)continue;
+    var cLab=-1,lin0=-1;
+    for(var r2=lh+1;r2<=R.e.r&&lin0<0;r2++)for(var c2=R.s.c;c2<=Math.min(R.e.c,R.s.c+6);c2++){var x=cel(r2,c2);if(x&&nrm(x.v).indexOf("CONTRATO PRINCIPAL")>=0){cLab=c2;lin0=r2;break;}}
+    if(lin0<0)continue;
+    var meses=[],cTot=-1,cCurva=-1,cDif=-1;
+    for(var c3=R.s.c;c3<=R.e.c;c3++){var mk=mesDe(cel(lh,c3));
+      if(mk){var sub=cel(lh+1,c3),sub2=cel(lh+1,c3+1),re=sub2&&nrm(sub2.v).indexOf("REALIZ")>=0&&!mesDe(cel(lh,c3+1));
+        meses.push({mes:mk,sub:sub&&sub.v!=null?String(sub.v):"Previsto",cp:c3,cr:re?c3+1:-1});if(re)c3++;continue;}
+      var t=nrm((cel(lh,c3)||{}).v);if(t.indexOf("TOTAL NA CURVA")>=0)cCurva=c3;else if(t.indexOf("DIFEREN")>=0)cDif=c3;}
+    for(var c4=cLab+1;c4<(meses[0]?meses[0].cp:cLab+3);c4++){var v4=cel(lin0,c4);if(v4&&v4.t==="n"){cTot=c4;break;}}
+    var rowsMeta=ws["!rows"]||[],linhas=[],ng=0,num=function(r,c){if(c<0)return null;var z=cel(r,c);return z&&z.t==="n"?Math.round(z.v*100)/100:(z&&z.v!=null&&z.v!==""?(parseValorIndiretoBR(z.v)||0):null);};
+    for(var r3=lin0;r3<=R.e.r;r3++){var lb=cel(r3,cLab);if(!lb||lb.v==null||String(lb.v).trim()==="")continue;
+      var lv=rowsMeta[r3]&&rowsMeta[r3].level?rowsMeta[r3].level:0,nivel=r3===lin0?0:(lv>0?2:1);if(nivel===1)ng++;
+      linhas.push({label:String(lb.v).trim(),nivel:nivel,g:ng,total:num(r3,cTot),curva:num(r3,cCurva),dif:num(r3,cDif),
+        prev:meses.map(function(m){return num(r3,m.cp)||0;}),real:meses.map(function(m){return m.cr>=0?num(r3,m.cr):null;})});}
+    if(!rowsMeta.some(function(x){return x&&x.level;})){ // sem agrupamento: itens entre grupos pelo nome
+      linhas.forEach(function(l,i){if(i&&!/^CUSTOS?\b|^TOTAL/i.test(l.label))l.nivel=2;});}
+    return {aba:cand[s],meses:meses.map(function(m){return {mes:m.mes,sub:m.sub,temReal:m.cr>=0};}),linhas:linhas,temCurva:cCurva>=0,temDif:cDif>=0};
+  }
+  return null;
+}
+window.receitaLerCapexTabela=lerTabela;
+// guardar a tabela nas duas formas de importar
+var oL=window.receitaLerCapexBM;
+if(typeof oL==="function")window.receitaLerCapexBM=function(wb){var cx=oL.apply(this,arguments);if(cx)try{cx.tabela=lerTabela(wb);}catch(e){console.error("[Rev163]",e);}return cx;};
+var oA=window.receitaAplicarResumoBM;
+if(typeof oA==="function")window.receitaAplicarResumoBM=function(wb){var antes=S.receitaCapex,r=oA.apply(this,arguments);
+  try{if(wb&&S.receitaCapex&&S.receitaCapex!==antes&&!S.receitaCapex.tabela)S.receitaCapex.tabela=lerTabela(wb);}catch(e){console.error("[Rev163]",e);}return r;};
+function n(v){return v==null?"":drgNum(v);}
+var oR=window.rcCapexRender;
+if(typeof oR==="function")window.rcCapexRender=function(){
+  var r=oR.apply(this,arguments);
+  try{
+    var cx=S.receitaCapex,tw=document.querySelector("#rcsec4 .cx-tw");if(!cx||!tw)return r;
+    var T=cx.tabela;
+    if(!T||!T.linhas||!T.linhas.length){tw.insertAdjacentHTML("beforebegin","<div style='margin:0 14px 8px;padding:7px 10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;font-size:12px'>Este CAPEX foi lido antes desta versão. Importe a planilha de novo para ver a tabela no formato da planilha (todas as linhas).</div>");return r;}
+    var meses=mesesObra(),set={};meses.forEach(function(m){set[m]=1;});
+    var D=null;try{D=drgReceitaPorModo(meses,{});}catch(e){}
+    var hoje=null;try{hoje=getMA();}catch(e){}
+    var h1="<tr><th class='c0' rowspan='2'>"+esc(T.aba||"CAPEX")+"</th><th rowspan='2'>Total</th>",h2="<tr>";
+    T.meses.forEach(function(m){var at=m.mes===hoje?" atual":"";h1+="<th colspan='"+(m.temReal?2:1)+"' class='"+at+"'>"+mlbl(m.mes)+"</th>";h2+="<th class='"+at+"'>"+esc(m.sub)+"</th>"+(m.temReal?"<th class='"+at+"'>Realizado</th>":"");});
+    if(T.temCurva){h1+="<th rowspan='2'>Total na Curva<br><small>(Real + Previsto)</small></th>";}
+    if(T.temDif){h1+="<th rowspan='2'>Diferença<br><small>vs Total</small></th>";}
+    h1+="</tr>";h2+="</tr>";
+    var body="";
+    T.linhas.forEach(function(l){body+="<tr class='n"+l.nivel+(l.nivel===1&&l.g%2===0?" cxg2":"")+"'><td class='c0' title='"+esc(l.label)+"'><div style='overflow:hidden;text-overflow:ellipsis'>"+esc(l.label)+"</div></td><td>"+n(l.total)+"</td>";
+      T.meses.forEach(function(m,j){var at=m.mes===hoje?" atual":"";body+="<td class='"+at+"'>"+n(l.prev[j])+"</td>"+(m.temReal?"<td class='re"+at+"'>"+(l.real[j]==null?"":n(l.real[j]))+"</td>":"");});
+      if(T.temCurva)body+="<td>"+n(l.curva)+"</td>";if(T.temDif)body+="<td>"+n(l.dif)+"</td>";body+="</tr>";});
+    if(D){body+="<tr class='dre'><td class='c0' title='Valor que a DRE usa na linha Receita Contrato: medido nos meses consolidados, previsto do CAPEX ajustado nos demais. Meses fora do período da obra entram no primeiro ou último mês.'>Receita Contrato na DRE</td><td>"+drgNum(D.total)+"</td>";
+      T.meses.forEach(function(m){var v=set[m.mes]?(D.meses[m.mes]||0):null,c=D.capexMes?D.capexMes[m.mes]:null;body+="<td colspan='"+(m.temReal?2:1)+"' class='"+(v===null?"":(c||"m"))+"' style='text-align:center'>"+(v===null?"<span style='color:#94a3b8'>fora do período</span>":drgNum(v)+(c==="p"?" <small>prev.</small>":" <small>med.</small>"))+"</td>";});
+      if(T.temCurva)body+="<td></td>";if(T.temDif)body+="<td></td>";body+="</tr>";}
+    var cg="<col style='width:280px'><col style='width:120px'>",wt=400;T.meses.forEach(function(m){var k=m.temReal?2:1;for(var q=0;q<k;q++){cg+="<col style='width:112px'>";wt+=112;}});if(T.temCurva){cg+="<col style='width:130px'>";wt+=130;}if(T.temDif){cg+="<col style='width:120px'>";wt+=120;}
+    tw.innerHTML="<table class='cx163' style='table-layout:fixed;width:"+wt+"px'><colgroup>"+cg+"</colgroup><thead>"+h1+h2+"</thead><tbody>"+body+"</tbody></table>";
+  }catch(e){console.error("[Rev163]",e);}
+  return r;
+};
 })();
 </script>
 </body>
