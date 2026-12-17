@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev163</title>
+<title>Controle de Custos de Obra — Rev164</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev163 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev164 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25562,7 +25562,7 @@ function montar(){
 window.rcCapexRender=function(){
   var d=document.getElementById("rcsec4");if(!d)return;var cx=S.receitaCapex,ro=so();
   var h="<div class='bh' style='padding:10px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px'><h3 style='font-size:13px;font-weight:700'>CAPEX — Previsto x Medido (Receita Contrato da DRE)</h3><div style='display:flex;gap:8px'>"+
-    (ro?"":"<button class='btn b-sm' style='background:#4338ca;color:#fff;border:none' onclick=\"document.getElementById('rc159-arq').click()\" title='Arquivo do BM (aba CAPEX) ou planilha só do CAPEX: linha de meses + linha Contrato Principal'>&#128229; Importar CAPEX</button>")+
+    (ro?"":"<button class='btn b-sm' style='background:#4338ca;color:#fff;border:none' onclick=\"document.getElementById('rc159-arq').click()\" title='Lê a primeira planilha do arquivo: linha de meses + linha Contrato Principal'>&#128229; Importar CAPEX</button>")+
     (cx&&!ro?"<button class='btn b-sm' style='background:#fff;color:#b91c1c;border:1px solid #fecaca' onclick='rcCapexExcluir()'>Excluir</button>":"")+
     "<input type='file' id='rc159-arq' accept='.xlsx,.xlsm,.xls' style='display:none' onchange='rcCapexImportar(this)'></div></div>";
   if(!cx||!cx.porMes){d.innerHTML=h+"<div class='cx-vazio'>Nenhum CAPEX lido. Importe o arquivo do <b>BM</b> (aba CAPEX) ou uma planilha só com o CAPEX.<br>O CAPEX também é lido ao incluir um BM. Na DRE, a Receita Contrato usa o medido nos meses com BM consolidado e o previsto do CAPEX nos demais.</div>";return;}
@@ -25712,6 +25712,27 @@ if(typeof oR==="function")window.rcCapexRender=function(){
   return r;
 };
 })();
+</script>
+<script id="rev164-capex-primeira-planilha">
+/* ===================== Rev164: Importar CAPEX le somente a primeira planilha do arquivo =====================
+   O botao Importar CAPEX (aba Receita -> CAPEX) usa so a 1a planilha (aba) do arquivo, qualquer que seja o nome.
+   A leitura junto com o BM (Incluir BM / atualizar pelo RESUMO) continua usando a aba CAPEX do arquivo do BM. */
+window.rcCapexImportar=function(inp){
+  var f=inp.files&&inp.files[0];inp.value="";if(!f||document.body.classList.contains("modo-view"))return;
+  var rd=new FileReader();rd.onload=function(e){
+    try{var wb=XLSX.read(new Uint8Array(e.target.result),{type:"array",cellDates:true});
+      var nome=wb.SheetNames[0],wb1={SheetNames:["CAPEX"],Sheets:{CAPEX:wb.Sheets[nome]}};
+      var cx=receitaLerCapexBM(wb1);
+      if(!cx){alert("Não encontrei o CAPEX na primeira planilha do arquivo (\""+nome+"\"): preciso de uma linha com os meses e da linha \"Contrato Principal\".");return;}
+      cx.aba=nome;if(cx.tabela)cx.tabela.aba=nome;cx.arquivo=f.name;
+      cx.bm=S.receitaCapex&&S.receitaCapex.bm!=null?S.receitaCapex.bm:null;S.receitaCapex=cx;
+      var tp=0;Object.keys(cx.porMes).forEach(function(k){tp+=cx.porMes[k];});
+      if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Importou a planilha do CAPEX ("+f.name+", aba "+nome+"): "+Object.keys(cx.porMes).length+" meses, previsto "+fmt(tp)+" para a DRE");
+      try{rcCapexRender();}catch(x){}try{toast("CAPEX importado (aba "+nome+"): "+Object.keys(cx.porMes).length+" meses","ok");}catch(x){}
+      try{var s=document.getElementById("sec20");if(s&&s.offsetParent)renderDreGer();}catch(x){}
+    }catch(er){console.error("[Rev164]",er);alert("Não foi possível ler a planilha: "+er.message);}
+  };rd.readAsArrayBuffer(f);
+};
 </script>
 </body>
 </html>
