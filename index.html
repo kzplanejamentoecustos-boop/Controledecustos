@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev168</title>
+<title>Controle de Custos de Obra — Rev169</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev168 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev169 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -4703,7 +4703,7 @@ function abrirCalcMod(idx){
     h+=calcSecHeader(passo+". Adicionais Individuais");passo++;
     var temAdic=false;
     if(fn.insalubridade.ativo){h+=calcLinha("Insalubridade ("+fn.insalubridade.percentual+"%)",fmt(fn.salario*(parseFloat(fn.insalubridade.percentual)||0)/100));temAdic=true;}
-    if(fn.transferencia.ativo){h+=calcLinha("Transferência ("+fn.transferencia.percentual+"%)",fmt(fn.salario*(parseFloat(fn.transferencia.percentual)||0)/100));temAdic=true;} // Rev123
+    if(fn.transferencia.ativo){h+=calcLinha("Transferência ("+pct2Txt(fn.transferencia.percentual)+"%)",fmt(fn.salario*(parseFloat(fn.transferencia.percentual)||0)/100));temAdic=true;} // Rev123
     if(fn.noturno.ativo){h+=calcLinha("Noturno ("+fn.noturno.percentual+"%)",fmt(fn.salario*(parseFloat(fn.noturno.percentual)||0)/100));temAdic=true;}
     if(ehHorista&&(parseFloat(fn.horaAdc70)||0)>0){h+=calcLinha("Hora Adicional "+(70+heNotMemo)+"% ("+fn.horaAdc70+"h x "+fmt(vh)+" x "+(1.70+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc70Val));temAdic=true;}
     if(ehHorista&&(parseFloat(fn.horaAdc100)||0)>0){h+=calcLinha("Hora Adicional "+(100+heNotMemo)+"% ("+fn.horaAdc100+"h x "+fmt(vh)+" x "+(2.00+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc100Val));temAdic=true;}
@@ -4772,7 +4772,7 @@ function abrirCalcMoi(idx){
     h+=calcSecHeader(passo+". Adicionais Individuais");passo++;
     var temAdic=false;
     if(p.insalubridade.ativo){h+=calcLinha("Insalubridade ("+p.insalubridade.percentual+"%)",fmt(p.salario*(parseFloat(p.insalubridade.percentual)||0)/100));temAdic=true;}
-    if(p.transferencia.ativo){h+=calcLinha("Transferência ("+p.transferencia.percentual+"%)",fmt(p.salario*(parseFloat(p.transferencia.percentual)||0)/100));temAdic=true;}
+    if(p.transferencia.ativo){h+=calcLinha("Transferência ("+pct2Txt(p.transferencia.percentual)+"%)",fmt(p.salario*(parseFloat(p.transferencia.percentual)||0)/100));temAdic=true;}
     if(p.noturno.ativo){h+=calcLinha("Noturno ("+p.noturno.percentual+"%)",fmt(p.salario*(parseFloat(p.noturno.percentual)||0)/100));temAdic=true;}
     if(ehHorista&&(parseFloat(p.horaAdc70)||0)>0){h+=calcLinha("Hora Adicional "+(70+heNotMemo)+"% ("+p.horaAdc70+"h x "+fmt(vh)+" x "+(1.70+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc70Val));temAdic=true;}
     if(ehHorista&&(parseFloat(p.horaAdc100)||0)>0){h+=calcLinha("Hora Adicional "+(100+heNotMemo)+"% ("+p.horaAdc100+"h x "+fmt(vh)+" x "+(2.00+heNotMemo/100).toFixed(2).replace(".",",")+")",fmt(cu.horaAdc100Val));temAdic=true;}
@@ -6106,7 +6106,7 @@ function renderCustoModMatrix(){
     tb+="<td style='"+sC(1,rowBg)+"font-family:monospace;text-align:right'>"+fmt(fn.salario)+"</td>";
     var ehHoristaMod=(fn.regime==="CLT"&&fn.tipoHora==="horista");
     var horasHEMod=["semana","fimSemana"].map(function(dia,di){var h=ehHoristaMod?heModHorasPond(fn,dia):0;return "<td class='mono tr'"+(di===1?" style='border-right:2px solid #e2e8f0'":"")+(ehHoristaMod?" title='"+escAttrObs(heModTitulo(fn,dia))+"'":"")+">"+(h>0?fmtQtdBR(h)+"h":"-")+"</td>";}).join(""); // Rev70: horas medias ponderadas pela distribuicao
-    tb+="<td>"+bdg(fn.regime==="PJ"?"pu":"bl",fn.regime)+"</td><td class='mono tr' style='font-size:11px'>"+encPct+"</td><td class='tc'>"+(fn.insalubridade.ativo?bdg("or",fn.insalubridade.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='tc'>"+(fn.transferencia.ativo?bdg("or",fn.transferencia.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='tc'>"+(fn.noturno.ativo?bdg("or",fn.noturno.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='mono tr'>"+alimCelulaInfo(cu.vavrAtiva,cu.vavrVal,cu.vavrInfo)+"</td>"+horasHEMod;
+    tb+="<td>"+bdg(fn.regime==="PJ"?"pu":"bl",fn.regime)+"</td><td class='mono tr' style='font-size:11px'>"+encPct+"</td><td class='tc'>"+(fn.insalubridade.ativo?bdg("or",fn.insalubridade.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='tc'>"+(fn.transferencia.ativo?bdg("or",pct2Txt(fn.transferencia.percentual)+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='tc'>"+(fn.noturno.ativo?bdg("or",fn.noturno.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td><td class='mono tr'>"+alimCelulaInfo(cu.vavrAtiva,cu.vavrVal,cu.vavrInfo)+"</td>"+horasHEMod;
     tb+=linhaMeses;
     tb+="<td id='modrow-qtd-"+idx+"' data-r1='1' class='mono tr' style='position:sticky;right:110px;z-index:2;background:"+rowBg+";border-left:2px solid #e2e8f0;font-weight:700;text-align:center;color:#334155'>"+(qtdRow>0?qtdRow:"-")+"</td>";
     tb+="<td id='modrow-tot-"+idx+"' style='position:sticky;right:0;z-index:2;background:"+rowBg+";border-left:2px solid #e2e8f0;font-weight:700;color:#1e3a8a' class='mono tr'>"+fmt(totRow)+"</td>";
@@ -8149,7 +8149,7 @@ async function exportarMoiExcel(comPrevisto,wbExterno){
           rowR.getCell(4).value=p.regime;
           rowR.getCell(5).value=encPct;
           rowR.getCell(6).value=p.insalubridade.ativo?(p.insalubridade.percentual+"%"):"-";
-          rowR.getCell(7).value=p.transferencia.ativo?(p.transferencia.percentual+"%"):"-";
+          rowR.getCell(7).value=p.transferencia.ativo?(pct2Txt(p.transferencia.percentual)+"%"):"-";
           rowR.getCell(8).value=p.noturno.ativo?(p.noturno.percentual+"%"):"-";
           rowR.getCell(9).value=p.alojamento&&p.alojamento!=="N/A"?p.alojamento:"N/A";
           rowR.getCell(10).value=cu.moradiaVal||0;rowR.getCell(10).numFmt='"R$" #,##0.00';
@@ -9655,7 +9655,7 @@ function renderCustoMOMatrix(){
           tb+="<td class='mono tr'>"+fmt(p.salario)+"</td>";
           tb+="<td>"+bdg(p.regime==="PJ"?"pu":"bl",p.regime)+"</td><td class='mono tr' style='font-size:11px'>"+encPct+"</td>";
           tb+="<td class='tc'>"+(p.insalubridade.ativo?bdg("or",p.insalubridade.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td>";
-          tb+="<td class='tc'>"+(p.transferencia.ativo?bdg("or",p.transferencia.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td>";
+          tb+="<td class='tc'>"+(p.transferencia.ativo?bdg("or",pct2Txt(p.transferencia.percentual)+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td>";
           tb+="<td class='tc'>"+(p.noturno.ativo?bdg("or",p.noturno.percentual+"%"):"<span style='color:#cbd5e1'>-</span>")+"</td>";
           tb+="<td>"+(p.alojamento==="Republica"?bdg("gr","Republica"):p.alojamento==="Familiar"?bdg("bl","Familiar"):"<span style='color:#cbd5e1'>N/A</span>")+"</td>";
           var ratMoiCel=alojRateioInfo(p);
@@ -10885,6 +10885,8 @@ function receitaMedidoAcumulado(){var t=0;(S.receitaMedicoes||[]).forEach(functi
 function receitaFatDiretoAcumulado(){var t=0;(S.receitaMedicoes||[]).forEach(function(m){t+=receitaGetFaturamentoDireto(m.id);});return t;}
 function receitaFaturamentoAcumulado(){return receitaMedidoAcumulado()-receitaFatDiretoAcumulado();}
 function fmtPctBR(v){return v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+// Rev168: percentual com no maximo 2 casas decimais (ex.: 9,41 e 25), para valores vindos com muitas casas
+function pct2Txt(v){var n=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(",","."));if(!isFinite(n))return String(v==null?"":v);return n.toLocaleString("pt-BR",{maximumFractionDigits:2});}
 function dashSetAvancoFisico(v){
   var txt=String(v).trim().replace("%","").replace(",",".");
   if(txt===""){S.avancoFisicoPct=null;}
