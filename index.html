@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev157</title>
+<title>Controle de Custos de Obra — Rev158</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev157 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev158 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25391,6 +25391,21 @@ if(typeof oR==="function")window.renderDreGer=function(){
 // ao importar a projecao: vincula a linha e redesenha a DRE
 var oI=window.fdProjImportar;
 if(typeof oI==="function")window.fdProjImportar=function(){var r=oI.apply(this,arguments);setTimeout(function(){try{cache=null;drgGarantir();var s=document.getElementById("sec20");if(s&&s.offsetParent)renderDreGer();}catch(e){}},900);return r;};
+})();
+</script>
+<script id="rev158-fd-fora-soma">
+/* ===================== Rev158: Faturamento Direto da DRE fora da soma da Rec. Bruta =====================
+   A Receita Contrato (contrato) ja contem o FD. A linha Faturamento Direto vinculada a projecao (Rev157) mostra os valores,
+   mas nao soma na Rec. Bruta ("fora Σ"); continua sendo usada nas formulas: impostos sobre RB-FD e Rec. Liq. = RB-FD-IMP.
+   Aplica uma vez por base (o usuario pode marcar de novo "entra na soma" em Editar linha). */
+(function(){
+var oG=window.drgGarantir;
+if(typeof oG==="function")window.drgGarantir=function(){
+  var G=oG.apply(this,arguments);
+  try{if(!G.migrRev158){var mud=false;G.linhas.forEach(function(l){if(l.fonte==="fd_proj"){if(l.soma!==false){l.soma=false;mud=true;}G.migrRev158=true;}});
+    if(mud&&typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("DRE: linha Faturamento Direto (projeção) fora da soma da Rec. Bruta");}}catch(e){console.error("[Rev158]",e);}
+  return G;
+};
 })();
 </script>
 </body>
