@@ -25794,6 +25794,8 @@ window.rcCapexImportar=function(inp){
     S.indiretoData.forEach(function(it){if(it)its[it.id]=it;});
     Object.keys(S.saldoColunas).forEach(function(cat){var l=S.saldoColunas[cat];if(!Array.isArray(l))return;
       l.forEach(function(c){if(!c||!c.coladoEm||!c.valores||c.migrRev171)return;
+        // so replans passados (com outro replan colado depois); o replan em andamento fica como esta
+        if(!l.some(function(o){return o!==c&&o.coladoEm&&o.corte>c.corte;})){c.migrRev171=true;return;}
         var prev=null;l.forEach(function(o){if(o!==c&&o.coladoEm&&o.valores&&o.corte<c.corte&&(!prev||o.corte>prev.corte))prev=o;});
         var mud=0;
         if(prev)Object.keys(c.valores).forEach(function(k){var v=c.valores[k],pv=prev.valores[k];
