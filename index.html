@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev169</title>
+<title>Controle de Custos de Obra — Rev170</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev169 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev170 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -1650,7 +1650,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <h3>Planilha Detalhada Custo Indireto - Quantidade e Valor por Mês</h3>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Indireto')">&#10133; Novo Item</button>
-        <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Indireto')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
+        <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Indireto')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Replan Mensal</button>
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Indireto')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Indireto')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1676,7 +1676,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <h3>Planilha Detalhada Serviço - Quantidade e Valor por Mês</h3>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Servico')">&#10133; Novo Item</button>
-        <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Servico')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
+        <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Servico')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Replan Mensal</button>
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Servico')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Servico')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1702,7 +1702,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <h3>Planilha Detalhada Material - Quantidade e Valor por Mês</h3>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Material')">&#10133; Novo Item</button>
-        <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Material')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
+        <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Material')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Replan Mensal</button>
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Material')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Material')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -1728,7 +1728,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
       <h3>Planilha Detalhada Equipamento - Quantidade e Valor por Mês</h3>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="novoItemIndireto('Equipamento')">&#10133; Novo Item</button>
-        <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Equipamento')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Saldo</button>
+        <button class="btn b-sm b-blue" onclick="saldoColAbrirNova('Equipamento')" title="Cria uma coluna à direita para guardar o saldo a gastar de cada linha">&#128274; Nova Coluna de Replan Mensal</button>
         <button class="btn b-sm" style="background:#475569;color:#fff;border:none" onclick="ocvMenu(this,'alternar','Equipamento')" title="Mostra ou esconde o Previsto, a Quantidade, o Valor e outras colunas">&#128065; Ocultar/Reexibir &#9662;</button><!-- Rev80: Ocultar e Reexibir num botao so, com chaves estilo iPhone -->
         <button class="btn b-sm" style="background:#15803d;color:#fff;border:none" onclick="exportarIndiretoExcelPerguntar('Equipamento')">&#128190; Exportar Excel</button>
         <span style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
@@ -2734,7 +2734,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 </div>
 <div class="modal-bg" id="modal-saldo-col">
   <div class="modal" style="max-width:440px">
-    <div class="mh"><h3>&#128274; Nova Coluna de Saldo</h3><button class="mc" onclick="document.getElementById('modal-saldo-col').classList.remove('on')">X</button></div>
+    <div class="mh"><h3>&#128274; Nova Coluna de Replan Mensal</h3><button class="mc" onclick="document.getElementById('modal-saldo-col').classList.remove('on')">X</button></div>
     <div class="mb">
       <p style="font-size:12px;color:#64748b;margin-bottom:14px">Cria uma coluna à direita da tabela de <b id="saldo-col-cat"></b>, separada das demais. Depois clique em <b>Colar saldo</b> na própria coluna para travar, em cada linha, a <b>Qtd Total</b> e o <b>Valor Total</b> previstos em todos os meses (o contrato; nos meses que já viraram Real do Razão, vale o previsto digitado antes). A coluna <b>A distribuir</b> mostra quanto falta (valor travado &minus; total atual da linha) para você redistribuir nos meses futuros. Os valores travados não podem ser digitados &mdash; só colados novamente.</p>
       <div class="fg"><label>Nome da coluna</label><input type="text" id="saldo-col-nome" placeholder="Ex: Saldo Set/26"></div>
@@ -4300,7 +4300,7 @@ var AJUDA={
   "sel:razaoVigenciaDashboard":{t:"Seletor de m&ecirc;s (Dashboard)",f:"Define o m&ecirc;s de an&aacute;lise de todo o controle.",o:"Dashboard, Resumo M.O., Curvas ABC (corte do Custo Incorrido) e vig&ecirc;ncia do Raz&atilde;o.",
     telas:[{h:"Efeitos da sele&ccedil;&atilde;o",passos:["Todas as telas passam a exibir os valores do m&ecirc;s selecionado.","O <b>Custo Incorrido</b> das Curvas ABC considera as NFs at&eacute; este m&ecirc;s.","Ao avan&ccedil;ar o m&ecirc;s, o sistema solicita confirma&ccedil;&atilde;o para aplicar o <b>Real do Raz&atilde;o</b> at&eacute; o m&ecirc;s escolhido."],aviso:"A vig&ecirc;ncia do Raz&atilde;o apenas avan&ccedil;a. Retornar a um m&ecirc;s anterior n&atilde;o desfaz o real j&aacute; aplicado."}]},
   razaoVigenciaDashboard:{t:"Real do Raz&atilde;o",f:"Aplica o Real do Raz&atilde;o at&eacute; o m&ecirc;s selecionado e informa at&eacute; qual m&ecirc;s ele j&aacute; foi aplicado.",o:"Meses das abas Custo Indireto, Servi&ccedil;o, Material e Equipamento, e por consequ&ecirc;ncia Coletor Total, Prev x Real e DRE.",
-    telas:[{h:"Como o real substitui o previsto",passos:["At&eacute; o m&ecirc;s de vig&ecirc;ncia, a quantidade de cada linha passa a ser a soma das NFs classificadas, dividida pelo Valor Unit&aacute;rio.","M&ecirc;s sem NF classificada fica zerado; os meses posteriores &agrave; vig&ecirc;ncia permanecem com o previsto.","Itens de composi&ccedil;&atilde;o podem ser classificados direto (<b>Composi&ccedil;&atilde;o &rsaquo; Item</b>): o real entra na linha do item e a linha da composi&ccedil;&atilde;o soma os itens.","Classifica&ccedil;&otilde;es ou reimporta&ccedil;&otilde;es posteriores atualizam automaticamente os meses j&aacute; aplicados."],aviso:"Antes de aplicar, registre o contrato em <b>Nova Coluna de Saldo &rarr; Colar saldo</b> nas abas de custo.",cor:"#b91c1c"}]},
+    telas:[{h:"Como o real substitui o previsto",passos:["At&eacute; o m&ecirc;s de vig&ecirc;ncia, a quantidade de cada linha passa a ser a soma das NFs classificadas, dividida pelo Valor Unit&aacute;rio.","M&ecirc;s sem NF classificada fica zerado; os meses posteriores &agrave; vig&ecirc;ncia permanecem com o previsto.","Itens de composi&ccedil;&atilde;o podem ser classificados direto (<b>Composi&ccedil;&atilde;o &rsaquo; Item</b>): o real entra na linha do item e a linha da composi&ccedil;&atilde;o soma os itens.","Classifica&ccedil;&otilde;es ou reimporta&ccedil;&otilde;es posteriores atualizam automaticamente os meses j&aacute; aplicados."],aviso:"Antes de aplicar, registre o contrato em <b>Nova Coluna de Replan Mensal &rarr; Colar saldo</b> nas abas de custo.",cor:"#b91c1c"}]},
   // ---------- Coletor Total ----------
   expandirTudoColetor:{t:"Expandir Tudo",f:"Exibe todos os n&iacute;veis da EAP no Coletor Total.",o:"Somente na tabela do Coletor Total.",telas:[{h:"Observa&ccedil;&atilde;o",passos:["Requer a senha do Controlador.","Para voltar &agrave; vis&atilde;o padr&atilde;o, utilize <b>An&aacute;lise Custo</b> (n&iacute;vel 4)."]}]},
   recolherTudoColetor:{t:"Recolher Tudo",f:"Recolhe todos os n&iacute;veis da EAP, exibindo apenas o primeiro n&iacute;vel.",o:"Somente na tabela do Coletor Total.",telas:[{h:"Observa&ccedil;&atilde;o",passos:["Requer a senha do Controlador.","Os valores continuam somados nos itens recolhidos."]}]},
@@ -4359,10 +4359,10 @@ var P=function(t,f,o,passos,aviso,cor){var d={t:t,f:f,o:o};if(passos||aviso)d.te
 var EXC="#b91c1c";
 Object.assign(AJUDA,{
   // ---------- Tela inicial ----------
-  "inp:inp-json":P("Importar base de dados / Carregar JSON","Abre um arquivo .json salvo anteriormente e substitui todos os dados em mem&oacute;ria.","Todas as abas: custos, Raz&atilde;o classificado, Replans, colunas de saldo, acessos e configura&ccedil;&atilde;o da nuvem.",["Na tela inicial, &eacute; necess&aacute;rio para entrar como Visualizador ou Controlador.","O arquivo atual em tela &eacute; substitu&iacute;do pelo importado."],"Salve o trabalho atual antes de carregar outro arquivo."),
+  "inp:inp-json":P("Importar base de dados / Carregar JSON","Abre um arquivo .json salvo anteriormente e substitui todos os dados em mem&oacute;ria.","Todas as abas: custos, Raz&atilde;o classificado, Replans, colunas de replan mensal, acessos e configura&ccedil;&atilde;o da nuvem.",["Na tela inicial, &eacute; necess&aacute;rio para entrar como Visualizador ou Controlador.","O arquivo atual em tela &eacute; substitu&iacute;do pelo importado."],"Salve o trabalho atual antes de carregar outro arquivo."),
   landingImportarAbrir:P("Importar","Abre as duas formas de carregar os dados da obra: <b>Vers&atilde;o na nuvem</b> ou <b>Arquivo JSON</b>.","Tela inicial; depois de carregar, a obra fica dispon&iacute;vel para Visualizador e Controlador.",["<b>Vers&atilde;o na nuvem:</b> lista as vers&otilde;es salvas no Firebase, agrupadas por projeto.","<b>Arquivo JSON:</b> abre um arquivo .json salvo no computador.","&Eacute; necess&aacute;rio importar antes de entrar como Visualizador. O Controlador tamb&eacute;m pode come&ccedil;ar do zero."]),
   landingImportarNuvem:P("Vers&atilde;o na nuvem","Lista as vers&otilde;es salvas na nuvem, agrupadas por projeto, para carregamento.","Todas as abas, com os dados da vers&atilde;o escolhida (incluindo anexos e imagens).",["Depende da nuvem configurada no Painel do Administrador.","O carregamento solicita confirma&ccedil;&atilde;o.","O &#9998; de cada vers&atilde;o permite renomear ou excluir, com a senha do Administrador."]),
-  landingImportarJson:P("Arquivo JSON","Abre um arquivo .json salvo anteriormente e substitui todos os dados em mem&oacute;ria.","Todas as abas: custos, Raz&atilde;o classificado, Replans, colunas de saldo, acessos e configura&ccedil;&atilde;o da nuvem.",null,"O que estiver em tela e n&atilde;o tiver sido salvo &eacute; substitu&iacute;do."),
+  landingImportarJson:P("Arquivo JSON","Abre um arquivo .json salvo anteriormente e substitui todos os dados em mem&oacute;ria.","Todas as abas: custos, Raz&atilde;o classificado, Replans, colunas de replan mensal, acessos e configura&ccedil;&atilde;o da nuvem.",null,"O que estiver em tela e n&atilde;o tiver sido salvo &eacute; substitu&iacute;do."),
   menuColetor:P("Ocultar/Reexibir (Coletor Total)","Abre as chaves <b>Todos os n&iacute;veis abertos</b> e <b>Meses</b>. Chave verde = ligado.","Somente na tabela do Coletor Total.",["Todos os n&iacute;veis abertos: abre ou recolhe toda a EAP (pede a senha do Controlador).","Meses: mostra o Real detalhado m&ecirc;s a m&ecirc;s."]),
   menuReceitaEap:P("EAP","Abre as op&ccedil;&otilde;es <b>Editar EAP</b>, <b>Importar EAP (Excel)</b> e <b>Exportar EAP / Modelo</b>.","Aba Receita, Cadastro do Item.",["Editar EAP e Importar aparecem para o Controlador e o Administrador.","Durante a edi&ccedil;&atilde;o, o bot&atilde;o fica laranja (EAP editando) e a op&ccedil;&atilde;o vira Concluir edi&ccedil;&atilde;o."],"Importar substitui a EAP e apaga as medi&ccedil;&otilde;es lan&ccedil;adas."),
   menuPrevReal:P("Ocultar/Reexibir (Prev x Real)","Abre as chaves <b>Previstos/Desvios</b>, <b>Meses</b> e <b>S&oacute; itens com desvio</b>. Chave verde = ligado.","Somente na tabela do Prev x Real.",["Previstos/Desvios: mostra as linhas de Previsto e Desvio de todos os itens.","Meses: mostra as colunas m&ecirc;s a m&ecirc;s.","S&oacute; itens com desvio: ao ligar, pergunta se &eacute; para todos os meses ou um per&iacute;odo."]),
@@ -4382,7 +4382,7 @@ Object.assign(AJUDA,{
   landingRemoverJson:P("Remover JSON carregado","Descarta a base carregada e recarrega a p&aacute;gina.","Tela inicial.",null,"Os dados n&atilde;o salvos em JSON ou na nuvem s&atilde;o perdidos.",EXC),
   landingIniciarProjetoNovo:P("Projeto novo","Abre o cadastro de uma obra em branco: nome, local, per&iacute;odo e engenheiro respons&aacute;vel.","Cria um projeto novo; nenhuma base salva &eacute; alterada.",["Solicita a senha mestre.","Cada obra fica no seu pr&oacute;prio arquivo JSON / vers&atilde;o da nuvem, e &eacute; poss&iacute;vel voltar a qualquer uma delas pelo bot&atilde;o Importar.","Mant&eacute;m coeficientes, horas extras e encargos padr&atilde;o.","Ap&oacute;s criar, abre a aba Dados da Obra."]),
   confirmarProjetoNovo:P("Criar projeto em branco","Cria a obra com os dados informados e o engenheiro respons&aacute;vel.","Todo o controle passa a exibir a obra nova, vazia."),
-  landingEntrarVisualizador:P("Visualizador","Acessa o controle somente para consulta.","Todas as abas; campos de edi&ccedil;&atilde;o, colunas de saldo, Real do Raz&atilde;o e anota&ccedil;&otilde;es ficam bloqueados."),
+  landingEntrarVisualizador:P("Visualizador","Acessa o controle somente para consulta.","Todas as abas; campos de edi&ccedil;&atilde;o, colunas de replan mensal, Real do Raz&atilde;o e anota&ccedil;&otilde;es ficam bloqueados."),
   landingEntrarEngenheiro:P("Controlador","Acessa o controle com edi&ccedil;&atilde;o completa, mediante e-mail e senha de um engenheiro cadastrado.","Libera edi&ccedil;&atilde;o, Configura&ccedil;&otilde;es Avan&ccedil;adas, mem&oacute;ria de c&aacute;lculo e salvamento na nuvem."),
   landingAbrirAdmin:P("Administrador","Abre o Painel do Administrador mediante a senha mestre.","Acessos dos engenheiros e configura&ccedil;&atilde;o da nuvem."),
   landingComecarDoZero:P("Come&ccedil;ar do zero","Acessa como Controlador com os dados existentes no arquivo, sem importar um JSON.","Todas as abas. Solicita a senha mestre."),
@@ -4454,11 +4454,11 @@ Object.assign(AJUDA,{
   salvarEditMod:P("Salvar fun&ccedil;&atilde;o","Grava o cadastro da fun&ccedil;&atilde;o.","Custo unit&aacute;rio, totais da M.O.D, Resumo M.O., Coletor Total e DRE."),
   // ---------- Abas de custo ----------
   novoItemIndireto:P("Novo Item","Abre o cadastro de uma linha de custo.","Tabela da aba; com Item EAP, a linha soma no Coletor Total."),
-  saldoColAbrirNova:P("Nova Coluna de Saldo","Cria uma coluna, com nome e m&ecirc;s de vig&ecirc;ncia, para registrar o contrato de cada linha.","Colunas &agrave; direita da tabela: Qtd Total, Valor Total e A distribuir.",["<b>Colar saldo</b> registra a Qtd Total e o Valor Total atuais.","<b>A distribuir</b> = valor registrado &minus; total atual (ap&oacute;s o real do Raz&atilde;o).","<b>Atualizar</b> recalcula ap&oacute;s a redistribui&ccedil;&atilde;o nos meses."],"Registre o contrato antes de avan&ccedil;ar a vig&ecirc;ncia do Raz&atilde;o no Dashboard."),
-  saldoColCriar:P("Criar coluna","Cria a coluna de saldo com o nome e o m&ecirc;s informados.","Tabela da aba."),
-  saldoColColar:P("Colar saldo","Registra a Qtd Total e o Valor Total previstos de todas as linhas, em todos os meses (nos meses já reais, o previsto digitado antes).","Coluna de saldo; base do c&aacute;lculo do A distribuir."),
-  saldoColAtualizar:P("Atualizar","Recalcula a coluna A distribuir com os valores atuais das linhas.","Coluna de saldo."),
-  saldoColExcluir:P("Excluir coluna de saldo","Exclui a coluna de saldo.","Tabela da aba.",null,"A exclus&atilde;o n&atilde;o pode ser desfeita.",EXC),
+  saldoColAbrirNova:P("Nova Coluna de Replan Mensal","Cria uma coluna, com nome e m&ecirc;s de vig&ecirc;ncia, para registrar o contrato de cada linha.","Colunas &agrave; direita da tabela: Qtd Total, Valor Total e A distribuir.",["<b>Colar saldo</b> registra a Qtd Total e o Valor Total atuais.","<b>A distribuir</b> = valor registrado &minus; total atual (ap&oacute;s o real do Raz&atilde;o).","<b>Atualizar</b> recalcula ap&oacute;s a redistribui&ccedil;&atilde;o nos meses."],"Registre o contrato antes de avan&ccedil;ar a vig&ecirc;ncia do Raz&atilde;o no Dashboard."),
+  saldoColCriar:P("Criar coluna","Cria a coluna de replan mensal com o nome e o m&ecirc;s informados.","Tabela da aba."),
+  saldoColColar:P("Colar saldo","Registra a Qtd Total e o Valor Total previstos de todas as linhas, em todos os meses (nos meses já reais, o previsto digitado antes).","Coluna de replan mensal; base do c&aacute;lculo do A distribuir."),
+  saldoColAtualizar:P("Atualizar","Recalcula a coluna A distribuir com os valores atuais das linhas.","Coluna de replan mensal."),
+  saldoColExcluir:P("Excluir coluna de replan mensal","Exclui a coluna de replan mensal.","Tabela da aba.",null,"A exclus&atilde;o n&atilde;o pode ser desfeita.",EXC),
   exportarIndiretoExcelPerguntar:P("Exportar Excel","Gera a planilha da aba, com ou sem as linhas PREVISTO.","Arquivo Excel; o controle n&atilde;o &eacute; alterado."),
   filtroIndiretoLimpar:P("Limpar filtros","Remove os filtros de descri&ccedil;&atilde;o e fornecedor.","Somente na tabela da aba."),
   compilarSelecionadosEmComposicao:P("Compilar Selecionados em Composi&ccedil;&atilde;o","Agrupa as linhas marcadas (mesmo grupo de EAP) em uma linha-m&atilde;e que soma as filhas.","Tabela da aba; o Raz&atilde;o &eacute; classificado na linha-m&atilde;e e as Curvas ABC detalham a composi&ccedil;&atilde;o.",["Marque duas ou mais linhas do mesmo grupo de EAP.","Informe o nome da composi&ccedil;&atilde;o.","Tirar da composi&ccedil;&atilde;o devolve a linha com a EAP da composi&ccedil;&atilde;o."]),
@@ -8284,7 +8284,7 @@ function renderIndiretoCards(categoria){
 // Rev53: posiciona a coluna "Qtd Total" (fixa a direita) colada na coluna Total, pela largura real dela
 function ajustarStickyDireita(tbl){
   if(!tbl||!tbl.tHead||!tbl.tHead.rows.length)return;
-  var r=tbl.tHead.rows[0].cells,tot=tbl.tHead.querySelector("[data-rtot]")||r[r.length-1];if(!tot)return; // Rev67: colunas de saldo ficam depois do Total
+  var r=tbl.tHead.rows[0].cells,tot=tbl.tHead.querySelector("[data-rtot]")||r[r.length-1];if(!tot)return; // Rev67: colunas de replan mensal ficam depois do Total
   var w=tot.getBoundingClientRect().width;if(!w)return;
   tbl.querySelectorAll("[data-r1]").forEach(function(c){c.style.right=w+"px";});
 }
@@ -8338,7 +8338,7 @@ function grupoEapAtualizarTotal(it){
   S.indiretoData.forEach(function(x,i){if(x.categoria===base.categoria&&!x.composicaoPai&&(x.itemEAP||"")===chave&&indiretoPassaFiltro(x))t+=calcTotalIndiretoItem(i);});
   var el=document.getElementById(grupoEapId(cfg.prefix,chave));if(el)el.textContent=fmt(t);
 }
-// ===================== Rev67: Colunas de Saldo (Custo Indireto, Servico, Material, Equipamento) =====================
+// ===================== Rev67: Colunas de Replan Mensal (Custo Indireto, Servico, Material, Equipamento) =====================
 // Rev68: cada coluna TRAVA, por linha, a Qtd Total e o Valor Total da linha Real (soma de todos os meses) no momento
 // do "Colar saldo" - a foto do contrato. A 3a coluna ("A distribuir") e calculada ao vivo: valor travado - total atual
 // da linha (que muda quando o Real do Razao substitui o previsto), para o usuario redistribuir a mao nos meses futuros.
@@ -8396,7 +8396,7 @@ function saldoColAjustarCongelamento(cat){
   });
   return nomes;
 }
-// Rev107: cadeado da coluna de saldo. Fechar = "copiar e colar valor" das 3 colunas: Qtd Total e Valor Total ja estao
+// Rev107: cadeado da coluna de replan mensal. Fechar = "copiar e colar valor" das 3 colunas: Qtd Total e Valor Total ja estao
 // travados desde o Colar saldo e o A distribuir fica fixo no valor de agora (a redistribuicao nao muda mais nada na coluna).
 // Abrir = o A distribuir volta a recalcular com o total atual da linha.
 var R107_ICO_ABERTO="<svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 7.5-2'/></svg>";
@@ -8413,16 +8413,16 @@ async function saldoColCadeado(cat,colId){
   var lbl=CAT_CFG[cat]?CAT_CFG[cat].label:cat;
   if(!c.congeladoEm){
     saldoColCompletarItens(cat);saldoColCongelar(c);c.travaManual=true;
-    registrarHistoricoEngCustos("Fechou o cadeado da coluna de saldo \""+c.nome+"\" em "+lbl+" (Qtd Total, Valor Total e A distribuir congelados)");
+    registrarHistoricoEngCustos("Fechou o cadeado da coluna de replan mensal \""+c.nome+"\" em "+lbl+" (Qtd Total, Valor Total e A distribuir congelados)");
   }else{
     if(!await confirmarAdminApp("Abrir o cadeado da coluna \""+c.nome+"\"?\nO A distribuir volta a mudar com a redistribuição e com os lançamentos nos meses."))return; // Rev108: so o Administrador abre
     saldoColDescongelar(c);c.travaManual=false;
-    registrarHistoricoEngCustos("Abriu o cadeado da coluna de saldo \""+c.nome+"\" em "+lbl+" com autorização do Administrador (A distribuir volta a recalcular)");
+    registrarHistoricoEngCustos("Abriu o cadeado da coluna de replan mensal \""+c.nome+"\" em "+lbl+" com autorização do Administrador (A distribuir volta a recalcular)");
   }
   _editou=true;
   saldoColAtualizar(cat);
 }
-// Rev95: clicar numa celula de valor da coluna de saldo mostra o valor com todas as casas decimais; novo clique volta ao normal
+// Rev95: clicar numa celula de valor da coluna de replan mensal mostra o valor com todas as casas decimais; novo clique volta ao normal
 function saldoColFmtCompleto(v){v=Number((Number(v)||0).toPrecision(15));return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:6});}
 function saldoColAlternar(el){var v=Number(el.getAttribute("data-v"));if(isNaN(v))return;var on=el.getAttribute("data-full")!=="1";if(on&&el.getAttribute("data-orig")===null)el.setAttribute("data-orig",el.textContent);el.setAttribute("data-full",on?"1":"0");el.textContent=on?saldoColFmtCompleto(v):el.getAttribute("data-orig");el.style.outline=on?"1px dashed currentColor":"";saldoColCopiar(v,el);}
 // Rev96: o clique tambem copia o valor exato no formato numerico pt-BR (ex.: 2059868,187346), que o Excel cola como numero
@@ -8440,7 +8440,7 @@ function saldoColAvisoCopia(el,msg){
 function saldoColClique(v){return " data-v='"+v+"' onclick='saldoColAlternar(this)'";}
 function saldoColCabecalho(cat){
   var cols=saldoColListaVis(cat);if(!cols.length)return {th1:"",th2:""}; // Rev111: Ocultar/Reexibir por coluna
-  var th1="<th rowspan='2' style='min-width:14px;background:#e2e8f0' title='Colunas de saldo'></th>",th2="";
+  var th1="<th rowspan='2' style='min-width:14px;background:#e2e8f0' title='Colunas de replan mensal'></th>",th2="";
   cols.forEach(function(c){
     var info=c.coladoEm?("Colado em "+new Date(c.coladoEm).toLocaleString("pt-BR")+(c.coladoPor?" por "+c.coladoPor:"")):"Saldo ainda não colado";
     if(c.herdadoDe)info+=" | Contrato (Qtd e Valor Total) herdado da coluna \""+c.herdadoDe+"\""; // Rev110
@@ -8509,10 +8509,10 @@ function saldoColCriar(){
   var nome=(document.getElementById("saldo-col-nome").value||"").trim(),corte=document.getElementById("saldo-col-corte").value||"";
   if(!nome||!/^\d{4}-\d{2}$/.test(corte)){err.textContent="Informe o nome e o mês de vigência.";err.style.display="block";return;}
   var lista=saldoColLista(cat);
-  if(lista.some(function(c){return c.corte===corte;})){err.textContent="Já existe uma coluna de saldo até "+mlbl(corte)+" nesta aba.";err.style.display="block";return;}
+  if(lista.some(function(c){return c.corte===corte;})){err.textContent="Já existe uma coluna de replan mensal até "+mlbl(corte)+" nesta aba.";err.style.display="block";return;}
   lista.push({id:gerarId("sld"),nome:nome,corte:corte,criadoEm:new Date().toISOString(),criadoPor:usuarioAtualLabel(),valores:null,coladoEm:null,coladoPor:""});
   lista.sort(function(a,b){return a.corte<b.corte?-1:a.corte>b.corte?1:0;});
-  registrarHistoricoEngCustos("Criou a coluna de saldo \""+nome+"\" (até "+mlbl(corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
+  registrarHistoricoEngCustos("Criou a coluna de replan mensal \""+nome+"\" (até "+mlbl(corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
   document.getElementById("modal-saldo-col").classList.remove("on");
   renderIndiretoMatrix(cat);
 }
@@ -8555,7 +8555,7 @@ async function saldoColColar(cat,colId){
 // "total": so a linha da composicao recebe NF; os itens ficam sem real. NF classificada no lado que nao vale fica
 // DESCONSIDERADA (nao entra no custo, aparece em alerta no Razao) e volta a contar se o modo mudar de novo.
 function saldoColVisivelId(cat,id){try{var c=S.ocVis&&S.ocVis[cat];return !(c&&c.saldoOcultas&&c.saldoOcultas[id]);}catch(e){return true;}}
-function saldoColListaVis(cat){return saldoColLista(cat).filter(function(c){return saldoColVisivelId(cat,c.id);});} // Rev111: so as colunas de saldo marcadas no Ocultar/Reexibir
+function saldoColListaVis(cat){return saldoColLista(cat).filter(function(c){return saldoColVisivelId(cat,c.id);});} // Rev111: so as colunas de replan mensal marcadas no Ocultar/Reexibir
 function compModoClassif(comp){return comp&&comp.classifModo==="total"?"total":"itens";}
 function compSeloModo(comp){var t=compModoClassif(comp)==="total";return " <span class='r111-selo"+(t?" t":"")+"' title='Classificação no Razão: "+(t?"as NFs vão na linha da composição (pelo total)":"as NFs vão nos itens da composição (por item)")+". Mude pela engrenagem.'>"+(t?"NF pelo total":"NF por item")+"</span>";}
 function rzIdLinha(it,idx){return String(it&&it.id!=null?it.id:idx);}
@@ -8587,7 +8587,7 @@ function saldoColAnterior(cat,c){
 // Rev102/104: previsto travado de uma linha em todos os meses (nos meses ja reais, o previsto digitado antes)
 function saldoColPrevistoItem(it,meses){
   normIndireto(it);var dig=it.qtdDigitadoPorMes||{},qtdTot=0,total=0;
-  var det=[]; // Rev109: conta mes a mes guardada junto (aparece ao passar o mouse na Qtd Total da coluna de saldo)
+  var det=[]; // Rev109: conta mes a mes guardada junto (aparece ao passar o mouse na Qtd Total da coluna de replan mensal)
   (meses||mesesObra()).forEach(function(m){var g=(m in dig),q=g?(Number(dig[m])||0):(it.qtdPorMes[m]||0);qtdTot+=q;total+=q*it.valorUnit;if(Math.abs(q)>1e-9)det.push([m,Math.round(q*10000)/10000,g?1:0]);});
   return {qtdTotal:Math.round(qtdTot*10000)/10000,total:Math.round(total*100)/100,det:det};
 }
@@ -8630,13 +8630,13 @@ async function saldoColCorrigirGuardado(){
     return Object.keys(it.qtdDigitadoPorMes).some(function(m){return m<=ate&&razaoRealMesAplicado(it,m)&&Math.abs((Number(it.qtdDigitadoPorMes[m])||0)-(it.qtdPorMes[m]||0))>1e-9;});
   });
   if(!alvo.length){await confirmarApp("Nada para corrigir\nNenhuma linha vinculada ao cronograma tem previsto guardado diferente do real nos meses já reais.");return;}
-  if(!await confirmarAdminApp("Corrigir o previsto guardado de "+alvo.length+" linha(s) vinculada(s) ao cronograma?\nNos meses até "+mlbl(ate)+" (já eram Real do Razão na última redistribuição), o previsto guardado passa a ser o que foi gasto no mês, porque o saldo não gasto foi levado para frente pelo Redistribuir. Os meses que viraram real depois continuam como estão. Depois, use Colar novamente nas colunas de saldo."))return;
+  if(!await confirmarAdminApp("Corrigir o previsto guardado de "+alvo.length+" linha(s) vinculada(s) ao cronograma?\nNos meses até "+mlbl(ate)+" (já eram Real do Razão na última redistribuição), o previsto guardado passa a ser o que foi gasto no mês, porque o saldo não gasto foi levado para frente pelo Redistribuir. Os meses que viraram real depois continuam como estão. Depois, use Colar novamente nas colunas de replan mensal."))return;
   var cats={},meses=0;
   alvo.forEach(function(it){meses+=saldoColAjustarGuardadoItem(it,ate);cats[it.categoria]=1;});
   registrarHistoricoEngCustos("Corrigiu, com autorização do Administrador, o previsto guardado dos meses reais até "+mlbl(ate)+" de "+alvo.length+" linha(s) vinculada(s) ao cronograma ("+meses+" mês(es)) - "+Object.keys(cats).map(function(c){return CAT_CFG[c]?CAT_CFG[c].label:c;}).join(", "));
   _editou=true;
   Object.keys(cats).forEach(function(c){try{renderIndiretoMatrix(c);}catch(e){}});
-  await confirmarApp("Previsto guardado corrigido\n"+alvo.length+" linha(s) corrigida(s). Agora clique em Colar novamente nas colunas de saldo para refazer a conta.");
+  await confirmarApp("Previsto guardado corrigido\n"+alvo.length+" linha(s) corrigida(s). Agora clique em Colar novamente nas colunas de replan mensal para refazer a conta.");
 }
 // Rev104: a linha da composicao trava a soma do que foi travado nos itens dela
 function saldoColSomarComposicoes(cat,val){
@@ -8663,7 +8663,7 @@ function saldoColCompletarItens(cat){
     if(novos){saldoColSomarComposicoes(cat,c.valores);if(c.congeladoEm)saldoColPreencherCong(c);nomes.push(c.nome+" ("+novos+" item(ns))");} // Rev106: itens novos de coluna congelada tambem ficam congelados
   });
   if(nomes.length){
-    registrarHistoricoEngCustos("Completou a trava dos itens de composição nas colunas de saldo: "+nomes.join(", ")+" em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
+    registrarHistoricoEngCustos("Completou a trava dos itens de composição nas colunas de replan mensal: "+nomes.join(", ")+" em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
     if(typeof _editou!=="undefined")_editou=true;
   }
 }
@@ -8695,24 +8695,24 @@ function saldoColAtualizarLeve(idx){
     });
   }catch(e){console.warn("saldoColAtualizarLeve",e);}
 }
-// Rev101: renomear a coluna de saldo (so o nome; mes de vigencia e valores colados nao mudam)
+// Rev101: renomear a coluna de replan mensal (so o nome; mes de vigencia e valores colados nao mudam)
 async function saldoColRenomear(cat,colId){
   if(document.body.classList.contains("modo-view"))return;
   var c=saldoColLista(cat).find(function(x){return x.id===colId;});if(!c)return;
-  var novo=await perguntarApp("Renomear a coluna de saldo\nNovo nome para \""+c.nome+"\":",c.nome);
+  var novo=await perguntarApp("Renomear a coluna de replan mensal\nNovo nome para \""+c.nome+"\":",c.nome);
   if(novo===null)return;novo=String(novo).trim();
   if(!novo){await confirmarApp("O nome não pode ficar vazio.");return;}
   if(novo===c.nome)return;
   var antigo=c.nome;c.nome=novo;
-  registrarHistoricoEngCustos("Renomeou a coluna de saldo \""+antigo+"\" para \""+novo+"\" (até "+mlbl(c.corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
+  registrarHistoricoEngCustos("Renomeou a coluna de replan mensal \""+antigo+"\" para \""+novo+"\" (até "+mlbl(c.corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
   _editou=true;
   saldoColAtualizar(cat);
 }
 async function saldoColExcluir(cat,colId){
   if(document.body.classList.contains("modo-view"))return;
   var lista=saldoColLista(cat),i=lista.findIndex(function(x){return x.id===colId;});if(i<0)return;
-  if(!await confirmarAdminApp("Excluir a coluna de saldo \""+lista[i].nome+"\"?\nOs valores colados nela serão perdidos."))return; // Rev108: so o Administrador exclui
-  registrarHistoricoEngCustos("Excluiu, com autorização do Administrador, a coluna de saldo \""+lista[i].nome+"\" (até "+mlbl(lista[i].corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
+  if(!await confirmarAdminApp("Excluir a coluna de replan mensal \""+lista[i].nome+"\"?\nOs valores colados nela serão perdidos."))return; // Rev108: so o Administrador exclui
+  registrarHistoricoEngCustos("Excluiu, com autorização do Administrador, a coluna de replan mensal \""+lista[i].nome+"\" (até "+mlbl(lista[i].corte)+") em "+(CAT_CFG[cat]?CAT_CFG[cat].label:cat));
   lista.splice(i,1);
   saldoColAjustarCongelamento(cat); // Rev106: se a coluna excluida era a ultima colada, a anterior volta a calcular ao vivo
   renderIndiretoMatrix(cat);
@@ -8771,7 +8771,7 @@ async function razaoVigenciaDashboard(v,porClique){
   if(S.razaoRealAte&&v<=S.razaoRealAte){if(porClique)alert("O real do Razão já está aplicado até "+mlbl(S.razaoRealAte)+".\nPara avançar, escolha um mês posterior no seletor.");return;}
   if(document.body.classList.contains("modo-view"))return;
   if(!(S.razaoDados||[]).length){if(porClique)alert("Importe o relatório na aba Razão antes de aplicar o real.");return;}
-  if(!await confirmarApp("Aplicar o REAL do Razão até "+mlbl(v)+"?\n\nEm Custo Indireto, Serviço, Material e Equipamento, todos os meses até "+mlbl(v)+" deixam de usar o previsto digitado e passam a mostrar só as NFs classificadas no Razão (mês sem NF fica zerado).\nEm Custo M.O.D e M.O.I, esses meses passam a usar o total classificado como Mão de obra – M.O.D / M.O.I (o calculado fica só nos meses seguintes).\nDepois de aplicado, esses meses continuam como real mesmo que você volte o mês do Dashboard.\n\nDica: antes, trave os totais com \"Nova Coluna de Saldo\" em cada aba."))return;
+  if(!await confirmarApp("Aplicar o REAL do Razão até "+mlbl(v)+"?\n\nEm Custo Indireto, Serviço, Material e Equipamento, todos os meses até "+mlbl(v)+" deixam de usar o previsto digitado e passam a mostrar só as NFs classificadas no Razão (mês sem NF fica zerado).\nEm Custo M.O.D e M.O.I, esses meses passam a usar o total classificado como Mão de obra – M.O.D / M.O.I (o calculado fica só nos meses seguintes).\nDepois de aplicado, esses meses continuam como real mesmo que você volte o mês do Dashboard.\n\nDica: antes, trave os totais com \"Nova Coluna de Replan Mensal\" em cada aba."))return;
   carregandoMostrar("Aplicando o Real do Raz\u00e3o","Somando as notas classificadas at\u00e9 "+mlbl(v)); // Rev80: animacao
   carregandoPintar().then(function(){
   S.razaoRealAte=v;
@@ -8811,7 +8811,7 @@ function renderIndiretoMatrix(categoria){
   }
   if(comQtd)th1+="<th rowspan='2' data-r1='1' style='position:sticky;right:110px;z-index:11;background:"+corHead+";min-width:70px;text-align:center;border-left:2px solid rgba(255,255,255,.35)' title='Soma da quantidade de todos os meses'>Qtd<br>Total</th>";
   th1+="<th rowspan='2' data-rtot='1' style='position:sticky;right:0;z-index:11;background:"+corHead+";min-width:110px;text-align:right;border-left:2px solid rgba(255,255,255,.35)'>Total</th>";
-  var sCab=saldoColCabecalho(categoria); // Rev67: colunas de saldo a direita, separadas das demais
+  var sCab=saldoColCabecalho(categoria); // Rev67: colunas de replan mensal a direita, separadas das demais
   th1+=sCab.th1+"</tr>";th2+=sCab.th2+"</tr>";
   thead.innerHTML=th1+th2;
   var totMes={};meses.forEach(function(m){totMes[m]=0;});var totGeral=0;
@@ -9227,14 +9227,14 @@ function ocvMenu(btn,acao,k){
   if(k==="MOI")ops.push(["colunas","Colunas","Salário, encargos, adicionais, alojamento, VA/VR e HE",!S.moiMatColunasRecolhidas]); // Rev79: antigo Expandir/Recolher Colunas
   if(k==="MOD")ops.push(["colunas","Colunas","Regime, encargos, adicionais, VA/VR e HE",!S.modMatColunasRecolhidas]);
   ops.push(["qtd","Quantidade","Subcoluna Qtd de cada mês",c.qtd],["valor","Valor","Subcoluna Valor (R$) de cada mês",c.valor]);
-  var opsSld=(k!=="MOI"&&k!=="MOD"&&typeof saldoColLista==="function")?saldoColLista(k).map(function(sc){return ["saldo:"+sc.id,String(sc.nome||"Saldo").replace(/[<>&'"]/g,""),"Mostra ou esconde a coluna de saldo "+String(sc.nome||"").replace(/[<>&'"]/g,"")+" (Qtd Total, Valor Total e A distribuir)",saldoColVisivelId(k,sc.id)];}):[]; // Rev111: um interruptor por coluna de saldo
+  var opsSld=(k!=="MOI"&&k!=="MOD"&&typeof saldoColLista==="function")?saldoColLista(k).map(function(sc){return ["saldo:"+sc.id,String(sc.nome||"Saldo").replace(/[<>&'"]/g,""),"Mostra ou esconde a coluna de replan mensal "+String(sc.nome||"").replace(/[<>&'"]/g,"")+" (Qtd Total, Valor Total e A distribuir)",saldoColVisivelId(k,sc.id)];}):[]; // Rev111: um interruptor por coluna de replan mensal
   var d=document.createElement("div");d.id="ocv-menu";d.className="ocv-ios";
   var linOp=function(o){
     return "<button type='button' class='ocv-lin' title='"+o[2]+"' onclick=\"ocvAlternarOp(this,'"+k+"','"+o[0]+"',"+(o[3]?1:0)+")\">"+
       "<span class='ocv-txt'><b>"+o[1]+"</b></span>"+
       "<span class='ios-sw"+(o[3]?" on":"")+"' role='switch' aria-checked='"+(o[3]?"true":"false")+"'><i></i></span></button>";
   };
-  d.innerHTML="<div class='ocv-tit'>Mostrar na tabela</div>"+ops.map(linOp).join("")+(opsSld.length?"<div class='ocv-tit' style='margin-top:6px;border-top:1px solid rgba(148,163,184,.35);padding-top:8px'>Colunas de saldo</div>"+opsSld.map(linOp).join(""):"");
+  d.innerHTML="<div class='ocv-tit'>Mostrar na tabela</div>"+ops.map(linOp).join("")+(opsSld.length?"<div class='ocv-tit' style='margin-top:6px;border-top:1px solid rgba(148,163,184,.35);padding-top:8px'>Colunas de replan mensal</div>"+opsSld.map(linOp).join(""):"");
   document.body.appendChild(d);
   var r=btn.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;
   d.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+"px";
@@ -9267,7 +9267,7 @@ function ocvAplicar(acao,k,o){
     else if(k==="MOD"){S.modMatColunasRecolhidas=!mostrar;renderCustoModMatrix();}
     return;
   }
-  if(String(o).indexOf("saldo:")===0){var cf=ocvCfg(k);cf.saldoOcultas=cf.saldoOcultas||{};var sid=String(o).slice(6);if(mostrar)delete cf.saldoOcultas[sid];else cf.saldoOcultas[sid]=true;ocvRender(k);return;} // Rev111: cada coluna de saldo
+  if(String(o).indexOf("saldo:")===0){var cf=ocvCfg(k);cf.saldoOcultas=cf.saldoOcultas||{};var sid=String(o).slice(6);if(mostrar)delete cf.saldoOcultas[sid];else cf.saldoOcultas[sid]=true;ocvRender(k);return;} // Rev111: cada coluna de replan mensal
   var c=ocvCfg(k),outro=o==="qtd"?"valor":"qtd";
   if(!mostrar&&!c[outro]){alert("Quantidade e Valor não podem ficar ocultos ao mesmo tempo: pelo menos uma das colunas permanece visível em cada mês.");return;}
   c[o]=mostrar;ocvRender(k);
@@ -14287,8 +14287,8 @@ var ASSIST_TAREFAS=[
   passos:["Para salvar: <b>☰ Menu → 🧑‍💼 Controlador → ⚙️ Configurações avançadas → ⚡ Atalhos → Salvar Previsto a partir do Real</b>.","Para comparar: <b>☰ Menu → Visão Gerencial → Prev x Real</b> e clique em <b>👁 Ver Previsto Salvo</b>.","Use <b>👁 Ocultar/Reexibir ▾</b> para mostrar Previstos/Desvios, meses ou só os itens com desvio."]},
  {t:"Transferir linhas entre abas de custo",p:"transferir transferencia mover linha aba servico material equipamento indireto reclassificar",abrir:"abrirEng()",abrirTxt:"⚙️ Abrir Configurações",
   passos:["Abra <b>☰ Menu → 🧑‍💼 Controlador → ⚙️ Configurações avançadas 🔒 → ⚡ Atalhos</b>.","Clique em <b>⇄ Abrir Transferência de Custo</b>.","Escolha a aba de origem (DE) e a de destino (PARA), marque as linhas e confirme com login e senha."]},
- {t:"Criar uma coluna de saldo",p:"coluna saldo nova travar totais formula",aba:11,aj:"saldoColAbrirNova",
-  passos:["Na aba de custo, clique em <b>🔒 Nova Coluna de Saldo</b> (pede a senha).","Dê um <b>nome</b> à coluna e escolha o <b>mês de vigência</b>.","A coluna aparece à direita da tabela."]},
+ {t:"Criar uma coluna de replan mensal",p:"coluna saldo nova travar totais formula",aba:11,aj:"saldoColAbrirNova",
+  passos:["Na aba de custo, clique em <b>🔒 Nova Coluna de Replan Mensal</b> (pede a senha).","Dê um <b>nome</b> à coluna e escolha o <b>mês de vigência</b>.","A coluna aparece à direita da tabela."]},
  {t:"Ver a Curva ABC",p:"curva abc ranking maiores custos classe",aba:22,
   passos:["Abra <b>☰ Menu → Visão Gerencial → Curvas ABC</b>.","Escolha a base no seletor (Total, M.O.D, M.O.I, Custo Indireto, Equipamento, Material ou Serviço).","Ajuste os limites das classes A e B, se quiser, e use <b>💾 Exportar Excel</b>."]},
  {t:"Ajustar a DRE",p:"dre demonstrativo resultado linha vincular lucro",aba:20,
@@ -14447,7 +14447,7 @@ ASSIST_TAREFAS.push(
  {t:"O que é Contingência",p:"o que e contingencia reserva risco imprevisto percentual",aba:18,texto:"<b>Contingência</b> é a reserva para imprevistos: um percentual sobre o valor de um serviço. O total entra no Custo Indireto e pode ser redistribuído até o fim da obra."},
  {t:"O que é Take In / Take Out",p:"o que e take in take out acrescimo reducao escopo aditivo",aba:21,texto:"<b>Take In</b> é acréscimo de escopo no contrato; <b>Take Out</b> é redução. O <b>saldo</b> (Take In − Take Out) mostra o impacto no valor do contrato."},
  {t:"O que é Faturamento Direto",p:"o que e faturamento direto fd fornecedor fatura cliente",texto:"<b>Faturamento Direto (FD)</b> é quando o fornecedor fatura direto para o cliente. Os itens marcados mostram a etiqueta FATURAMENTO DIRETO, e o Dashboard acompanha o FD previsto e o consumido."},
- {t:"O que é a Coluna de Saldo",p:"o que e coluna de saldo travar totais formula",aba:11,texto:"<b>Coluna de Saldo</b> é uma coluna extra (à direita) que guarda ou calcula um total por linha com uma fórmula, por exemplo para travar os valores antes de aplicar o Real do Razão."},
+ {t:"O que é a Coluna de Replan Mensal",p:"o que e coluna de replan mensal travar totais formula",aba:11,texto:"<b>Coluna de Replan Mensal</b> é uma coluna extra (à direita) que guarda ou calcula um total por linha com uma fórmula, por exemplo para travar os valores antes de aplicar o Real do Razão."},
  {t:"O que é uma composição",p:"o que e composicao itens filhos linha mae agrupada",texto:"<b>Composição</b> é uma linha-mãe que agrupa outras linhas (filhas). O valor da mãe é a soma das filhas, e o Valor Unitário dela fica fixo em 1."},
  {t:"O que são encargos e horas extras",p:"o que e encargos sociais hora extra he fgts inss adicional",texto:"<b>Encargos</b> são os custos sobre o salário CLT (FGTS, INSS, 13º, férias...), configurados em Configurações → Encargos. <b>Horas extras</b> são calculadas por função ou setor (semana e fim de semana) em Configurações → H. Extras; o trabalho noturno soma 20% ao adicional."},
  {t:"O que são os perfis de acesso",p:"o que e visualizador controlador administrador perfil acesso permissao diferenca",texto:"<b>Visualizador:</b> só consulta. <b>Controlador:</b> edita e salva (login com e-mail e senha). <b>Administrador:</b> cria e remove acessos e vê senhas esquecidas (senha mestre)."},
@@ -15776,9 +15776,9 @@ var TOURS_C={
   {sel:"#sec11 button[onclick^='exportarIndiretoExcelPerguntar']",tit:"💾 Exportar Excel",txt:"Gera a planilha da aba. O controle pergunta se quer as linhas PREVISTO junto."}
  ]},
 
- c_saldoCol:{t:"Criar e colar uma Coluna de Saldo",passos:[
-  {aba:11,sel:"#sec11 button[onclick^='saldoColAbrirNova']",tit:"Clique em 🔒 Nova Coluna de Saldo",
-   txt:"A coluna de saldo é uma “foto” do contrato de cada linha (Qtd Total e Valor Total) para comparar depois com o que foi gasto. Existe no Custo Indireto, Serviço, Material e Equipamento."},
+ c_saldoCol:{t:"Criar e colar uma Coluna de Replan Mensal",passos:[
+  {aba:11,sel:"#sec11 button[onclick^='saldoColAbrirNova']",tit:"Clique em 🔒 Nova Coluna de Replan Mensal",
+   txt:"A coluna de replan mensal é uma “foto” do contrato de cada linha (Qtd Total e Valor Total) para comparar depois com o que foi gasto. Existe no Custo Indireto, Serviço, Material e Equipamento."},
   {antes:"saldoColAbrirNova('Indireto')",sel:"#saldo-col-nome",tit:"Nome da coluna",txt:"Aparece no cabeçalho azul da coluna. É preenchido sozinho quando você escolhe o mês.",
    info:"Um nome curto que identifique a foto.",ex:"Saldo Set/26",obrig:true},
   {sel:"#saldo-col-corte",tit:"Mês de vigência",txt:"O controle sugere o mês anterior ao atual (último mês fechado). Não pode haver duas colunas com o mesmo mês na mesma aba.",
@@ -15789,7 +15789,7 @@ var TOURS_C={
   {sel:"#indiretomat-thead th[title='Valor travado - Total atual da linha']",tit:"A distribuir (R$)",
    txt:"<b>A distribuir = valor travado − total atual da linha</b>. Verde: ainda há saldo para lançar nos meses futuros. Vermelho: o gasto passou do contrato."},
   {sel:"#indiretomat-thead button[onclick^='saldoColAtualizar']",tit:"🔄 Atualizar",txt:"O A distribuir já recalcula na hora em que você lança o valor no mês. O Atualizar redesenha a tabela inteira com os valores atuais e trava os itens de composição que ainda estavam sem trava (a linha da composição passa a ser a soma deles). As demais linhas travadas não mudam."},
-  {sel:"#indiretomat-thead button[onclick^='saldoColExcluir']",tit:"🗑 Excluir coluna",txt:"Apaga a coluna de saldo e os valores colados nela (pede confirmação)."}
+  {sel:"#indiretomat-thead button[onclick^='saldoColExcluir']",tit:"🗑 Excluir coluna",txt:"Apaga a coluna de replan mensal e os valores colados nela (pede confirmação)."}
  ],fim:"document.getElementById('modal-saldo-col').classList.remove('on')"},
 
  c_previsto:{t:"Previsto: mostrar, travar e igualar com o Real",passos:[
@@ -15860,7 +15860,7 @@ var TOURS_C={
 
  c_realRazao:{t:"Aplicar o Real do Razão até um mês",passos:[
   {aba:24,sel:"#razao-cnt",tit:"1. Confira a classificação",txt:"Antes de aplicar, classifique as notas do período. Nota sem classificação não entra no real de nenhuma linha."},
-  {aba:11,sel:"#sec11 button[onclick^='saldoColAbrirNova']",tit:"2. Registre o contrato (recomendado)",txt:"Crie uma <b>Nova Coluna de Saldo</b> e clique em <b>Colar saldo</b> em cada aba de custo. Assim você vê depois quanto falta distribuir."},
+  {aba:11,sel:"#sec11 button[onclick^='saldoColAbrirNova']",tit:"2. Registre o contrato (recomendado)",txt:"Crie uma <b>Nova Coluna de Replan Mensal</b> e clique em <b>Colar saldo</b> em cada aba de custo. Assim você vê depois quanto falta distribuir."},
   {aba:4,sel:"#mes3",tit:"3. Escolha o mês no Dashboard",txt:"Ao escolher um mês posterior ao já aplicado, o controle pergunta se deve aplicar o Real do Razão até ele.",info:"Último mês fechado pela contabilidade.",ex:"Set/26"},
   {sel:"#razao-real-status",tit:"Botão Real do Razão",txt:"Mostra até que mês o real já foi aplicado e aplica até o mês do seletor ao lado (pede confirmação). A vigência só avança."},
   {aba:11,sel:"#indiretomat-tbody td[title^='Real do Raz']",tit:"Meses em verde",
@@ -15913,7 +15913,7 @@ var TOURS_C={
   {aba:19,sel:"#eap-btn-seg button",tit:"🏷 Classificação EAP da aba",txt:"Define um único Item EAP para <b>todas</b> as linhas de Seguros (inclusive as que forem cadastradas depois). Vermelho = aba ainda sem classificação."},
   {antes:"abrirClassifEapAba('seg')",sel:"#eap-aba-sel",tit:"Escolha o item da EAP",txt:"A lista mostra a EAP importada no Coletor Total.",ex:"1.1.5 - Seguros"},
   {sel:"#eap-aba-ok",tit:"Salvar",txt:"Todas as linhas passam para esse item; no cadastro do item, o campo Item EAP fica travado."},
-  {antes:"var d=document.getElementById('eap-aba-modal');if(d)d.remove();",sel:"#sec19 button[onclick^='novoItemIndireto']",tit:"➕ Novo Item",txt:"Cadastro igual ao das outras abas (descrição, pedido, fornecedor, unidade, valor unitário). Seguros não tem Coluna de Saldo, filtros nem Real do Razão."}
+  {antes:"var d=document.getElementById('eap-aba-modal');if(d)d.remove();",sel:"#sec19 button[onclick^='novoItemIndireto']",tit:"➕ Novo Item",txt:"Cadastro igual ao das outras abas (descrição, pedido, fornecedor, unidade, valor unitário). Seguros não tem Coluna de Replan Mensal, filtros nem Real do Razão."}
  ],fim:"var d=document.getElementById('eap-aba-modal');if(d)d.remove();"}
 };
 var ASSIST_C=[
@@ -16007,18 +16007,18 @@ var ASSIST_C=[
   texto:"Na janela <b>Contratos e Aditivos</b>, marque <b>🚫 Marcar como Distratado</b> e salve. A coluna Jurídico passa a mostrar “Distratado”."},
  {t:"Como escrevo uma observação em uma linha?",p:"observacao comentario nota anotacao linha print imagem colar texto balao",aba:11,aj:"abrirObservacaoIndireto",tour:"c_obs",
   texto:"Clique no <b>💬</b> ao lado da descrição, escreva o texto (pode colar prints com Ctrl+V ou usar <b>🖼 Inserir imagem</b>, até 10 imagens) e clique em <b>Salvar</b>. Linhas com observação mostram <b>📝</b>; passe o mouse para ler um resumo."},
- // ---------- Coluna de saldo ----------
- {t:"Para que serve a Coluna de Saldo?",p:"coluna saldo para que serve contrato foto travar distribuir",aba:11,aj:"saldoColAbrirNova",tour:"c_saldoCol",
+ // ---------- Coluna de replan mensal ----------
+ {t:"Para que serve a Coluna de Replan Mensal?",p:"coluna saldo para que serve contrato foto travar distribuir",aba:11,aj:"saldoColAbrirNova",tour:"c_saldoCol",
   texto:"Guarda uma “foto” do contrato de cada linha (Qtd Total e Valor Total) antes de o Real do Razão substituir o previsto. A coluna <b>A distribuir</b> mostra quanto ainda falta lançar nos meses futuros."},
- {t:"Como crio uma Coluna de Saldo?",p:"criar coluna saldo nova cadeado colar saldo",aba:11,aj:"saldoColAbrirNova",tour:"c_saldoCol",
-  texto:"Clique em <b>🔒 Nova Coluna de Saldo</b>, informe o <b>Nome</b> e o <b>Mês de vigência</b> e clique em <b>Criar coluna</b>. Depois clique em <b>📋 Colar saldo</b> no cabeçalho da coluna.",
-  passos:["Clique em <b>🔒 Nova Coluna de Saldo</b>.","Escolha o <b>Mês de vigência</b> (o nome é sugerido, ex.: Saldo Set/26).","Clique em <b>Criar coluna</b>.","No cabeçalho azul da coluna, clique em <b>📋 Colar saldo</b>."]},
- {t:"Como é calculado o “A distribuir” da Coluna de Saldo?",p:"a distribuir calculo saldo formula travado total atual vermelho verde",aba:11,aj:"saldoColColar",tour:"c_saldoCol",
+ {t:"Como crio uma Coluna de Replan Mensal?",p:"criar coluna saldo nova cadeado colar saldo",aba:11,aj:"saldoColAbrirNova",tour:"c_saldoCol",
+  texto:"Clique em <b>🔒 Nova Coluna de Replan Mensal</b>, informe o <b>Nome</b> e o <b>Mês de vigência</b> e clique em <b>Criar coluna</b>. Depois clique em <b>📋 Colar saldo</b> no cabeçalho da coluna.",
+  passos:["Clique em <b>🔒 Nova Coluna de Replan Mensal</b>.","Escolha o <b>Mês de vigência</b> (o nome é sugerido, ex.: Saldo Set/26).","Clique em <b>Criar coluna</b>.","No cabeçalho azul da coluna, clique em <b>📋 Colar saldo</b>."]},
+ {t:"Como é calculado o “A distribuir” da Coluna de Replan Mensal?",p:"a distribuir calculo saldo formula travado total atual vermelho verde",aba:11,aj:"saldoColColar",tour:"c_saldoCol",
   texto:"<b>A distribuir = Valor Total travado no Colar saldo − Total atual da linha</b>. Positivo (verde) = ainda há saldo a lançar; negativo (vermelho) = o gasto já passou do contrato. Recalcula na hora ao lançar o valor no mês; o <b>🔄 Atualizar</b> redesenha a tabela inteira. Quando você cola uma coluna de vigência posterior (ex.: Saldo Set/26), as colunas anteriores viram <b>mês fechado</b>: o A distribuir delas fica zerado e todo o saldo que falta aparece só na coluna posterior; se a coluna posterior for excluída, a anterior volta a calcular ao vivo. A coluna nova <b>herda a Qtd Total e o Valor Total (o contrato) da coluna anterior</b>: redistribuir não muda o contrato, e o A distribuir dela mostra o que não foi consumido até o mês, para você lançar nos meses seguintes e manter o mesmo total. Itens novos, que não estão na coluna anterior, usam a conta do previsto."},
- {t:"Não consigo criar a Coluna de Saldo: “Já existe uma coluna de saldo até…”",p:"ja existe coluna saldo mes repetido erro criar coluna nome mes vigencia",aba:11,
+ {t:"Não consigo criar a Coluna de Replan Mensal: “Já existe uma coluna de replan mensal até…”",p:"ja existe coluna saldo mes repetido erro criar coluna nome mes vigencia",aba:11,
   texto:"Cada aba aceita só uma coluna por mês de vigência. Escolha outro mês ou use a coluna existente (<b>📋 Colar novamente</b> substitui os valores pelos de agora). O nome e o mês são obrigatórios."},
- {t:"Por que não aparece Nova Coluna de Saldo nos Seguros?",p:"coluna saldo seguros nao aparece botao",aba:19,
-  texto:"A Coluna de Saldo existe só no Custo Indireto, Serviço, Material e Equipamento. Os Seguros também não recebem o Real do Razão."},
+ {t:"Por que não aparece Nova Coluna de Replan Mensal nos Seguros?",p:"coluna saldo seguros nao aparece botao",aba:19,
+  texto:"A Coluna de Replan Mensal existe só no Custo Indireto, Serviço, Material e Equipamento. Os Seguros também não recebem o Real do Razão."},
  // ---------- Razao ----------
  {t:"Como importo o Razão?",p:"importar razao notas fiscais nf contabil documentos planilha relatorio carregar",aba:24,aj:"inp:inp-razao",tour:"c_razaoImportar",
   texto:"Abra <b>☰ Menu → 📑 Contábil → Razão</b>, clique em <b>➕ Importar arquivo</b> e escolha a planilha da contabilidade (ex.: Documentos.xlsx). Ao terminar, aparece quantos registros foram carregados e quantas classificações foram mantidas."},
@@ -16045,7 +16045,7 @@ var ASSIST_C=[
  // ---------- Real do Razao ----------
  {t:"Como aplico o Real do Razão até um mês?",p:"aplicar real razao incorrido mes vigencia dashboard realizado",aba:4,aj:"razaoVigenciaDashboard",tour:"c_realRazao",
   texto:"No <b>Dashboard</b>, escolha o mês no seletor do topo e confirme (ou clique no botão <b>Real do Razão</b> ao lado). Até esse mês, Custo Indireto, Serviço, Material e Equipamento passam a usar só as notas classificadas.",
-  passos:["Importe e classifique o Razão.","Recomendado: em cada aba de custo, crie a <b>🔒 Nova Coluna de Saldo</b> e clique em <b>Colar saldo</b>.","No Dashboard, escolha o mês e confirme.","Os meses aplicados ficam verdes nas tabelas."]},
+  passos:["Importe e classifique o Razão.","Recomendado: em cada aba de custo, crie a <b>🔒 Nova Coluna de Replan Mensal</b> e clique em <b>Colar saldo</b>.","No Dashboard, escolha o mês e confirme.","Os meses aplicados ficam verdes nas tabelas."]},
  {t:"Como é calculado o Real do Razão de cada linha?",p:"como calculado real razao formula soma notas valor unitario quantidade nf",aba:11,aj:"razaoVigenciaDashboard",tour:"c_realRazao",
   texto:"Para cada mês até a vigência: soma-se o valor das NFs classificadas na linha naquela competência (o custo é o valor com sinal invertido: débito negativo vira custo, crédito estorna) e a <b>Qtd do mês = soma das NFs ÷ Valor Unitário</b>. Assim, Valor do mês = soma das NFs. Mês sem NF classificada fica <b>zerado</b>."},
  {t:"Apliquei o Real do Razão mas a linha ficou zerada",p:"real nao aplicou razao zerado linha zero nao apareceu valor unitario nota nao entrou",aba:11,tour:"c_realRazao",
@@ -16063,7 +16063,7 @@ var ASSIST_C=[
   texto:"A aba Classificação é só de consulta. Abra a aba da linha (ex.: Material), clique no ⋮ da linha → <b>✎ Editar item</b> e escolha um código válido no campo <b>Item EAP</b>. Sem Item EAP válido, a linha não soma no Real do Coletor Total."},
  // ---------- Seguros ----------
  {t:"Como funciona a aba Seguros?",p:"seguros seguro aba classificacao eap apolice item",aba:19,aj:"abrirClassifEapAba",tour:"c_seguros",
-  texto:"Cadastro igual ao das outras abas (➕ Novo Item), mas com um Item EAP único para a aba inteira, escolhido no botão <b>🏷 Classificação EAP</b> (vermelho = sem classificação). Seguros não tem filtros, Coluna de Saldo nem Real do Razão, e não aparece na lista de classificação do Razão."},
+  texto:"Cadastro igual ao das outras abas (➕ Novo Item), mas com um Item EAP único para a aba inteira, escolhido no botão <b>🏷 Classificação EAP</b> (vermelho = sem classificação). Seguros não tem filtros, Coluna de Replan Mensal nem Real do Razão, e não aparece na lista de classificação do Razão."},
  // ---------- Sistema de Compras ----------
  {t:"Como importo os pedidos de compra (Lumina)?",p:"importar pedidos compra lumina relatorio sistema compras ordem cco",aba:5,aj:"inp:inp-ped-compra",tour:"c_comprasImportar",
   texto:"No <b>🛒 Sistema de Compras</b>, clique em <b>📄 Importar Relatório de Pedidos (.xlsx)</b> (ou em <b>☰ Menu → Dados → Importar → Pedidos de Compra (Lumina) → Importar</b>). O relatório é lido da primeira aba, a partir da linha 3."},
@@ -16173,7 +16173,7 @@ var AJUDA_C={
  salvarContratos:{tour:"c_contratos",telas:[{h:"Ao salvar",passos:["Linhas sem número, sem valor e sem anexo são descartadas.","A coluna Jurídico mostra ✅ e a soma, ou 🚫 Distratado."]}]},
  abrirAnexoContratoRow:{tour:"c_contratos"},
  removerAnexoContrato:{tour:"c_contratos"},
- // ---------- Coluna de saldo ----------
+ // ---------- Coluna de replan mensal ----------
  saldoColAbrirNova:{tour:"c_saldoCol",telas:[
   {h:"Campos da janela",passos:[
    "<b>Nome da coluna</b> (obrigatório): ex.: Saldo Set/26. É preenchido sozinho ao escolher o mês.",
@@ -16299,7 +16299,7 @@ var TOURS_D=(function(){
   dash_mes_razao:{t:"Escolher o mês de análise e aplicar o Real do Razão",fim:"",passos:[
     {aba:4,sel:"#mes3",tit:"Escolha o mês de análise",txt:"Este mês vale para todo o controle: Dashboard, Resumo M.O. e o <b>Custo Incorrido</b> das Curvas ABC. Se o Razão já foi importado e o mês escolhido for posterior ao último aplicado, o controle pergunta se deve aplicar o Real do Razão até ele.",info:"Escolha na lista o mês que você está fechando.",ex:"Out/26"},
     {aba:4,sel:"#razao-real-status",tit:"Botão Real do Razão",txt:"Mostra <b>✅ Real do Razão até mês</b> ou <b>☐ Real do Razão: não aplicado</b>. Um clique aplica o real até o mês do seletor ao lado: em Custo Indireto, Serviço, Material e Equipamento esses meses passam a usar só as NFs classificadas (mês sem NF fica zerado)."},
-    {aba:4,sel:"#razao-real-status",tit:"Antes de aplicar",txt:"1) Importe o Razão (Contábil → Razão). 2) Classifique as NFs (coluna Classificação da aba Razão). 3) Nas abas de custo, registre o contrato com <b>🔒 Nova Coluna de Saldo → Colar saldo</b>. A aplicação <b>só avança</b>: voltar o mês não desfaz o real já aplicado."},
+    {aba:4,sel:"#razao-real-status",tit:"Antes de aplicar",txt:"1) Importe o Razão (Contábil → Razão). 2) Classifique as NFs (coluna Classificação da aba Razão). 3) Nas abas de custo, registre o contrato com <b>🔒 Nova Coluna de Replan Mensal → Colar saldo</b>. A aplicação <b>só avança</b>: voltar o mês não desfaz o real já aplicado."},
     {aba:4,sel:"#dash-cards",tit:"Confira o resultado",txt:"Depois de aplicar, o Total de Custos, o Lucro e a Margem são recalculados. Nas abas de custo, os meses com real aparecem em verde."},
     {aba:4,sel:"#dg-curva-wrap",tit:"Linha do mês de análise",txt:"Nos gráficos, a linha tracejada laranja marca o mês de análise: à esquerda, realizado; à direita, projetado."}
   ]},
@@ -17047,9 +17047,9 @@ var ASSIST_CADEIA=[
 // impacto explicado dos principais botoes (o que muda em cada controle)
 var ASSIST_IMPACTO={
  saldoColAbrirNova:"Não muda nenhum valor: os totais da aba, o Coletor Total, o Prev x Real, a DRE, o Dashboard e as Curvas ABC continuam iguais. Ela cria colunas à direita da tabela (Qtd Total, Valor Total e A distribuir) para você registrar, com <b>Colar saldo</b>, o contrato de cada linha naquele mês. Depois que o Real do Razão é aplicado, a coluna <b>A distribuir</b> (valor registrado − total atual) mostra quanto do contrato ainda falta lançar ou se a linha passou do contrato.",
- saldoColColar:"Grava na coluna de saldo a Qtd Total e o Valor Total atuais de cada linha. Nenhum outro controle muda.",
+ saldoColColar:"Grava na coluna de replan mensal a Qtd Total e o Valor Total atuais de cada linha. Nenhum outro controle muda.",
  saldoColAtualizar:"Recalcula só a coluna A distribuir com os valores atuais das linhas. Nenhum outro controle muda.",
- saldoColExcluir:"Apaga só a coluna de saldo e o que foi registrado nela. Os valores da aba e dos outros controles não mudam.",
+ saldoColExcluir:"Apaga só a coluna de replan mensal e o que foi registrado nela. Os valores da aba e dos outros controles não mudam.",
  razaoVigenciaDashboard:"Até o mês escolhido, o Custo Indireto, o Serviço, o Material e o Equipamento passam a usar o <b>real</b> das notas classificadas (quantidade = soma das NFs ÷ Valor Unitário; mês sem NF fica zerado). Com isso mudam: <b>Coletor Total</b> (Real de cada item da EAP), <b>Prev x Real</b> (desvios), <b>DRE</b> (custos e lucro), <b>Dashboard</b> (Total de Custos, Lucro, Margem e Curva S) e o <b>Custo Incorrido</b> das Curvas ABC. A vigência só avança.",
  novoItemIndireto:"A nova linha entra no total da aba. Com <b>Item EAP</b>, ela soma no Real do item no <b>Coletor Total</b> e no <b>Prev x Real</b>; entra também nas linhas da <b>DRE</b> ligadas à aba, no <b>Total de Custos do Dashboard</b> e nas <b>Curvas ABC</b>. Com <b>Classificação</b>, ela aparece na lista de classificação da aba Razão para receber notas fiscais.",
  salvarEditIndireto:"Grava a linha: o novo valor muda o total da aba, o Real do item da EAP no <b>Coletor Total</b> e no <b>Prev x Real</b>, as linhas da <b>DRE</b> ligadas à aba, o <b>Dashboard</b> e as <b>Curvas ABC</b>.",
@@ -17507,7 +17507,7 @@ function padraoBotao(b){
   var tn=null;for(var i=0;i<b.childNodes.length;i++){var c=b.childNodes[i];if(c.nodeType===3&&c.nodeValue.trim()){tn=c;break;}if(c.nodeType===1&&!/^(SPAN|B|I)$/.test(c.tagName))return;}
   if(!tn)return;var txt=tn.nodeValue,m=txt.match(/^(\s*)([^A-Za-zÀ-ÿ0-9(]*)(.*)$/);if(!m)return;
   var rot=m[3];if(!rot)return;
-  if(/Nova Coluna de Saldo/i.test(rot))return; // o cadeado indica que pede senha
+  if(/Nova Coluna de Replan Mensal/i.test(rot))return; // o cadeado indica que pede senha
   for(var k=0;k<PADRAO_ICONES.length;k++)if(PADRAO_ICONES[k][0].test(rot)){var novo=m[1]+PADRAO_ICONES[k][1]+" "+rot;if(novo!==txt)tn.nodeValue=novo;b._pad=1;return;}
 }
 function padraoAplicar(raiz){(raiz||document).querySelectorAll("button.btn,.btn[onclick],button.b-sm").forEach(padraoBotao);}
@@ -20587,7 +20587,7 @@ function mdcAbrirPainel(){
           var itTxt=Array.isArray(v.c.medicaoItens)?(" <span style='color:#64748b'>("+v.c.medicaoItens.length+" de "+ct.itens.length+" itens)</span>"):"";
           return "<div style='margin-bottom:3px'>&#128279; <a href='#' onclick='event.preventDefault();mdcIrParaLinha("+v.idx+")' style='color:#1d4ed8'>"+mdcEsc(v.it.descricao||"Item")+"</a> <span style='color:#64748b'>· "+mdcEsc(mdcCatLabel(v.it.categoria))+" · "+fmt(mdcLinhaTotal(v.it))+"</span>"+itTxt+
             (ro?"":" <a href='#' title='Desvincular' onclick='event.preventDefault();mdcDesvincular("+v.idx+","+v.k+")' style='color:#b91c1c;text-decoration:none'>&#10005;</a>")+
-            (ro||typeof rsAtualizarERedistribuir!=="function"?"":"<div style='margin:3px 0 0 18px'><button type='button' class='btn b-sm' style='background:#4338ca;color:#fff;border:none;padding:2px 8px;font-size:11px' title='Leva o contrato desta linha para a coluna de saldo em andamento e abre a redistribuição (o consolidado entra na soma)' onclick='rsAtualizarERedistribuir("+v.idx+")'>&#9878;&#65039; Atualizar saldo e redistribuir</button></div>")+"</div>"; /* Rev145 */
+            (ro||typeof rsAtualizarERedistribuir!=="function"?"":"<div style='margin:3px 0 0 18px'><button type='button' class='btn b-sm' style='background:#4338ca;color:#fff;border:none;padding:2px 8px;font-size:11px' title='Leva o contrato desta linha para a coluna de replan mensal em andamento e abre a redistribuição (o consolidado entra na soma)' onclick='rsAtualizarERedistribuir("+v.idx+")'>&#9878;&#65039; Atualizar saldo e redistribuir</button></div>")+"</div>"; /* Rev145 */
         }).join("");
         if(!ro)cel+=mdcSeletor(ri,r,"+ outra linha");
       }else{
@@ -21544,7 +21544,7 @@ body.modo-view .r87-so-edicao{display:none}
 // Cada linha principal (Indireto, Servico, Material, Equipamento) guarda em it.cronoVinc=[{k,nome,base}] as atividades
 // em que o custo acontece. k = chave estavel: "P6:<codigo>" no Primavera ou "MS:<pai > filho>" no MS Project; base = nome
 // sem codigo (usado se a chave mudar). "Redistribuir pelo cronograma" mantem os meses ate o corte e espalha o restante do
-// saldo (valor travado da ultima coluna de saldo colada ou, sem coluna, o total atual da linha) pelos meses seguintes,
+// saldo (valor travado da ultima coluna de replan mensal colada ou, sem coluna, o total atual da linha) pelos meses seguintes,
 // na proporcao dos dias das atividades vinculadas em cada mes, com as datas do cronograma importado por ultimo.
 (function(){
 var CATS=["Indireto","Servico","Material","Equipamento"];
@@ -21811,7 +21811,7 @@ window.r87RedistAbrir=function(cat){
     el.classList.add("on");return;
   }
   var co=S.cronogramaOrigem||{},sel=cat?[cat]:cats;
-  mb.innerHTML="<p style='font-size:11px;color:#64748b;margin:0 0 8px'>O <b>Razão é o real</b>: os meses até o último lançamento do Razão ficam como estão"+(S.razaoRealAte?" (até <b>"+mlbl(S.razaoRealAte)+"</b>)":" (ainda não há Razão lançado, então todos os meses da obra seguem o cronograma)")+". Depois dele, o restante do saldo de cada linha vinculada (valor travado da última coluna de saldo colada ou, sem coluna, o total atual) é espalhado pelos meses conforme a estimativa do cronograma (avanço mensal da curva do P6 ou dias das atividades), com as datas do cronograma atual: <b>"+esc(co.tipo||"importado")+"</b>"+(co.arquivo?" ("+esc(co.arquivo)+")":"")+(co.em?" de "+new Date(co.em).toLocaleDateString("pt-BR"):"")+".</p>"+
+  mb.innerHTML="<p style='font-size:11px;color:#64748b;margin:0 0 8px'>O <b>Razão é o real</b>: os meses até o último lançamento do Razão ficam como estão"+(S.razaoRealAte?" (até <b>"+mlbl(S.razaoRealAte)+"</b>)":" (ainda não há Razão lançado, então todos os meses da obra seguem o cronograma)")+". Depois dele, o restante do saldo de cada linha vinculada (valor travado da última coluna de replan mensal colada ou, sem coluna, o total atual) é espalhado pelos meses conforme a estimativa do cronograma (avanço mensal da curva do P6 ou dias das atividades), com as datas do cronograma atual: <b>"+esc(co.tipo||"importado")+"</b>"+(co.arquivo?" ("+esc(co.arquivo)+")":"")+(co.em?" de "+new Date(co.em).toLocaleDateString("pt-BR"):"")+".</p>"+
     "<div style='display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px'>"+
     "<div class='fg' style='margin:0'><label>Categoria</label><select id='r87-red-cat' onchange='r87RedistCorte();r87RedistCalc()'><option value=''>Todas</option>"+cats.map(function(c){return "<option value='"+c+"'"+(c===cat?" selected":"")+">"+esc(catLabel(c))+"</option>";}).join("")+"</select></div>"+
     "<div class='fg' style='margin:0'><label>Real do Razão até (mantido)</label><input type='month' id='r87-red-corte' value='"+corteSugerido(sel)+"' onchange='r87RedistCalc()'></div>"+
@@ -21899,7 +21899,7 @@ window.r87RedistDesfazer=async function(){
 };
 
 window.r87Int={espalhar:espalhar,resolver:resolver,trav:trav,corte:corteSugerido,valMes:valMes,compFilhos:compFilhos}; // Rev142: usado pela redistribuicao do saldo de uma linha
-// ---------- Botao nas abas de custo (ao lado de "Nova Coluna de Saldo") ----------
+// ---------- Botao nas abas de custo (ao lado de "Nova Coluna de Replan Mensal") ----------
 if(false)/* Rev128: botao foi para a engrenagem da linha */document.querySelectorAll('button[onclick^="saldoColAbrirNova("]').forEach(function(b){
   var cat=(b.getAttribute("onclick").match(/'(\w+)'/)||[])[1];if(!cat)return;
   var n=document.createElement("button");n.className="btn b-sm r87-btn-red";n.style.cssText="background:#0f766e;color:#fff;border:none";
@@ -22724,7 +22724,7 @@ function corDe(b){var s=(b.getAttribute("style")||"").replace(/\s/g,"").toLowerC
 function funcao(b){
   var c=b.classList,t=(b.textContent||"").toLowerCase(),bg=corDe(b);
   if(/^\s*novo item/.test(t))return "pri"; // como no modelo escolhido: Novo item e a acao principal da barra da aba
-  if(/^\s*nova coluna de saldo/.test(t))return "sec";
+  if(/^\s*nova coluna de replan mensal/.test(t))return "sec";
   if(/^\s*ocultar\s*\/\s*reexibir/.test(t))return "ter";
   if(/excel|\.xlsx/.test(t)||c.contains("b-green")||/#15803d|#16a34a|#059669|#166534|rgb\(21,128,61\)|rgb\(22,163,74\)/.test(bg))return "xls";
   if(c.contains("b-red")||/#dc2626|#b91c1c|#ef4444|#991b1b|rgb\(220,38,38\)|rgb\(185,28,28\)/.test(bg))return "dan";
@@ -23072,7 +23072,7 @@ body.modo-view .r98-bt.on{cursor:default}
      "<b>Redistribuir pelo cronograma</b>: nas abas de custo, espalha o saldo das linhas vinculadas pelos meses, mantendo o Real do Razão.",
      "<b>Projeção firme</b>: o cadeado na célula do mês trava a projeção; a redistribuição não altera esse mês.",
      "<b>Modo de receita</b> (Controlador → Ferramentas): Boletim de medição ou Percentual de conclusão; muda a receita da DRE.",
-     "<b>Colunas de saldo</b>: clicar em Valor Total ou A distribuir mostra o valor exato e copia para o Excel.",
+     "<b>Colunas de replan mensal</b>: clicar em Valor Total ou A distribuir mostra o valor exato e copia para o Excel.",
      "<b>Razão</b>: guarda as classificações (memória) e lança o Real da mão de obra (M.O.D e M.O.I).",
      "<b>Tela de entrada</b>: Importar, Iniciar controle, Acessar como e o acesso pelo Portal KZ."]},
    {t:"Importar o cronograma (MS Project ou Primavera P6)",p:"importar cronograma ms project primavera p6 xer xml xlsx planejamento tarefas atividades curva avanco",aba:2,
@@ -23085,7 +23085,7 @@ body.modo-view .r98-bt.on{cursor:default}
     passos:["Na aba de custo (Serviço, Material, Equipamento, Custo Indireto ou Seguros), clique na <b>engrenagem</b> da linha → <b>Editar item</b>.","No cartão <b>Vínculo com o cronograma</b>, clique em <b>Vincular</b>.","Na janela, pesquise pelo nome ou código, marque as atividades na árvore (use <b>Só as marcadas</b> e <b>Desmarcar tudo</b>) e clique em <b>Salvar vínculo</b>.","O cartão mostra uma faixa no tempo: período da obra, trechos das atividades vinculadas e o traço de hoje. O <b>(i)</b> explica cada parte.","Vale para composições e para os itens dentro delas."]},
    {t:"Redistribuir os custos pelo cronograma",p:"redistribuir espalhar distribuir saldo meses cronograma curva p6 vinculadas projecao futuro aplicar desfazer",aba:12,
     passos:["Vincule as linhas ao cronograma (Editar item → Vínculo com o cronograma).","Na aba de custo, clique na <b>engrenagem</b> de qualquer linha e em <b>Redistribuir pelo cronograma</b>.","Escolha a <b>Categoria</b>. O campo <b>Real do Razão até (mantido)</b> já vem preenchido: esses meses não mudam.","A tabela mostra, por linha: saldo da linha, o já lançado, a <b>Projeção firme</b>, o futuro atual, o <b>novo futuro</b>, os meses e a situação. Passe o mouse em Novo futuro para ver mês a mês.","Marque as linhas e clique em <b>Aplicar nas linhas marcadas</b>. Para voltar, use <b>Desfazer a última</b>."],
-    texto:"O saldo usado é o valor travado da última coluna de saldo colada (ou, sem coluna, o total atual da linha). Ele é espalhado pela curva de avanço do P6 ou, sem curva, pelos dias das atividades em cada mês."},
+    texto:"O saldo usado é o valor travado da última coluna de replan mensal colada (ou, sem coluna, o total atual da linha). Ele é espalhado pela curva de avanço do P6 ou, sem curva, pelos dias das atividades em cada mês."},
    {t:"Travar a projeção de um mês com o cadeado (Projeção firme)",p:"projecao firme travar trava cadeado mes medicao bm valor certo fixar manter redistribuicao nao alterar",aba:12,aj:"r98Abrir",
     passos:["Na aba de custo, passe o mouse na linha: aparece um <b>cadeado aberto</b> ao lado do Valor (R$) de cada mês depois do último Real do Razão.","Clique no cadeado. Na janela <b>Projeção firme</b>, confira ou digite a <b>Qtd</b> ou o <b>Valor</b>, deixe ligado <b>Travar este mês</b> e, se quiser, informe a <b>Origem</b> (ex.: BM 05).","Clique em <b>Salvar</b>. As células do mês ficam em <b>âmbar</b> com o cadeado fechado.","Para destravar, clique no cadeado fechado, desligue <b>Travar este mês</b> e salve."],
     texto:"A Redistribuição pelo cronograma não altera o mês travado: o valor sai do saldo e só o restante é espalhado nos meses livres. Quando o Real do Razão daquele mês é aplicado, o real substitui a projeção e a trava sai sozinha. Travar, alterar e destravar ficam no histórico."},
@@ -23096,7 +23096,7 @@ body.modo-view .r98-bt.on{cursor:default}
     passos:["A linha <b>Receita Contrato</b> segue o <b>Modo de receita</b> escolhido em Controlador → Ferramentas. O modo aparece abaixo do título da DRE e na etiqueta da linha (<b>BM</b> ou <b>% conclusão</b>).","<b>Boletim de medição</b>: cada mês mostra os BMs lançados na aba Receita; o Total é o valor medido.","<b>Percentual de conclusão</b>: cada mês mostra a receita reconhecida (custo do mês × fator); o Total é a receita contratada.","Rec. Bruta, PIS, Cofins, ISS, (-) Impostos, Rec. Líquida e Lucro Bruto são recalculados a partir dela."],
     texto:"O Dashboard e a aba Receita continuam mostrando a receita medida pelos BMs."},
    {t:"Ver o valor exato e copiar o saldo (Valor Total / A distribuir)",p:"valor exato casas decimais centavo copiar colar excel saldo a distribuir valor total residuo menor que um centavo",aba:11,
-    passos:["Nas colunas de saldo, clique no <b>Valor Total</b> ou no <b>A distribuir</b> (linha, grupo ou rodapé).","O valor passa a mostrar todas as casas decimais e é <b>copiado</b> no formato que o Excel cola como número (aparece o aviso \"Copiado\"). Clique de novo para voltar a 2 casas.","Diferenças menores que 1 centavo aparecem como <b>&lt; R$ 0,01</b> em âmbar; o clique mostra o valor exato.","O Colar saldo trava o Valor Total arredondado ao centavo, e o A distribuir compara com o total também arredondado."]},
+    passos:["Nas colunas de replan mensal, clique no <b>Valor Total</b> ou no <b>A distribuir</b> (linha, grupo ou rodapé).","O valor passa a mostrar todas as casas decimais e é <b>copiado</b> no formato que o Excel cola como número (aparece o aviso \"Copiado\"). Clique de novo para voltar a 2 casas.","Diferenças menores que 1 centavo aparecem como <b>&lt; R$ 0,01</b> em âmbar; o clique mostra o valor exato.","O Colar saldo trava o Valor Total arredondado ao centavo, e o A distribuir compara com o total também arredondado."]},
    {t:"Real da mão de obra (M.O.D e M.O.I) pelo Razão",p:"real mao obra mod moi razao folha salario classificar nota mo sem razao celula mesclada",aba:24,
     passos:["No <b>Razão</b>, classifique as notas de mão de obra como <b>Mão de obra - M.O.D</b> ou <b>Mão de obra - M.O.I</b> (o controle sugere pelo grupo do cargo).","Aplique o <b>Real do Razão</b> até o mês (Dashboard).","Nas abas Custo M.O.D e M.O.I, os meses até o Real do Razão mostram o total classificado numa célula única; depois, a projeção.","Mês sem nota classificada fica com R$ 0, com aviso e o alerta <b>M.O. sem Razão</b>."],
     texto:"Coletor Total, Dashboard, DRE, Prev x Real e a exportação usam o real até o Razão e a projeção depois."},
@@ -23135,7 +23135,7 @@ body.modo-view .r98-bt.on{cursor:default}
 </script>
 
 <style id="rev107-cadeado">
-/* Rev107: cadeado da coluna de saldo vira botao (aberto = A distribuir ao vivo; fechado = 3 colunas congeladas) */
+/* Rev107: cadeado da coluna de replan mensal vira botao (aberto = A distribuir ao vivo; fechado = 3 colunas congeladas) */
 .r107-lock{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:28px;min-height:24px;border-radius:4px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
 .r107-lock:hover{background:rgba(255,255,255,.3)}
 .r107-lock:focus-visible{outline:2px solid #fdb913;outline-offset:1px}
@@ -23868,7 +23868,7 @@ window.abrirEquipMenu=function(idx,ev){
 })();
 </script>
 <script id="rev138-assistente-js">
-// Rev138: Assistente e Modo Ajuda atualizados com o que entrou da Rev101 a Rev137 (colunas de saldo, composicao no Razao,
+// Rev138: Assistente e Modo Ajuda atualizados com o que entrou da Rev101 a Rev137 (colunas de replan mensal, composicao no Razao,
 // rateio da hora extra, relatorio, Travar Real na RAO, Coletor com Previsto/Desvio, contratos da Medicao, mao de obra no
 // Custo Indireto, Item EAP, tela de entrada pelo Portal KZ, Configuracoes (M.O.)) e respostas antigas corrigidas.
 // So conteudo (perguntas/respostas e apresentacoes dos botoes). Para remover: apague este bloco.
@@ -23900,8 +23900,8 @@ window.abrirEquipMenu=function(idx,ev){
    "O que é o Prev x Real":{aba:8,p:"prev x real previsto real onde ficou saiu menu sumiu aba comparar",texto:"Era a aba que comparava o <b>Previsto</b> com o <b>Real</b> por item da EAP. Desde a Rev121 ela saiu do menu e a comparação fica no <b>Coletor Total</b>: o <b>+</b> de cada item abre um painel com PREVISTO, REAL e DESVIO (R$ e % de cada mês). Quem abrir o Prev x Real cai no Coletor."},
    "Como entro no controle?":{passos:["Clique em <b>Base de dados</b> e escolha <b>Base na nuvem</b> ou <b>Arquivo JSON</b>.","Clique em <b>Entrar com o login do Portal KZ</b> (mesmo e-mail e senha do Portal).","Em <b>Como você vai acessar?</b> escolha <b>Visualizador</b>, <b>Controlador</b> ou <b>Administrador</b>, conforme o seu papel no Portal."],texto:"Na tela inicial: <b>1.</b> abra a base da obra e <b>2.</b> entre com o login do Portal KZ."},
    "Como entro como Controlador para editar?":{passos:["Abra a base da obra em <b>Base de dados</b>.","Clique em <b>Entrar com o login do Portal KZ</b>.","Na janela <b>Como você vai acessar?</b>, clique em <b>Controlador</b> (edição completa). Ele só fica ativo se o seu papel no Portal KZ liberar a edição."]},
-   "O que só o Administrador pode fazer?":{texto:"O Administrador cria e remove acessos, configura a nuvem, consulta o histórico de ações e renomeia ou exclui versões da nuvem (✎). Ele também é o único que <b>abre o cadeado</b> e <b>exclui</b> uma coluna de saldo, <b>trava o Real na RAO</b> (e volta ou exclui travas) e usa <b>Corrigir previsto guardado</b>. Nessas ações o controle pede a senha do Administrador (3 tentativas); quem é Administrador no Portal KZ só confirma."},
-   "O que é a senha mestre?":{texto:"É a senha do <b>Administrador</b>. Hoje ela é pedida para abrir o cadeado ou excluir uma coluna de saldo, travar o Real na RAO e mexer nas travas, e no ✎ das versões da nuvem (3 tentativas). Quem é Administrador no Portal KZ só confirma. Ela fica gravada no próprio controle e <b>não pode ser trocada</b> pelas telas. Para entrar no controle não se usa mais senha do controle: a entrada é pelo login do Portal KZ."},
+   "O que só o Administrador pode fazer?":{texto:"O Administrador cria e remove acessos, configura a nuvem, consulta o histórico de ações e renomeia ou exclui versões da nuvem (✎). Ele também é o único que <b>abre o cadeado</b> e <b>exclui</b> uma coluna de replan mensal, <b>trava o Real na RAO</b> (e volta ou exclui travas) e usa <b>Corrigir previsto guardado</b>. Nessas ações o controle pede a senha do Administrador (3 tentativas); quem é Administrador no Portal KZ só confirma."},
+   "O que é a senha mestre?":{texto:"É a senha do <b>Administrador</b>. Hoje ela é pedida para abrir o cadeado ou excluir uma coluna de replan mensal, travar o Real na RAO e mexer nas travas, e no ✎ das versões da nuvem (3 tentativas). Quem é Administrador no Portal KZ só confirma. Ela fica gravada no próprio controle e <b>não pode ser trocada</b> pelas telas. Para entrar no controle não se usa mais senha do controle: a entrada é pelo login do Portal KZ."},
    "Aparece \"Importe um arquivo JSON antes de continuar\"":{p:"importe json antes continuar abra base dados antes entrar aviso",texto:"O controle só entra com uma obra aberta. Clique em <b>Base de dados</b>, escolha <b>Base na nuvem</b> ou <b>Arquivo JSON</b> e só depois clique em <b>Entrar com o login do Portal KZ</b>. A mensagem atual é \"Abra a base da obra em Base de dados antes de entrar\"."},
    "O que é \"Começar do zero\"?":{aj:"",texto:"Era o link que entrava como Controlador sem importar arquivo. Ele saiu da tela de entrada na Rev131: hoje só se entra abrindo a base em <b>Base de dados</b> e clicando em <b>Entrar com o login do Portal KZ</b>."},
    "Para que serve o aviso de privacidade ao entrar?":{texto:"O <b>Aviso de Privacidade</b> e os <b>Termos de Uso</b> explicam como os dados são tratados. Ficam nos links embaixo da tela de entrada e em <b>☰ Menu → Controlador → Privacidade e Termos</b>. Quando o controle pede o aceite, marque <b>Li e estou de acordo</b> para acender o botão <b>Concordo e continuar</b>."},
@@ -23940,7 +23940,7 @@ window.abrirEquipMenu=function(idx,ev){
   var NOVAS=[
    {t:"Novidades: o que mudou nas últimas versões",p:"novidades novo nova atualizacao atualizou versao revisao rev mudou mudanca recente lancamento dezembro",
     passos:["<b>Entrada</b>: botão <b>Base de dados</b> (nuvem ou JSON) e <b>Entrar com o login do Portal KZ</b>; o controle recarrega sozinho quando sai revisão nova.",
-     "<b>Colunas de saldo</b>: renomear, cadeado em botão (só o Administrador abre), colunas anteriores congeladas e mês fechado, coluna nova herda o contrato, Ocultar/Reexibir por coluna.",
+     "<b>Colunas de replan mensal</b>: renomear, cadeado em botão (só o Administrador abre), colunas anteriores congeladas e mês fechado, coluna nova herda o contrato, Ocultar/Reexibir por coluna.",
      "<b>Razão</b>: composição <b>por item</b> ou <b>pelo total</b>, rateio M.O.D / M.O.I da hora extra, mais rápido (mostra as NFs aos poucos).",
      "<b>Coletor Total</b>: botão <b>+</b> com PREVISTO, REAL e DESVIO (a aba Prev x Real saiu do menu), <b>Travar Real na RAO</b> e barra do Saldo pela conta escolhida.",
      "<b>Exportar</b>: relatório com painel executivo e gráficos e a opção <b>Comparar o Real com</b> Previsto, Orçado ou RAO.",
@@ -23953,15 +23953,15 @@ window.abrirEquipMenu=function(idx,ev){
     texto:"Ao abrir, o controle confere a revisão publicada. Se houver uma mais nova e você ainda estiver na tela de entrada sem base carregada, ele recarrega uma vez (mantendo o <b>?obra=</b> do link). Nada é perdido."},
    {t:"Configurações (M.O.): alojamento, encargos, fator de coeficiente e horas extras",p:"configuracoes mo mao obra alojamento encargos fator coeficiente horas extras he tela unica",abrir:CFG,abrirTxt:CFG_TXT,aj:"abrirConfigMO",
     passos:["Abra <b>☰ Menu → 🧑‍💼 Controlador → 👷 Configurações (M.O.) 🔒</b>.","<b>Alojamento</b>: alimentação do alojado (valor diário × dias), moradia e VA/VR.","<b>Encargos</b>: cálculo padrão (56,79%) ou percentual manual.","<b>Fator de coeficiente</b>: um único fator de 1,00 a 3,00 (interno).","<b>Horas extras</b>: na M.O.D por função (clique no ▶ para abrir as horas e o %) e na M.O.I por setor.","Clique em <b>Salvar configuração</b>."]},
-   {t:"Cadeado da coluna de saldo (congelar o A distribuir)",p:"cadeado coluna saldo travar congelar a distribuir abrir fechar administrador senha",aba:12,aj:"saldoColCadeado",
-    passos:["O cadeado fica na barra da coluna de saldo, depois da lixeira.","<b>Aberto</b>: o A distribuir muda com a redistribuição.","<b>Fechado</b>: Qtd Total, Valor Total e A distribuir ficam congelados com os valores de agora; Colar novamente e Atualizar somem.","Fechar é livre. <b>Abrir</b> um cadeado fechado pede a senha do Administrador (3 tentativas; Administrador do Portal KZ só confirma)."],
+   {t:"Cadeado da coluna de replan mensal (congelar o A distribuir)",p:"cadeado coluna saldo travar congelar a distribuir abrir fechar administrador senha",aba:12,aj:"saldoColCadeado",
+    passos:["O cadeado fica na barra da coluna de replan mensal, depois da lixeira.","<b>Aberto</b>: o A distribuir muda com a redistribuição.","<b>Fechado</b>: Qtd Total, Valor Total e A distribuir ficam congelados com os valores de agora; Colar novamente e Atualizar somem.","Fechar é livre. <b>Abrir</b> um cadeado fechado pede a senha do Administrador (3 tentativas; Administrador do Portal KZ só confirma)."],
     texto:"Cadeado fechado à mão não abre sozinho ao colar outra coluna. Tudo fica no histórico."},
-   {t:"Por que a coluna de saldo anterior ficou congelada ou com A distribuir zerado?",p:"coluna saldo anterior congelada zerada mes fechado a distribuir zerado saldo segue coluna posterior",aba:12,
+   {t:"Por que a coluna de replan mensal anterior ficou congelada ou com A distribuir zerado?",p:"coluna saldo anterior congelada zerada mes fechado a distribuir zerado saldo segue coluna posterior",aba:12,
     passos:["Quando uma coluna de vigência <b>posterior</b> é colada, as colunas anteriores ficam <b>congeladas</b> e viram <b>mês fechado</b>: o A distribuir delas fica zerado.","O saldo segue na coluna posterior, que <b>herda</b> o contrato (Qtd Total e Valor Total) da coluna anterior.","Colar de novo uma coluna zera o congelamento dela. Se a última coluna colada for excluída, a anterior volta a calcular ao vivo."]},
-   {t:"Renomear, ocultar ou excluir uma coluna de saldo",p:"renomear nome coluna saldo ocultar reexibir esconder excluir apagar coluna",aba:12,aj:"saldoColRenomear",
-    passos:["<b>Renomear</b>: botão de renomear na barra da coluna. Muda só o nome; o mês de vigência e os valores colados continuam iguais.","<b>Ocultar/Reexibir</b>: cada coluna de saldo tem a sua chave.","<b>Excluir</b>: lixeira da coluna. Pede a senha do Administrador."]},
+   {t:"Renomear, ocultar ou excluir uma coluna de replan mensal",p:"renomear nome coluna saldo ocultar reexibir esconder excluir apagar coluna",aba:12,aj:"saldoColRenomear",
+    passos:["<b>Renomear</b>: botão de renomear na barra da coluna. Muda só o nome; o mês de vigência e os valores colados continuam iguais.","<b>Ocultar/Reexibir</b>: cada coluna de replan mensal tem a sua chave.","<b>Excluir</b>: lixeira da coluna. Pede a senha do Administrador."]},
    {t:"Colar saldo: o que é travado e como corrigir o previsto guardado",p:"colar saldo trava previsto todos meses contar duas vezes redistribuido corrigir previsto guardado batimetria",aba:12,aj:"saldoColCorrigirGuardado",
-    passos:["<b>Colar saldo</b> trava o previsto de todos os meses. Nos meses que já viraram Real do Razão, entra o previsto digitado antes, para o A distribuir mostrar o desvio do real.","Ao redistribuir, o previsto guardado dos meses reais passa a ser o que foi gasto no mês, para o saldo não contar duas vezes (Desfazer restaura).","<b>Corrigir previsto guardado</b> (botão na janela Redistribuir pelo cronograma; só o Administrador) corrige bases antigas pelos meses que já eram reais na última redistribuição.","Passe o mouse na Qtd Total da coluna de saldo para ver a conta mês a mês."]},
+    passos:["<b>Colar saldo</b> trava o previsto de todos os meses. Nos meses que já viraram Real do Razão, entra o previsto digitado antes, para o A distribuir mostrar o desvio do real.","Ao redistribuir, o previsto guardado dos meses reais passa a ser o que foi gasto no mês, para o saldo não contar duas vezes (Desfazer restaura).","<b>Corrigir previsto guardado</b> (botão na janela Redistribuir pelo cronograma; só o Administrador) corrige bases antigas pelos meses que já eram reais na última redistribuição.","Passe o mouse na Qtd Total da coluna de replan mensal para ver a conta mês a mês."]},
    {t:"Composição no Razão: classificar por item ou pelo total",p:"composicao razao classificar por item pelo total nf desconsiderada modo itens compilar",aba:24,
     passos:["Ao compilar uma composição, escolha se as NFs vão <b>Por item</b> (cada item recebe o real e a composição soma) ou <b>Pelo total</b> (as NFs vão na linha da composição).","A lista de classificação do Razão mostra só o lado que vale. O selo do modo aparece ao lado do nome da composição.","Para mudar depois: engrenagem da composição. O controle avisa quantas NFs ficam desconsideradas e quantas voltam a contar (fica no histórico).","NFs no lado que não vale saem do custo e aparecem em alerta no Razão."]},
    {t:"Rateio M.O.D / M.O.I da hora extra no Razão",p:"rateio hora extra mod moi razao folha sem cargo dividir valor",aba:24,
@@ -24001,9 +24001,9 @@ window.abrirEquipMenu=function(idx,ev){
     AJUDA.abrirConfigMO=A("Configura&ccedil;&otilde;es (M.O.)","Abre numa tela s&oacute; o Alojamento, os Encargos, o Fator de coeficiente e as Horas extras da m&atilde;o de obra.","Custo unit&aacute;rio da M.O.I e da M.O.D e tudo que usa esse custo.",
       ["Ajuste os quadros.","Na M.O.D, clique no &#9654; da fun&ccedil;&atilde;o para abrir as horas e o %.","Clique em Salvar configura&ccedil;&atilde;o."]);
     AJUDA.salvarConfigMO=A("Salvar configura&ccedil;&atilde;o (M.O.)","Grava Alojamento, Encargos, Fator de coeficiente e Horas extras e recalcula o controle.","M.O.I, M.O.D, Resumo M.O., Coletor Total, DRE e Dashboard.");
-    AJUDA.saldoColRenomear=A("Renomear coluna de saldo","Troca s&oacute; o nome da coluna. O m&ecirc;s de vig&ecirc;ncia e os valores colados n&atilde;o mudam.","No t&iacute;tulo da coluna de saldo.");
-    AJUDA.saldoColCadeado=A("Cadeado da coluna de saldo","Fechado: congela Qtd Total, Valor Total e A distribuir. Aberto: o A distribuir acompanha a redistribui&ccedil;&atilde;o. Abrir pede a senha do Administrador.","Na coluna de saldo (e no hist&oacute;rico).");
-    AJUDA.saldoColCorrigirGuardado=A("Corrigir previsto guardado","Corrige o previsto guardado pelos meses que j&aacute; eram reais na &uacute;ltima redistribui&ccedil;&atilde;o, para o saldo n&atilde;o contar duas vezes. S&oacute; o Administrador.","Na janela Redistribuir pelo cronograma; muda o A distribuir das colunas de saldo.");
+    AJUDA.saldoColRenomear=A("Renomear coluna de replan mensal","Troca s&oacute; o nome da coluna. O m&ecirc;s de vig&ecirc;ncia e os valores colados n&atilde;o mudam.","No t&iacute;tulo da coluna de replan mensal.");
+    AJUDA.saldoColCadeado=A("Cadeado da coluna de replan mensal","Fechado: congela Qtd Total, Valor Total e A distribuir. Aberto: o A distribuir acompanha a redistribui&ccedil;&atilde;o. Abrir pede a senha do Administrador.","Na coluna de replan mensal (e no hist&oacute;rico).");
+    AJUDA.saldoColCorrigirGuardado=A("Corrigir previsto guardado","Corrige o previsto guardado pelos meses que j&aacute; eram reais na &uacute;ltima redistribui&ccedil;&atilde;o, para o saldo n&atilde;o contar duas vezes. S&oacute; o Administrador.","Na janela Redistribuir pelo cronograma; muda o A distribuir das colunas de replan mensal.");
     AJUDA.travarRealNaRao=A("Travar Real na RAO","Copia o Real de cada item da EAP para a coluna RAO do Coletor Total e bloqueia a RAO. S&oacute; o Administrador.","Coluna RAO do Coletor Total e lista de travas (selo EM USO).");
     AJUDA.usarRaoTrava=A("Usar uma trava anterior","Volta a RAO para os valores de uma trava registrada. S&oacute; o Administrador.","Coluna RAO do Coletor Total.");
     AJUDA.renomearRaoTrava=A("Renomear trava","Troca o nome da trava da RAO.","Lista de travas.");
@@ -24428,7 +24428,7 @@ body:not(#r94a):not(#r94b):not(#r141) #et4 .btn.r141-t.on:not(.r141-pri){border-
 <script id="rev142-redistribuir-saldo">
 /* ===================== Rev142: contrato vinculado atualiza o saldo + redistribuicao do saldo de uma linha =====================
    1) Ao vincular uma linha a um contrato do Controle de Medicao, o contrato (itens + aditivos) passa a ser o Valor Total
-      da linha SO na coluna de saldo mais recente da aba (a que esta em andamento). Colunas anteriores (consolidadas) nao mudam.
+      da linha SO na coluna de replan mensal mais recente da aba (a que esta em andamento). Colunas anteriores (consolidadas) nao mudam.
    2) Em seguida abre "Redistribuir saldo da linha": alvo = contrato; meses consolidados (Real do Razao ate o corte e
       projecao firme) ficam como estao; o restante e espalhado nos meses abertos por:
       - Conforme cronograma (mesma conta do Rev87, pelas atividades vinculadas a linha);
@@ -24451,16 +24451,16 @@ function colunaAtual(cat){var l=(typeof saldoColLista==="function"?saldoColLista
   l.sort(function(a,b){return a.corte<b.corte?-1:a.corte>b.corte?1:0;});return l[l.length-1]||null;}
 function totalContratos(it){return r2((it.contratos||[]).reduce(function(t,c){return t+(+c.valor||0);},0));}
 function temMedicao(it){return (it.contratos||[]).some(function(c){return c.medicaoId;});}
-// alvo da linha: contrato vinculado da medicao > valor travado da coluna de saldo atual > contratos digitados > total atual
+// alvo da linha: contrato vinculado da medicao > valor travado da coluna de replan mensal atual > contratos digitados > total atual
 function alvo(it){
   if(temMedicao(it))return {v:totalContratos(it),f:"contrato do Controle de Medição (itens + aditivos)"};
   var c=colunaAtual(it.categoria),v=c&&c.valores[it.id];
-  if(v)return {v:r2(saldoColTravado(v)),f:"valor travado na coluna de saldo \""+c.nome+"\""};
+  if(v)return {v:r2(saldoColTravado(v)),f:"valor travado na coluna de replan mensal \""+c.nome+"\""};
   var tc=totalContratos(it);if(tc>0)return {v:tc,f:"contrato(s) da linha"};
-  return {v:r2(saldoColTotalAtual(it)),f:"total atual da linha (sem contrato nem coluna de saldo)"};
+  return {v:r2(saldoColTotalAtual(it)),f:"total atual da linha (sem contrato nem coluna de replan mensal)"};
 }
 
-// ---------- 1) coluna de saldo em andamento recebe o contrato ----------
+// ---------- 1) coluna de replan mensal em andamento recebe o contrato ----------
 function atualizarColuna(it){
   var c=colunaAtual(it.categoria);if(!c)return null;normIndireto(it);
   var novo=totalContratos(it),v=c.valores[it.id],antes=v?r2(saldoColTravado(v)):null;
@@ -24473,7 +24473,7 @@ function atualizarColuna(it){
     var pai=(S.indiretoData||[]).find(function(x){return x.isComposicao&&x.compId===it.composicaoPai;}),pv=pai&&c.valores[pai.id];
     if(pv){pv.total=r2(saldoColTravado(pv)+novo-(antes||0));pv.qtdTotal=pai.valorUnit>0?Math.round(pv.total/pai.valorUnit*10000)/10000:saldoColQtdTravada(pv);}
   }
-  if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Contrato da medição na coluna de saldo \""+c.nome+"\" ("+(CAT_CFG[it.categoria]?CAT_CFG[it.categoria].label:it.categoria)+"): \""+nome(it)+"\" "+(antes===null?"sem valor":fmt(antes))+" → "+fmt(novo)+" (colunas anteriores não mudam)");
+  if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Contrato da medição na coluna de replan mensal \""+c.nome+"\" ("+(CAT_CFG[it.categoria]?CAT_CFG[it.categoria].label:it.categoria)+"): \""+nome(it)+"\" "+(antes===null?"sem valor":fmt(antes))+" → "+fmt(novo)+" (colunas anteriores não mudam)");
   return {c:c,antes:antes,novo:novo};
 }
 window.rsAtualizarColuna=atualizarColuna;
@@ -24509,7 +24509,7 @@ function modal(){
 }
 function preparar(idx){
   var it=S.indiretoData[idx];normIndireto(it);
-  // Rev145: consolidado = meses ate a vigencia da coluna de saldo em andamento ou ate o Real do Razao (o mais recente);
+  // Rev145: consolidado = meses ate a vigencia da coluna de replan mensal em andamento ou ate o Real do Razao (o mais recente);
   // o consolidado entra na soma do contrato e so o restante vai para os meses abertos
   var ct=corte(),ctFonte=S.razaoRealAte&&ct===S.razaoRealAte?"Real do Razão":"",cA=colunaAtual(it.categoria);
   if(cA&&cA.corte&&cA.corte>ct){ct=cA.corte;ctFonte="vigência da coluna \""+cA.nome+"\"";}
@@ -24558,8 +24558,8 @@ function rodape(){var e=document.getElementById("rs-rod");if(!e||!st)return;var 
 function desenhar(){
   var s=st,it=s.it,ro=so(),h="";
   h+="<div style='font-size:12.5px;margin-bottom:8px'><b>"+esc(nome(it))+"</b> <span style='color:#64748b'>&middot; "+esc(CAT_CFG[it.categoria]?CAT_CFG[it.categoria].label:it.categoria)+(it.fornecedor?" &middot; "+esc(it.fornecedor):"")+(it.isComposicao?" &middot; composição (o valor de cada mês é dividido entre os itens)":"")+"</span></div>";
-  if(s.colInfo&&!s.colInfo.igual)h+="<div style='background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:7px 10px;font-size:12px;color:#065f46;margin-bottom:10px'>&#10004; Coluna de saldo <b>"+esc(s.colInfo.c.nome)+"</b> (em andamento): Valor Total "+(s.colInfo.antes===null?"":fmt(s.colInfo.antes)+" → ")+"<b>"+fmt(s.colInfo.novo)+"</b>. As colunas anteriores (consolidadas) não mudaram.</div>";
-  else if(s.colInfo===null&&temMedicao(it))h+="<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:12px;color:#475569;margin-bottom:10px'>Esta aba não tem coluna de saldo colada: o contrato fica registrado na linha (Jurídico).</div>";
+  if(s.colInfo&&!s.colInfo.igual)h+="<div style='background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:7px 10px;font-size:12px;color:#065f46;margin-bottom:10px'>&#10004; Coluna de replan mensal <b>"+esc(s.colInfo.c.nome)+"</b> (em andamento): Valor Total "+(s.colInfo.antes===null?"":fmt(s.colInfo.antes)+" → ")+"<b>"+fmt(s.colInfo.novo)+"</b>. As colunas anteriores (consolidadas) não mudaram.</div>";
+  else if(s.colInfo===null&&temMedicao(it))h+="<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:12px;color:#475569;margin-bottom:10px'>Esta aba não tem coluna de replan mensal colada: o contrato fica registrado na linha (Jurídico).</div>";
   h+="<div class='rs-box'><div class='rs-k'>Contrato (alvo)<b>"+fmt(s.alvo)+"</b><span>"+esc(s.fonte)+"</span></div>"+
     "<div class='rs-k'>Consolidado<b>"+fmt(s.fixo)+"</b><span>"+(s.ct?"meses até "+mlbl(s.ct)+(s.ctFonte?" ("+esc(s.ctFonte)+")":""):"nenhum mês consolidado")+" + projeção firme</span></div>"+
     "<div class='rs-k'>A distribuir nos meses abertos<b style='color:"+(s.resto<0?"#b91c1c":"#1d4ed8")+"'>"+fmt(s.resto)+"</b><span>"+s.ab.length+" mês(es) aberto(s)</span></div>"+
@@ -24590,7 +24590,7 @@ function desenhar(){
 window.rsAplicar=async function(){
   var s=st;if(!s||so())return;var it=s.it,t=soma(s.novo,s),d=r2(s.resto-t);
   if(!(it.valorUnit>0)&&!it.isComposicao){alert("A linha não tem valor unitário: não é possível converter o valor em quantidade.");return;}
-  var msg="Aplicar a redistribuição "+(s.modo==="crono"?"conforme cronograma":s.modo==="prop"?"proporcional ao já lançado":"manual")+" em \""+nome(it)+"\"?\nOs "+s.ab.length+" mês(es) aberto(s) serão substituídos. Os meses consolidados (Real do Razão, vigência da coluna de saldo e projeção firme) não mudam."+
+  var msg="Aplicar a redistribuição "+(s.modo==="crono"?"conforme cronograma":s.modo==="prop"?"proporcional ao já lançado":"manual")+" em \""+nome(it)+"\"?\nOs "+s.ab.length+" mês(es) aberto(s) serão substituídos. Os meses consolidados (Real do Razão, vigência da coluna de replan mensal e projeção firme) não mudam."+
     (Math.abs(d)>=0.005?"\n\nAtenção: a soma dos meses abertos ("+fmt(t)+") "+(d>0?"fica "+fmt(d)+" abaixo":"passa "+fmt(-d))+" do saldo a distribuir.":"");
   if(!(typeof confirmarApp==="function"?await confirmarApp(msg):confirm(msg)))return;
   var alvos=it.isComposicao?filhos(it):[it];
@@ -24625,8 +24625,8 @@ if(typeof oM==="function")window.abrirEquipMenu=function(idx,ev){
 })();
 </script>
 <script id="rev143-saldo-opcoes">
-/* ===================== Rev143: opcoes de redistribuicao na coluna de saldo =====================
-   Na coluna de saldo em andamento (a colada mais recente da aba, sem cadeado), a celula "A distribuir" de cada linha
+/* ===================== Rev143: opcoes de redistribuicao na coluna de replan mensal =====================
+   Na coluna de replan mensal em andamento (a colada mais recente da aba, sem cadeado), a celula "A distribuir" de cada linha
    ganha o botao ⚖ com: "Redistribuir saldo desta linha" (Rev142) e "Redistribuir pelo cronograma" (Rev87). */
 (function(){
 var cs=document.createElement("style");
@@ -24667,7 +24667,7 @@ document.addEventListener("click",fechar);document.addEventListener("scroll",fec
 </script>
 <script id="rev144-ocultar-persistente">
 /* ===================== Rev144: Ocultar / Reexibir fica guardado =====================
-   S.ocVis (Previsto, Quantidade, Valor e cada coluna de saldo ocultos por aba) so existia na memoria da pagina: ao recarregar
+   S.ocVis (Previsto, Quantidade, Valor e cada coluna de replan mensal ocultos por aba) so existia na memoria da pagina: ao recarregar
    ou abrir a obra de novo tudo voltava a aparecer. Agora fica no navegador (por obra) e vai junto no JSON / nuvem.
    So volta a aparecer quando o usuario reexibe. */
 (function(){
