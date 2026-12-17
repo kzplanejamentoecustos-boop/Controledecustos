@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev161</title>
+<title>Controle de Custos de Obra — Rev162</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev161 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev162 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -10229,7 +10229,7 @@ function receitaRenderKPIs(){
   document.getElementById("rc-kpi-avanco").textContent=avanco.toFixed(1)+"%";
 }
 function receitaSetSubTab(i){
-  document.querySelectorAll(".rc-tab").forEach(function(t,idx){
+  document.querySelectorAll(".rc-tab").forEach(function(t){var idx=+t.getAttribute("data-rcidx"); /* Rev162: pelo identificador, nao pela posicao */
     var on=idx===i;
     t.classList.toggle("on",on);
     t.style.borderBottomColor=on?"#1e293b":"transparent";
@@ -10240,7 +10240,7 @@ function receitaSetSubTab(i){
   receitaRenderAtivo();
 }
 function receitaRenderAtivo(){
-  var ativo=0;document.querySelectorAll(".rc-tab").forEach(function(t,idx){if(t.classList.contains("on"))ativo=idx;});
+  var ativo=0;document.querySelectorAll(".rc-tab").forEach(function(t){if(t.classList.contains("on"))ativo=+t.getAttribute("data-rcidx");});
   if(ativo===0)receitaRenderCadastro();else if(ativo===1)receitaRenderMatriz();else receitaRenderResultado();
   receitaRenderKPIs();
 }
@@ -16403,7 +16403,7 @@ var TOURS_D=(function(){
     {aba:15,sel:"button[onclick^='receitaSalvarModalItem']",tit:"Salvar",txt:"Grava o item e renumera a EAP. Sem descrição aparece “Informe a descrição do item”. Nesta demonstração, use <b>Cancelar</b>."}
   ]},
   receita_medicao:{t:"Receita: lançar uma medição (BM)",fim:"document.getElementById('modal-rc-nova-medicao').classList.remove('on');"+RC_VOLTA,passos:[
-    {aba:15,antes:RC_GUARDA+"receitaSetSubTab(1)",sel:".rc-tab[data-rcidx='1']",tit:"2. Lançar Medição",txt:"Matriz com uma coluna por BM (BM01, BM02…)."},
+    {aba:15,antes:RC_GUARDA+"receitaSetSubTab(1)",sel:".rc-tab[data-rcidx='1']",tit:"3. Lançar Medição",txt:"Matriz com uma coluna por BM (BM01, BM02…)."},
     {aba:15,sel:"button[onclick^='receitaAbrirModalNovaMedicao']",tit:"+ Nova Medição (BM)",txt:"Abre o cadastro do boletim (somente Controlador)."},
     {aba:15,antes:"if(typeof engDesbloqueado!=='undefined'&&engDesbloqueado)receitaAbrirModalNovaMedicao();else document.getElementById('modal-rc-nova-medicao').classList.add('on')",sel:"#rc-modal-nome",tit:"Nome / Número",txt:"Vem sugerido como BM + próximo número.",info:"Nome que aparece no cabeçalho da coluna.",ex:"BM 05",obrig:true},
     {aba:15,sel:"#rc-modal-periodo",tit:"Período (mês de competência)",txt:"Mês do boletim. É ele que coloca a receita no mês certo da Curva S, da DRE e do Resultado.",info:"Mês e ano.",ex:"outubro de 2026",obrig:true},
@@ -16415,7 +16415,7 @@ var TOURS_D=(function(){
     {aba:15,sel:"button[onclick^='receitaAbrirAtualizarResumo']",tit:"↻ Atualizar Dashboard pelo BM",txt:"Lê as abas RESUMO e Avanço Cronograma de um boletim sem criar medição nova: Fat. Direto, Desconto de Adiantamento, FD Previsto, Adiantamento e Avanço Físico."}
   ]},
   receita_resultado:{t:"Receita: Resultado mês a mês",fim:RC_VOLTA,passos:[
-    {aba:15,antes:RC_GUARDA+"receitaSetSubTab(2)",sel:".rc-tab[data-rcidx='2']",tit:"3. Resultados",txt:"Tabela Receita x Custo de cada mês da obra."},
+    {aba:15,antes:RC_GUARDA+"receitaSetSubTab(2)",sel:".rc-tab[data-rcidx='2']",tit:"5. Resultados",txt:"Tabela Receita x Custo de cada mês da obra."},
     {aba:15,sel:"#rc-tb-resultado",tit:"Linhas do mês",txt:"<b>Receita</b> = soma dos BMs com período no mês (bruta). <b>Custo</b> = Real do Coletor Total no mês. <b>Resultado</b> = Receita − Custo. <b>Margem %</b> = Resultado ÷ Receita."},
     {aba:15,sel:"#rc-tf-resultado",tit:"Total",txt:"Soma da receita e do custo do período e a margem total."},
     {aba:15,sel:"#sec15 > .cards",tit:"Cards",txt:"Os cards do topo mostram a posição acumulada do contrato (contratado, medido, saldo e avanço)."}
@@ -25294,7 +25294,7 @@ window.fdProjLer=ler;
 var oS=window.receitaSetSubTab;
 if(typeof oS==="function")window.receitaSetSubTab=function(i){
   montarAba();var r;
-  if(i===3){document.querySelectorAll(".rc-tab").forEach(function(t,idx){var on=idx===3;t.classList.toggle("on",on);t.style.borderBottomColor=on?"#1e293b":"transparent";t.style.color=on?"#1e293b":"#64748b";t.style.background=on?"#f1f5f9":"none";});
+  if(i===3){document.querySelectorAll(".rc-tab").forEach(function(t){var on=t.getAttribute("data-rcidx")==="3";t.classList.toggle("on",on);t.style.borderBottomColor=on?"#1e293b":"transparent";t.style.color=on?"#1e293b":"#64748b";t.style.background=on?"#f1f5f9":"none";});
     [0,1,2].forEach(function(j){var s=document.getElementById("rcsec"+j);if(s)s.style.display="none";});
     document.getElementById("rcsec3").style.display="block";try{receitaRenderKPIs();}catch(e){}fdProjRender();return;}
   var s3=document.getElementById("rcsec3");if(s3)s3.style.display="none";
@@ -25518,6 +25518,107 @@ if(typeof oE==="function")window.drgEditar=function(){
   return r;
 };
 try{if(Array.isArray(window.ACOES_BLOQUEADAS_VISUALIZADOR))["drgBaseEscolherAbrir(","drgBaseEscolherAplicar("].forEach(function(a){if(ACOES_BLOQUEADAS_VISUALIZADOR.indexOf(a)<0)ACOES_BLOQUEADAS_VISUALIZADOR.push(a);});}catch(e){}
+})();
+</script>
+<style id="rev162-capex-css">
+#rcsec4 .cx-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 14px}
+#rcsec4 .cx-cards div{border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;font-size:11px;color:#64748b}
+#rcsec4 .cx-cards b{display:block;font-size:16px;color:#0f172a;margin-top:2px}
+#rcsec4 .cx-tw{overflow:auto;max-height:62vh;margin:0 14px 14px;border:1px solid #e2e8f0;border-radius:8px}
+#rcsec4 table{border-collapse:collapse;font-size:12px;white-space:nowrap;width:100%}
+#rcsec4 th{background:#1e3a5f;color:#fff;padding:7px 9px;text-align:right;position:sticky;top:0;z-index:2;font-weight:600}
+#rcsec4 th:first-child,#rcsec4 td:first-child{text-align:left}
+#rcsec4 td{padding:5px 9px;border-bottom:1px solid #eef2f7;text-align:right;font-family:Consolas,monospace}
+#rcsec4 td.tx{font-family:Segoe UI,sans-serif;text-align:left}
+#rcsec4 tr.m td.dre{background:#ccfbf1;color:#0f766e}#rcsec4 tr.p td.dre{background:#e0e7ff;color:#3730a3}
+#rcsec4 tr.fora td{color:#94a3b8}
+#rcsec4 tr.tot td{font-weight:700;background:#f1f5f9;position:sticky;bottom:0}
+#rcsec4 .cx-tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600}
+#rcsec4 .cx-vazio{padding:30px 14px;text-align:center;color:#64748b;font-size:13px}
+#rc-tabs{flex-wrap:wrap;row-gap:6px;overflow:visible!important}
+#rc-tabs .r84-ln{flex:0 1 56px!important;min-width:14px}
+#rc-tabs .rc-tab{flex:0 0 auto}
+</style>
+<script id="rev162-capex-aba">
+/* ===================== Rev162: sub-aba "5 CAPEX" na Receita =====================
+   Concentra o CAPEX: botao Importar CAPEX (Rev159, sai da faixa acima das sub-abas), cards e tabela mes a mes com
+   previsto e realizado da planilha, medido dos BMs lancados e o valor que a DRE usa na Receita Contrato
+   (medido nos meses consolidados / previsto do CAPEX ajustado nos demais). Tambem acerta o traco entre as sub-abas 3 e 4. */
+(function(){
+function so(){return document.body.classList.contains("modo-view");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function montar(){
+  var tabs=document.getElementById("rc-tabs");if(!tabs)return;
+  [3,4].forEach(function(i){var b=tabs.querySelector(".rc-tab[data-rcidx='"+i+"']");if(b&&!(b.previousElementSibling&&b.previousElementSibling.classList.contains("r84-ln"))){var ln=document.createElement("span");ln.className="r84-ln";ln.setAttribute("aria-hidden","true");tabs.insertBefore(ln,b);}});
+  if(document.getElementById("rcsec4"))return;
+  var b0=tabs.querySelector(".rc-tab[data-rcidx='2']");if(!b0)return;
+  var b=b0.cloneNode(true);b.setAttribute("data-rcidx","4");b.setAttribute("onclick","receitaSetSubTab(4)");b.classList.remove("on");
+  b.style.borderBottomColor="transparent";b.style.color="#64748b";b.style.background="none";b.innerHTML="<span class='r84-n'>5</span>CAPEX";
+  var ln=document.createElement("span");ln.className="r84-ln";ln.setAttribute("aria-hidden","true");tabs.appendChild(ln);tabs.appendChild(b);
+  var ref=document.getElementById("rcsec3")||document.getElementById("rcsec2"),d=document.createElement("div");
+  d.className="rc-sub";d.id="rcsec4";d.style.cssText="display:none;background:#fff;border-radius:0 0 10px 10px;box-shadow:0 1px 3px #0000001a;margin-bottom:14px";
+  ref.parentNode.insertBefore(d,ref.nextSibling);
+}
+window.rcCapexRender=function(){
+  var d=document.getElementById("rcsec4");if(!d)return;var cx=S.receitaCapex,ro=so();
+  var h="<div class='bh' style='padding:10px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px'><h3 style='font-size:13px;font-weight:700'>CAPEX — Previsto x Medido (Receita Contrato da DRE)</h3><div style='display:flex;gap:8px'>"+
+    (ro?"":"<button class='btn b-sm' style='background:#4338ca;color:#fff;border:none' onclick=\"document.getElementById('rc159-arq').click()\" title='Arquivo do BM (aba CAPEX) ou planilha só do CAPEX: linha de meses + linha Contrato Principal'>&#128229; Importar CAPEX</button>")+
+    (cx&&!ro?"<button class='btn b-sm' style='background:#fff;color:#b91c1c;border:1px solid #fecaca' onclick='rcCapexExcluir()'>Excluir</button>":"")+
+    "<input type='file' id='rc159-arq' accept='.xlsx,.xlsm,.xls' style='display:none' onchange='rcCapexImportar(this)'></div></div>";
+  if(!cx||!cx.porMes){d.innerHTML=h+"<div class='cx-vazio'>Nenhum CAPEX lido. Importe o arquivo do <b>BM</b> (aba CAPEX) ou uma planilha só com o CAPEX.<br>O CAPEX também é lido ao incluir um BM. Na DRE, a Receita Contrato usa o medido nos meses com BM consolidado e o previsto do CAPEX nos demais.</div>";return;}
+  var meses=mesesObra(),set={};meses.forEach(function(m){set[m]=1;});
+  var R=null;try{R=drgReceitaPorModo(meses,{});}catch(e){}
+  var med={},nomes={};(S.receitaMedicoes||[]).forEach(function(m){if(!m.periodo)return;var v=0;try{v=receitaTotalColunaMedicao(m.id)||0;}catch(e){}med[m.periodo]=(med[m.periodo]||0)+v;nomes[m.periodo]=(nomes[m.periodo]?nomes[m.periodo]+", ":"")+m.nome;});
+  var ks={};Object.keys(cx.porMes).forEach(function(k){ks[k]=1;});Object.keys(cx.realizado||{}).forEach(function(k){ks[k]=1;});Object.keys(med).forEach(function(k){ks[k]=1;});meses.forEach(function(k){ks[k]=1;});
+  ks=Object.keys(ks).sort();
+  var tp=0,tr=0,tm=0,td=0,rows="";
+  ks.forEach(function(k){var p=cx.porMes[k]||0,r=(cx.realizado||{})[k],mv=med[k]||0,cm=R&&R.capexMes?R.capexMes[k]:null,dv=R&&set[k]?(R.meses[k]||0):null;
+    tp+=p;tr+=r||0;tm+=mv;if(dv!==null)td+=dv;
+    var sit=!set[k]?"<span class='cx-tag' style='background:#f1f5f9;color:#64748b' title='Fora do período da obra: na DRE entra no '+(k<meses[0]?'primeiro':'último')+' mês'>"+(mv?"medido · ":"")+(k<meses[0]?"antes":"depois")+" do período</span>":cm==="m"?"<span class='cx-tag' style='background:#ccfbf1;color:#0f766e'>medido</span>":cm==="p"?"<span class='cx-tag' style='background:#e0e7ff;color:#3730a3'>previsto</span>":(mv?"<span class='cx-tag' style='background:#ccfbf1;color:#0f766e'>medido</span>":"");
+    rows+="<tr class='"+(!set[k]?"fora":cm==="p"?"p":"m")+"'><td class='tx'>"+mlbl(k)+"</td><td class='tx'>"+esc(nomes[k]||"")+"</td><td>"+drgNum(p)+"</td><td>"+(r==null?"\u2014":drgNum(r))+"</td><td>"+(mv?drgNum(mv):"\u2014")+"</td><td class='tx'>"+sit+"</td><td class='dre'>"+(dv===null?"\u2014":drgNum(dv))+"</td></tr>";});
+  var ab=typeof rsCapexAteBM==="function"?rsCapexAteBM():null,cont=0;try{cont=receitaTotalContratado();}catch(e){}
+  h+="<div style='padding:8px 14px 0;font-size:11.5px;color:#64748b'>"+esc(cx.arquivo||("Aba "+(cx.aba||"CAPEX")))+", lido em "+new Date(cx.lidoEm).toLocaleString("pt-BR")+". Medido consolidado "+(ab!=null&&isFinite(ab)?"até o <b>BM "+String(ab).padStart(2,"0")+"</b>":"de <b>todos os BMs lançados</b>")+" (escolha na DRE); nos demais meses a DRE usa o previsto do CAPEX ajustado para fechar o contrato.</div>";
+  h+="<div class='cx-cards'><div>Valor total do contrato<b>"+fmt(cont)+"</b>Receita Contratada Total</div><div>Previsto CAPEX (planilha)<b style='color:#4338ca'>"+fmt(tp)+"</b>"+Object.keys(cx.porMes).length+" meses</div><div>Medido nos BMs<b style='color:#0f766e'>"+fmt(tm)+"</b>"+(S.receitaMedicoes||[]).length+" BM(s) lançado(s)</div><div>Receita Contrato na DRE<b>"+fmt(R?R.total:0)+"</b>"+(R&&Math.abs(R.total-cont)<1?"fecha com o contrato":"período da obra")+"</div></div>";
+  h+="<div class='cx-tw'><table><thead><tr><th>Mês</th><th>BM</th><th>Previsto CAPEX</th><th>Realizado CAPEX</th><th>Medido (BM)</th><th>Na DRE</th><th>Valor na DRE</th></tr></thead><tbody>"+rows+
+    "<tr class='tot'><td class='tx'>TOTAL</td><td></td><td>"+drgNum(tp)+"</td><td>"+drgNum(tr)+"</td><td>"+drgNum(tm)+"</td><td></td><td>"+drgNum(R?R.total:td)+"</td></tr></tbody></table></div>";
+  d.innerHTML=h;
+};
+window.rcCapexExcluir=async function(){
+  if(so()||!S.receitaCapex)return;
+  var ok=typeof confirmarApp==="function"?await confirmarApp("Excluir o CAPEX importado?\nNa DRE, a Receita Contrato deixa de usar o previsto do CAPEX."):confirm("Excluir o CAPEX importado?");if(!ok)return;
+  S.receitaCapex=null;if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Excluiu o CAPEX importado");rcCapexRender();
+};
+// a faixa da Rev159 sai: tudo fica na sub-aba
+window.rcCapexFaixa=function(){var f=document.getElementById("rc159-capex");if(f)f.remove();var d=document.getElementById("rcsec4");if(d&&d.style.display!=="none")rcCapexRender();};
+function ativo4(){var t=document.querySelector(".rc-tab[data-rcidx='4']");return t&&t.classList.contains("on");}
+var oS=window.receitaSetSubTab;
+if(typeof oS==="function")window.receitaSetSubTab=function(i){
+  montar();var s4=document.getElementById("rcsec4");
+  if(i===4){document.querySelectorAll(".rc-tab").forEach(function(t){var on=t.getAttribute("data-rcidx")==="4";t.classList.toggle("on",on);t.style.borderBottomColor=on?"#1e293b":"transparent";t.style.color=on?"#1e293b":"#64748b";t.style.background=on?"#f1f5f9":"none";});
+    [0,1,2,3].forEach(function(j){var s=document.getElementById("rcsec"+j);if(s)s.style.display="none";});
+    s4.style.display="block";try{receitaRenderKPIs();}catch(e){}rcCapexRender();return;}
+  if(s4)s4.style.display="none";
+  return oS.apply(this,arguments);
+};
+var oA=window.receitaRenderAtivo;
+if(typeof oA==="function")window.receitaRenderAtivo=function(){if(ativo4()){try{receitaRenderKPIs();}catch(e){}rcCapexRender();return;}return oA.apply(this,arguments);};
+try{montar();rcCapexFaixa();}catch(e){}
+})();
+</script>
+<script id="rev162-ordem-subabas">
+/* Rev162: ordem das sub-abas da Receita: 1 Cadastro, 2 CAPEX, 3 Lancar Medicao, 4 Faturamento Direto, 5 Resultados
+   (identificadores internos data-rcidx nao mudam: 0 cadastro, 1 lancar, 2 resultados, 3 FD, 4 CAPEX). */
+(function(){
+var ORD=["0","4","1","3","2"];
+window.rcOrdenarSubabas=function(){
+  var tabs=document.getElementById("rc-tabs");if(!tabs)return;
+  var bs=ORD.map(function(k){return tabs.querySelector(".rc-tab[data-rcidx='"+k+"']");}).filter(Boolean);if(bs.length<5)return;
+  tabs.querySelectorAll(".r84-ln").forEach(function(x){x.remove();});
+  bs.forEach(function(b,i){if(i){var ln=document.createElement("span");ln.className="r84-ln";ln.setAttribute("aria-hidden","true");tabs.appendChild(ln);}tabs.appendChild(b);var n=b.querySelector(".r84-n");if(n)n.textContent=String(i+1);});
+};
+var oS=window.receitaSetSubTab;
+if(typeof oS==="function")window.receitaSetSubTab=function(){var r=oS.apply(this,arguments);try{rcOrdenarSubabas();}catch(e){}return r;};
+try{rcOrdenarSubabas();}catch(e){}
 })();
 </script>
 </body>
