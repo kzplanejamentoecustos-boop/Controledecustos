@@ -274,13 +274,6 @@ body.modo-view.modo-ajuda select,body.modo-view.modo-ajuda input[type="checkbox"
 .dqv-li span{font-size:11px;color:#64748b;font-weight:600}
 .dqv-li b{font-size:clamp(14px,1.4vw,19px);font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dqv-li b.gr{color:#15803d}.dqv-li b.re{color:#b91c1c}
-.dqv-grp{background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:12px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:5px} /* Rev167: bloco receita + composicao */
-.dqv-grp .dqv-li{box-shadow:none}
-.dqv-grp-cap{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#0f766e;padding:2px 4px 0}
-.dqv-cbar{height:8px;border-radius:99px;overflow:hidden;display:flex;background:#e2e8f0;margin:0 4px}.dqv-cbar i{display:block;height:100%}
-.dqv-comp{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
-.dqv-comp .dqv-li{padding:5px 10px}.dqv-comp .dqv-li b{font-size:clamp(12px,1.1vw,15px)}
-.dqv-op{font-size:16px;font-weight:800;color:#0f766e}
 .dqv-stack{height:10px;border-radius:99px;overflow:hidden;display:flex;background:#e2e8f0;margin-top:2px}
 .dqv-stack>span{height:100%}
 .dqv-li .dash-money-wrap{min-width:0}
@@ -11320,17 +11313,8 @@ function renderDashQuadrante2(){
   el.innerHTML="<div class='dqv-tile'>"+dqvRing([{v:medido,c:"#0d9488"},{v:Math.max(0,backlog),c:"#cbd5e1"}],pctMed===null?"—":fmtPctBR(pctMed)+"%","MEDIDO")+
       "<div class='dqv-sub'>"+nBM+" BM"+(nBM===1?"":"s")+" lançado"+(nBM===1?"":"s")+"</div></div>"+
     "<div class='dqv-list'>"+
-      "<div class='dqv-li'><i style='background:#0f766e'></i><span>Valor Total do Contrato</span><b title='"+fmt(contratado)+"'>"+fmt(contratado)+"</b></div>"+
-      "<div class='dqv-grp' title='Receita Medida Acumulada = Faturamento + Faturamento Direto'>"+ /* Rev167: receita e sua composicao no mesmo bloco */
-        "<div class='dqv-li dqv-grp-h'><i style='background:#0d9488'></i><span>Receita Medida Acumulada"+(pctMed===null?"":" — "+fmtPctBR(pctMed)+"% do contrato")+"</span><b class='gr' title='"+fmt(medido)+"'>"+fmt(medido)+"</b></div>"+
-        "<div class='dqv-grp-cap'>Composição da receita</div>"+
-        "<div class='dqv-cbar'><i style='width:"+(medido>0?Math.max(0,fat/medido*100):0)+"%;background:#1e3a5f'></i><i style='width:"+(medido>0?Math.max(0,fd/medido*100):0)+"%;background:#d97706'></i></div>"+
-        "<div class='dqv-comp'>"+
-          "<div class='dqv-li' title='Receita − Faturamento Direto'><i style='background:#1e3a5f'></i><span>Faturamento"+(medido>0?" — "+fmtPctBR(fat/medido*100)+"%":"")+"</span><b title='"+fmt(fat)+"'>"+fmt(fat)+"</b></div>"+
-          "<span class='dqv-op'>+</span>"+
-          "<div class='dqv-li' title='Parte da receita faturada diretamente pelo cliente'><i style='background:#d97706'></i><span>Faturamento Direto"+(pctFd===null||!fd?"":" — "+fmtPctBR(pctFd)+"%")+"</span><b title='"+fmt(fd)+"'>"+fmt(fd)+"</b></div>"+
-        "</div>"+
-      "</div>"+
+      "<div class='dqv-li'><i style='background:transparent'></i><span>Valor Total do Contrato</span><b title='"+fmt(contratado)+"'>"+fmt(contratado)+"</b></div>"+
+      "<div class='dqv-li' title='Soma dos BMs (valor bruto medido), incluindo o Faturamento Direto'><i style='background:#0d9488'></i><span>Receita Medida Acumulada"+(pctMed===null?"":" — "+fmtPctBR(pctMed)+"%")+"</span><b class='gr' title='"+fmt(medido)+"'>"+fmt(medido)+"</b></div>"+
       "<div class='dqv-li'><i style='background:#cbd5e1'></i><span>Saldo a Medir (Back Log)"+(pctBk===null?"":" — "+fmtPctBR(pctBk)+"%")+"</span><b"+(backlog<0?" class='re'":"")+" title='"+fmt(backlog)+"'>"+fmt(backlog)+"</b></div>"+
     "</div>";
 }
