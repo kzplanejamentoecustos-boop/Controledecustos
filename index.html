@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev158</title>
+<title>Controle de Custos de Obra — Rev159</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev158 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev159 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25406,6 +25406,48 @@ if(typeof oG==="function")window.drgGarantir=function(){
     if(mud&&typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("DRE: linha Faturamento Direto (projeção) fora da soma da Rec. Bruta");}}catch(e){console.error("[Rev158]",e);}
   return G;
 };
+})();
+</script>
+<script id="rev159-capex-botao">
+/* ===================== Rev159: botao na aba Receita para importar somente a planilha do CAPEX =====================
+   Faixa acima das sub-abas da Receita: mostra o CAPEX em uso na DRE (meses, total previsto, quando foi lido) e o botao
+   "Importar CAPEX". Aceita o arquivo do BM (aba CAPEX) ou uma planilha so com o CAPEX (aba com outro nome tambem serve,
+   desde que tenha a linha de meses e a linha "Contrato Principal"). Nao mexe nas medicoes. */
+(function(){
+function so(){return document.body.classList.contains("modo-view");}
+window.rcCapexFaixa=function(){
+  var tabs=document.getElementById("rc-tabs");if(!tabs)return;
+  var d=document.getElementById("rc159-capex");
+  if(!d){d=document.createElement("div");d.id="rc159-capex";d.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#475569";tabs.parentNode.insertBefore(d,tabs);}
+  var cx=S.receitaCapex,t="";
+  if(cx&&cx.porMes){var ks=Object.keys(cx.porMes).sort(),tp=0;ks.forEach(function(k){tp+=cx.porMes[k];});
+    t="<span><b style='color:#4338ca'>CAPEX</b> (previsto usado na DRE): "+ks.length+" meses, "+mlbl(ks[0])+" a "+mlbl(ks[ks.length-1])+", previsto "+fmt(tp)+(cx.arquivo?" &middot; "+String(cx.arquivo).replace(/[<>&"]/g,""):"")+" &middot; lido em "+new Date(cx.lidoEm).toLocaleString("pt-BR")+"</span>";}
+  else t="<span><b style='color:#4338ca'>CAPEX</b>: nenhuma planilha lida. O previsto do CAPEX entra na Receita Contrato da DRE nos meses sem BM.</span>";
+  d.innerHTML=t+(so()?"":"<span><button class='btn b-sm' style='background:#4338ca;color:#fff;border:none' onclick=\"document.getElementById('rc159-arq').click()\" title='Arquivo do BM (aba CAPEX) ou planilha só do CAPEX: linha de meses + linha Contrato Principal'>&#128229; Importar CAPEX</button><input type='file' id='rc159-arq' accept='.xlsx,.xlsm,.xls' style='display:none' onchange='rcCapexImportar(this)'></span>");
+};
+function lerQualquer(wb){
+  var cx=receitaLerCapexBM(wb);if(cx)return cx;
+  for(var i=0;i<wb.SheetNames.length;i++){cx=receitaLerCapexBM({SheetNames:["CAPEX"],Sheets:{CAPEX:wb.Sheets[wb.SheetNames[i]]}});if(cx){cx.aba=wb.SheetNames[i];return cx;}}
+  return null;
+}
+window.rcCapexImportar=function(inp){
+  var f=inp.files&&inp.files[0];inp.value="";if(!f||so())return;
+  var rd=new FileReader();rd.onload=function(e){
+    try{var wb=XLSX.read(new Uint8Array(e.target.result),{type:"array",cellDates:true}),cx=lerQualquer(wb);
+      if(!cx){alert("Não encontrei o CAPEX nesta planilha: preciso de uma linha com os meses e da linha \"Contrato Principal\".");return;}
+      cx.arquivo=f.name;cx.bm=S.receitaCapex&&S.receitaCapex.bm!=null?S.receitaCapex.bm:null;S.receitaCapex=cx;
+      var tp=0;Object.keys(cx.porMes).forEach(function(k){tp+=cx.porMes[k];});
+      if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Importou a planilha do CAPEX ("+f.name+"): "+Object.keys(cx.porMes).length+" meses, previsto "+fmt(tp)+" para a DRE");
+      rcCapexFaixa();try{toast("CAPEX importado: "+Object.keys(cx.porMes).length+" meses","ok");}catch(x){}
+      try{var s=document.getElementById("sec20");if(s&&s.offsetParent)renderDreGer();}catch(x){}
+    }catch(er){console.error("[Rev159]",er);alert("Não foi possível ler a planilha: "+er.message);}
+  };rd.readAsArrayBuffer(f);
+};
+var oK=window.receitaRenderKPIs;
+if(typeof oK==="function")window.receitaRenderKPIs=function(){var r=oK.apply(this,arguments);try{rcCapexFaixa();}catch(e){}return r;};
+var oA=window.receitaAplicarResumoBM;
+if(typeof oA==="function")window.receitaAplicarResumoBM=function(){var r=oA.apply(this,arguments);try{rcCapexFaixa();}catch(e){}return r;};
+try{rcCapexFaixa();}catch(e){}
 })();
 </script>
 </body>
