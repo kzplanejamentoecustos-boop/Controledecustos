@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev164</title>
+<title>Controle de Custos de Obra — Rev165</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev164 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev165 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25077,7 +25077,7 @@ function nrm(s){return typeof rcNorm==="function"?rcNorm(s):String(s==null?"":s)
 function chaveMes(v){
   if(v instanceof Date&&!isNaN(v))return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0");
   if(typeof v==="number"&&v>30000&&v<80000&&window.XLSX&&XLSX.SSF){var d=XLSX.SSF.parse_date_code(v);if(d)return d.y+"-"+String(d.m).padStart(2,"0");}
-  if(typeof v==="string"){var m=v.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+"-"+m[2];m=v.match(/^(\d{1,2})\/(\d{4})$/);if(m)return m[2]+"-"+m[1].padStart(2,"0");}
+  if(typeof v==="string"){var m=v.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+"-"+m[2];m=v.match(/^(\d{1,2})\/(\d{4})$/);if(m)return m[2]+"-"+m[1].padStart(2,"0");}if(typeof v==="string"&&window.cxMesTexto){var mt=cxMesTexto(v);if(mt)return mt;}
   return null;
 }
 function lerCapex(wb){
@@ -25562,7 +25562,7 @@ function montar(){
 window.rcCapexRender=function(){
   var d=document.getElementById("rcsec4");if(!d)return;var cx=S.receitaCapex,ro=so();
   var h="<div class='bh' style='padding:10px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px'><h3 style='font-size:13px;font-weight:700'>CAPEX — Previsto x Medido (Receita Contrato da DRE)</h3><div style='display:flex;gap:8px'>"+
-    (ro?"":"<button class='btn b-sm' style='background:#4338ca;color:#fff;border:none' onclick=\"document.getElementById('rc159-arq').click()\" title='Lê a primeira planilha do arquivo: linha de meses + linha Contrato Principal'>&#128229; Importar CAPEX</button>")+
+    (ro?"":"<button class='btn b-sm' style='background:#4338ca;color:#fff;border:none' onclick=\"document.getElementById('rc159-arq').click()\" title='Lê somente a planilha do CAPEX (aba CAPEX ou a aba com a linha de meses e a linha Contrato Principal)'>&#128229; Importar CAPEX</button>")+
     (cx&&!ro?"<button class='btn b-sm' style='background:#fff;color:#b91c1c;border:1px solid #fecaca' onclick='rcCapexExcluir()'>Excluir</button>":"")+
     "<input type='file' id='rc159-arq' accept='.xlsx,.xlsm,.xls' style='display:none' onchange='rcCapexImportar(this)'></div></div>";
   if(!cx||!cx.porMes){d.innerHTML=h+"<div class='cx-vazio'>Nenhum CAPEX lido. Importe o arquivo do <b>BM</b> (aba CAPEX) ou uma planilha só com o CAPEX.<br>O CAPEX também é lido ao incluir um BM. Na DRE, a Receita Contrato usa o medido nos meses com BM consolidado e o previsto do CAPEX nos demais.</div>";return;}
@@ -25649,7 +25649,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function mesDe(c){if(!c)return null;var v=c.v;
   if(c.t==="n"&&v>30000&&v<80000&&XLSX.SSF){var d=XLSX.SSF.parse_date_code(v);if(d)return d.y+"-"+String(d.m).padStart(2,"0");}
   if(v instanceof Date&&!isNaN(v))return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0");
-  if(typeof v==="string"){var m=v.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+"-"+m[2];}return null;}
+  if(typeof v==="string"){var m=v.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+"-"+m[2];if(window.cxMesTexto)return cxMesTexto(v);}return null;}
 function lerTabela(wb){
   var nomes=wb.SheetNames||[],cand=nomes.filter(function(n){return nrm(n)==="CAPEX";}).concat(nomes.filter(function(n){return nrm(n)!=="CAPEX";}));
   for(var s=0;s<cand.length;s++){
@@ -25733,6 +25733,35 @@ window.rcCapexImportar=function(inp){
     }catch(er){console.error("[Rev164]",er);alert("Não foi possível ler a planilha: "+er.message);}
   };rd.readAsArrayBuffer(f);
 };
+</script>
+<script id="rev165-capex-somente-planilha">
+/* ===================== Rev165: Importar CAPEX le somente a planilha do CAPEX =====================
+   Usa a aba chamada CAPEX; se o arquivo nao tiver, a primeira aba com a estrutura do CAPEX (Activity Name / linha de meses /
+   linha "Contrato Principal"). Nenhuma outra informacao do arquivo e lida. Aceita o mes em texto (ago/26, ago/2026, Aug-26)
+   e os rotulos Previsto (LB) / Previsto (Replan.) / Realizado. */
+(function(){
+var MES={JAN:1,FEV:2,FEB:2,MAR:3,ABR:4,APR:4,MAI:5,MAY:5,JUN:6,JUL:7,AGO:8,AUG:8,SET:9,SEP:9,OUT:10,OCT:10,NOV:11,DEZ:12,DEC:12};
+window.cxMesTexto=function(s){var t=String(s||"").trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  var m=t.match(/^([A-Z]{3})[A-Z]*\.?\s*[\/\-\s]\s*(\d{2}|\d{4})$/);if(!m||!MES[m[1]])return null;var y=+m[2];if(y<100)y+=2000;return y+"-"+String(MES[m[1]]).padStart(2,"0");};
+function nrm(s){return typeof rcNorm==="function"?rcNorm(s):String(s==null?"":s).toUpperCase().trim();}
+window.rcCapexImportar=function(inp){
+  var f=inp.files&&inp.files[0];inp.value="";if(!f||document.body.classList.contains("modo-view"))return;
+  var rd=new FileReader();rd.onload=function(e){
+    try{var wb=XLSX.read(new Uint8Array(e.target.result),{type:"array",cellDates:true});
+      var nomes=wb.SheetNames.filter(function(n){return nrm(n)==="CAPEX";}).concat(wb.SheetNames.filter(function(n){return nrm(n)!=="CAPEX";}));
+      var cx=null,nome=null;
+      for(var i=0;i<nomes.length&&!cx;i++){var w1={SheetNames:["CAPEX"],Sheets:{CAPEX:wb.Sheets[nomes[i]]}};cx=receitaLerCapexBM(w1);if(cx)nome=nomes[i];}
+      if(!cx){alert("Não encontrei a planilha do CAPEX neste arquivo: preciso de uma aba com a linha dos meses e a linha \"Contrato Principal\".");return;}
+      cx.aba=nome;if(cx.tabela)cx.tabela.aba=nome;cx.arquivo=f.name;
+      cx.bm=S.receitaCapex&&S.receitaCapex.bm!=null?S.receitaCapex.bm:null;S.receitaCapex=cx;
+      var tp=0;Object.keys(cx.porMes).forEach(function(k){tp+=cx.porMes[k];});
+      if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("Importou o CAPEX ("+f.name+", aba "+nome+"): "+Object.keys(cx.porMes).length+" meses, previsto "+fmt(tp)+" para a DRE");
+      try{rcCapexRender();}catch(x){}try{toast("CAPEX importado (aba "+nome+"): "+Object.keys(cx.porMes).length+" meses","ok");}catch(x){}
+      try{var s=document.getElementById("sec20");if(s&&s.offsetParent)renderDreGer();}catch(x){}
+    }catch(er){console.error("[Rev165]",er);alert("Não foi possível ler a planilha: "+er.message);}
+  };rd.readAsArrayBuffer(f);
+};
+})();
 </script>
 </body>
 </html>
