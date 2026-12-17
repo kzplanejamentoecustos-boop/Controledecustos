@@ -25762,5 +25762,31 @@ window.rcCapexImportar=function(inp){
 };
 })();
 </script>
+<script id="rev167-adistribuir-lucro">
+/* Rev167: o "A distribuir" das Colunas de Saldo entra no custo total da obra (Dashboard: Total de Custos, Lucro, Margem;
+   Assistente; exportacao). Por aba, usa a coluna de saldo colada mais recente (as anteriores sao mes fechado).
+   Por linha soma so o A distribuir positivo: se a linha ja passou do valor travado, o custo e o total atual dela. */
+(function(){
+  function colAtiva(cat){var l=(S.saldoColunas||{})[cat];if(!Array.isArray(l))return null;var r=null;
+    l.forEach(function(c){if(c&&c.coladoEm&&c.valores&&(!r||String(c.corte||"")>String(r.corte||"")))r=c;});return r;}
+  window.saldoColADistribuirGeral=function(){
+    var tot=0,porCat={};if(!S.saldoColunas||!Array.isArray(S.indiretoData))return {total:0,porCat:porCat};
+    Object.keys(S.saldoColunas).forEach(function(cat){var c=colAtiva(cat);if(!c)return;var t=0;
+      S.indiretoData.forEach(function(it){if(!it||it.categoria!==cat||it.composicaoPai)return;var v=c.valores[it.id];if(!v)return;
+        var d=saldoColTravado(v)-saldoColAtualDe(c,it,v);if(d>0.004)t+=d;});
+      t=Math.round(t*100)/100;if(t){porCat[cat]=t;tot+=t;}});
+    return {total:Math.round(tot*100)/100,porCat:porCat};};
+  var orig=window.calcTotalRealGeral;
+  if(typeof orig==="function")window.calcTotalRealGeral=calcTotalRealGeral=function(){
+    var base=orig.apply(this,arguments),a=0;try{a=saldoColADistribuirGeral().total;}catch(e){}return base+a;};
+  var rd=window.renderDash;
+  if(typeof rd==="function")window.renderDash=renderDash=function(){var r=rd.apply(this,arguments);
+    try{var a=saldoColADistribuirGeral();if(a.total>0){var cs=document.querySelectorAll("#dash-cards .card");
+      for(var i=0;i<cs.length;i++){var l=cs[i].querySelector(".clbl");if(l&&/Total de Custos/.test(l.textContent)){var s=cs[i].querySelector(".csub");
+        if(s){s.textContent="Custo Real de toda a obra + A distribuir "+fmt(a.total);}
+        cs[i].title="Inclui o A distribuir das Colunas de Saldo ("+Object.keys(a.porCat).map(function(k){return k+": "+fmt(a.porCat[k]);}).join(" | ")+")";}}}}catch(e){}
+    return r;};
+})();
+</script>
 </body>
 </html>
