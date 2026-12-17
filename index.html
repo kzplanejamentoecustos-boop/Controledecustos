@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev160</title>
+<title>Controle de Custos de Obra — Rev161</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev160 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev161 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25462,6 +25462,63 @@ window.drgToggleSoma=function(id){
   renderDreGer();
 };
 try{if(Array.isArray(window.ACOES_BLOQUEADAS_VISUALIZADOR)&&ACOES_BLOQUEADAS_VISUALIZADOR.indexOf("drgToggleSoma(")<0)ACOES_BLOQUEADAS_VISUALIZADOR.push("drgToggleSoma(");}catch(e){}
+</script>
+<script id="rev161-base-escolher-conta">
+/* ===================== Rev161: "Escolher conta" na base do imposto (Editar linha da DRE) =====================
+   Botao ao lado de "Base (formula)": janela com as linhas da DRE que tem codigo, cada uma com + soma / − subtrai / nao usa
+   (como o Escolher conta da coluna Saldo). Aplicar preenche a Base; a linha so muda ao clicar em Salvar. */
+(function(){
+var ed=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function lbl(l){return String(l.label||"").replace(/\*/g,"");}
+function parse(expr){var e=String(expr||"").toUpperCase().replace(/\s+/g,""),o={},ok=true;if(!e)return {f:o,ok:true};
+  if(!/^[+\-]?[A-Z_][A-Z0-9_]*([+\-][A-Z_][A-Z0-9_]*)*$/.test(e))ok=false;
+  (e.match(/[+\-]?[A-Z_][A-Z0-9_]*/g)||[]).forEach(function(t){var s=t[0]==="-"?-1:1,c=t.replace(/^[+\-]/,"");o[c]=(o[c]||0)+s;});
+  Object.keys(o).forEach(function(k){o[k]=o[k]>0?1:o[k]<0?-1:0;});return {f:o,ok:ok};}
+function texto(f,cod){var L=drgGarantir().linhas,s="";L.forEach(function(l){var c=(l.cod||"").toUpperCase(),v=f[c];if(!c||!v)return;s+=(s?(v>0?"+":"-"):(v<0?"-":""))+(cod?c:lbl(l));});return s;}
+function legivel(f){var L=drgGarantir().linhas,s="";L.forEach(function(l){var c=(l.cod||"").toUpperCase(),v=f[c];if(!c||!v)return;s+=(s?(v>0?" + ":" − "):(v<0?"− ":""))+lbl(l);});return s||"(nenhuma linha)";}
+function modal(){var m=document.getElementById("drg161-modal");
+  if(!m){m=document.createElement("div");m.id="drg161-modal";m.className="modal-bg";m.style.zIndex="10060";document.body.appendChild(m);}return m;}
+window.drgBaseEscolherAbrir=function(){
+  var inp=document.getElementById("drg-f-base");if(!inp)return;var p=parse(inp.value);
+  var self=(document.getElementById("drg-f-cod").value||"").trim().toUpperCase();
+  ed={f:p.f,self:self,avisar:!p.ok};drgBaseEscolherRender();modal().classList.add("on");
+};
+window.drgBaseEscolherRender=function(){
+  var L=drgGarantir().linhas.filter(function(l){var c=(l.cod||"").toUpperCase();return c&&c!==ed.self&&l.tipo!=="rotulo";});
+  var rows=L.map(function(l){var c=l.cod.toUpperCase(),v=ed.f[c]||0;
+    var bt=function(val,txt,cor){var on=v===val;return "<button type='button' onclick=\"drgBaseEscolherSet('"+c+"',"+val+")\" style='min-width:86px;padding:4px 9px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;border:1px solid "+(on?cor:"#cbd5e1")+";background:"+(on?cor:"#fff")+";color:"+(on?"#fff":"#334155")+"'>"+txt+"</button>";};
+    return "<div style='display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #f1f5f9'><span style='flex:1;font-size:13px;color:#1e293b;"+(l.nivel===1?"font-weight:700":"padding-left:12px")+"'>"+esc(lbl(l))+" <span style='color:#94a3b8;font-size:11px;font-weight:400'>"+esc(c)+"</span></span>"+bt(1,"+ soma","#15803d")+bt(-1,"− subtrai","#b91c1c")+bt(0,"não usa","#64748b")+"</div>";}).join("");
+  var nome=(document.getElementById("drg-f-label").value||"Imposto").replace(/\*/g,"");
+  modal().innerHTML="<div class='modal' style='max-width:560px'><div class='mh'><h3>&#9881; Escolher conta — base do "+esc(nome)+"</h3><button class='mc' onclick='drgBaseEscolherFechar()'>X</button></div><div class='mb' style='padding:14px 16px'>"+
+    "<p style='font-size:12px;color:#64748b;margin:0 0 8px'>Escolha quais linhas da DRE somam, subtraem ou não entram na base do imposto. Imposto = alíquota × base.</p>"+
+    (ed.avisar?"<div style='background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:8px'>A base atual tem multiplicação, divisão ou parênteses. Ao aplicar, ela é substituída pela conta escolhida aqui.</div>":"")+
+    "<div style='max-height:52vh;overflow:auto'>"+rows+"</div>"+
+    "<div style='margin:10px 0;padding:8px 10px;background:#f1f5f9;border-radius:8px;font-size:12.5px'><b>Base =</b> "+esc(legivel(ed.f))+"<div style='color:#64748b;font-size:11px;margin-top:2px'>Fórmula: "+esc(texto(ed.f,true)||"—")+"</div></div>"+
+    "<div style='display:flex;gap:8px'><button class='btn b-outline' style='flex:1' onclick='drgBaseEscolherFechar()'>Cancelar</button><button class='btn b-pri' style='flex:1' onclick='drgBaseEscolherAplicar()'>Aplicar conta</button></div></div></div>";
+};
+window.drgBaseEscolherSet=function(c,v){ed.f[c]=v;drgBaseEscolherRender();};
+window.drgBaseEscolherFechar=function(){modal().classList.remove("on");};
+window.drgBaseEscolherAplicar=function(){
+  var t=texto(ed.f,true);if(!t){alert("Escolha pelo menos uma linha para a base.");return;}
+  var inp=document.getElementById("drg-f-base");if(inp){inp.value=t;inp.dispatchEvent(new Event("input"));}
+  var lb=document.getElementById("drg161-leg");if(lb)lb.textContent="= "+legivel(ed.f);
+  drgBaseEscolherFechar();
+};
+var oE=window.drgEditar;
+if(typeof oE==="function")window.drgEditar=function(){
+  var r=oE.apply(this,arguments);
+  try{var inp=document.getElementById("drg-f-base");if(inp&&!document.getElementById("drg161-bt")){
+    var b=document.createElement("button");b.type="button";b.id="drg161-bt";b.className="btn b-sm";b.style.cssText="margin-top:6px;background:#475569;color:#fff;border:none";
+    b.innerHTML="&#9881; Escolher conta";b.title="Escolher as linhas que somam ou subtraem na base do imposto";b.onclick=drgBaseEscolherAbrir;
+    var lg=document.createElement("div");lg.id="drg161-leg";lg.style.cssText="font-size:11px;color:#64748b;margin-top:4px";
+    var p=parse(inp.value);lg.textContent=inp.value?"= "+legivel(p.f):"";
+    inp.addEventListener("input",function(){var q=parse(inp.value);lg.textContent=inp.value?"= "+legivel(q.f):"";});
+    inp.parentNode.appendChild(b);inp.parentNode.appendChild(lg);}}catch(e){console.error("[Rev161]",e);}
+  return r;
+};
+try{if(Array.isArray(window.ACOES_BLOQUEADAS_VISUALIZADOR))["drgBaseEscolherAbrir(","drgBaseEscolherAplicar("].forEach(function(a){if(ACOES_BLOQUEADAS_VISUALIZADOR.indexOf(a)<0)ACOES_BLOQUEADAS_VISUALIZADOR.push(a);});}catch(e){}
+})();
 </script>
 </body>
 </html>
