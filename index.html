@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev159</title>
+<title>Controle de Custos de Obra — Rev160</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev159 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev160 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -11087,7 +11087,7 @@ function drgCalcular(){
     else if(l.tipo==="soma"){var fs=filhos(l).filter(function(f){return f.soma&&f.tipo!=="rotulo"&&f.tipo!=="pct";});
       meses.forEach(function(m){var v=0;fs.forEach(function(f){v+=calc(f).meses[m]||0;});r.meses[m]=v;});
       fs.forEach(function(f){r.total+=calc(f).total||0;});} // Rev46: Total = soma dos Totais dos itens (inclui linhas so-Total, ex.: Receita Contratada)
-    else if(l.tipo==="formula"){meses.forEach(function(m){r.meses[m]=drgAvaliar(l.formula,function(c){return val(c,m);});});r.total=drgAvaliar(l.formula,function(c){return val(c,null);});}
+    else if(l.tipo==="formula"){var valF=function(c,m){var x=porCod[c];if(x&&x.tipo==="imposto"&&x.soma===false)return 0;return val(c,m);}; /* Rev160: imposto fora da soma nao entra nas formulas (ex.: (-) Impostos) */meses.forEach(function(m){r.meses[m]=drgAvaliar(l.formula,function(c){return valF(c,m);});});r.total=drgAvaliar(l.formula,function(c){return valF(c,null);});}
     else if(l.tipo==="imposto"){var a=(parseFloat(l.aliquota)||0)/100;meses.forEach(function(m){var b=drgAvaliar(l.base,function(c){return val(c,m);});r.meses[m]=b*a;});
       r.total=drgAvaliar(l.base,function(c){return val(c,null);})*a;} // Rev46: Total = aliquota x base(Total)
     else if(l.tipo==="pct"){
@@ -11119,8 +11119,8 @@ function renderDreGer(){
     if(l.tipo==="valor"&&drgFonteTemFD(l.fonte)&&l.fdModo&&l.fdModo!=="total")info+="<span class='drg-fora' style='background:#ede9fe;color:#5b21b6' title='Faturamento Direto: "+DRG_FD_MODOS.filter(function(x){return x[0]===l.fdModo;})[0][1]+"'>"+DRG_FD_TXT[l.fdModo]+"</span>";
     if(l.tipo==="valor"&&l.classif&&l.fonte.indexOf("cat_")===0){var nc=l.classif==="__sem"?"sem classifica\u00e7\u00e3o":nomeClassif(l.fonte.slice(4),l.classif);info+="<span class='drg-fora' style='background:#dcfce7;color:#166534' title='Classifica\u00e7\u00e3o'>"+(nc?drgLabelHtml(nc):"classif. exclu\u00edda")+"</span>";}
     if(l.tipo==="valor"&&l.fonte!=="manual")info+="<span class='drg-vinc' title='"+((DRG_FONTES.filter(function(f){return f[0]===l.fonte;})[0]||[,""])[1])+"'>&#128279;</span>";
-    if(l.tipo==="valor"&&!l.soma)info+="<span class='drg-fora' title='N\u00e3o entra na soma do grupo'>fora \u03a3</span>";
-    var acoes="<span class='drg-acts'><button onclick='drgEditar(\""+l.id+"\")' title='Editar linha'>&#9998;</button><button onclick='drgMover(\""+l.id+"\",-1)' title='Subir'>&#9650;</button><button onclick='drgMover(\""+l.id+"\",1)' title='Descer'>&#9660;</button><button onclick='drgNova(\""+l.id+"\")' title='Inserir linha abaixo'>+</button><button onclick='drgExcluir(\""+l.id+"\")' title='Excluir linha'>&#128465;</button></span>";
+    if(l.tipo==="valor"&&!l.soma)info+="<span class='drg-fora' title='N\u00e3o entra na soma do grupo'>fora \u03a3</span>";if(l.tipo==="imposto"&&!l.soma)info+="<span class='drg-fora' style='background:#fee2e2;color:#991b1b' title='Imposto fora da soma: n\u00e3o entra no (-) Impostos nem na Rec. L\u00edquida'>fora \u03a3</span>";
+    var acoes="<span class='drg-acts'><button onclick='drgEditar(\""+l.id+"\")' title='Editar linha'>&#9998;</button>"+(l.tipo==="imposto"?"<button onclick='drgToggleSoma(\""+l.id+"\")' title='"+(l.soma?"Tirar este imposto da soma do (-) Impostos":"Incluir este imposto na soma do (-) Impostos")+"' style='font-weight:700"+(l.soma?";background:rgba(34,197,94,.3)":";background:rgba(239,68,68,.25)")+"'>\u03a3</button>":"")+"<button onclick='drgMover(\""+l.id+"\",-1)' title='Subir'>&#9650;</button><button onclick='drgMover(\""+l.id+"\",1)' title='Descer'>&#9660;</button><button onclick='drgNova(\""+l.id+"\")' title='Inserir linha abaixo'>+</button><button onclick='drgExcluir(\""+l.id+"\")' title='Excluir linha'>&#128465;</button></span>";
     var tot=l.tipo==="rotulo"?"":(pct?(r.total===null?"\u2014":drgNum(r.total)+"%"):drgNum(r.total));
     h+="<tr class='drg-r drg-"+l.estilo+(l.nivel===2?" drg-n2":"")+"'><td class='drg-c0'><span class='drg-lbl'>"+drgLabelHtml(l.label)+"</span><span class='drg-info'>"+info+"</span>"+acoes+"</td><td class='drg-c1"+(pct?" drg-pctv":"")+"' title='"+(pct&&r.media?"M\u00e9dia dos meses preenchidos":"")+"'>"+tot+"</td>";
     meses.forEach(function(m){
@@ -25449,6 +25449,19 @@ var oA=window.receitaAplicarResumoBM;
 if(typeof oA==="function")window.receitaAplicarResumoBM=function(){var r=oA.apply(this,arguments);try{rcCapexFaixa();}catch(e){}return r;};
 try{rcCapexFaixa();}catch(e){}
 })();
+</script>
+<script id="rev160-imposto-soma">
+/* ===================== Rev160: botao Σ nas linhas de imposto da DRE =====================
+   Inclui / tira o imposto da soma: fora da soma, o imposto continua calculado na linha, mas nao entra nas formulas
+   (ex.: (-) Impostos = PIS+COF+ISS e, por consequencia, Rec. Liquida). */
+window.drgToggleSoma=function(id){
+  if(document.body.classList.contains("modo-view"))return;
+  var l=drgGarantir().linhas.find(function(x){return x.id===id;});if(!l)return;
+  l.soma=l.soma===false;
+  if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("DRE: "+(l.soma?"incluiu":"tirou")+" \""+l.label+"\" "+(l.soma?"na":"da")+" soma dos impostos");
+  renderDreGer();
+};
+try{if(Array.isArray(window.ACOES_BLOQUEADAS_VISUALIZADOR)&&ACOES_BLOQUEADAS_VISUALIZADOR.indexOf("drgToggleSoma(")<0)ACOES_BLOQUEADAS_VISUALIZADOR.push("drgToggleSoma(");}catch(e){}
 </script>
 </body>
 </html>
