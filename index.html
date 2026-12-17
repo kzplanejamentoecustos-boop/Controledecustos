@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev165</title>
+<title>Controle de Custos de Obra — Rev166</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1440,7 +1440,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev165 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev166 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25578,7 +25578,8 @@ window.rcCapexRender=function(){
     rows+="<tr class='"+(!set[k]?"fora":cm==="p"?"p":"m")+"'><td class='tx'>"+mlbl(k)+"</td><td class='tx'>"+esc(nomes[k]||"")+"</td><td>"+drgNum(p)+"</td><td>"+(r==null?"\u2014":drgNum(r))+"</td><td>"+(mv?drgNum(mv):"\u2014")+"</td><td class='tx'>"+sit+"</td><td class='dre'>"+(dv===null?"\u2014":drgNum(dv))+"</td></tr>";});
   var ab=typeof rsCapexAteBM==="function"?rsCapexAteBM():null,cont=0;try{cont=receitaTotalContratado();}catch(e){}
   h+="<div style='padding:8px 14px 0;font-size:11.5px;color:#64748b'>"+esc(cx.arquivo||("Aba "+(cx.aba||"CAPEX")))+", lido em "+new Date(cx.lidoEm).toLocaleString("pt-BR")+". Medido consolidado "+(ab!=null&&isFinite(ab)?"até o <b>BM "+String(ab).padStart(2,"0")+"</b>":"de <b>todos os BMs lançados</b>")+" (escolha na DRE); nos demais meses a DRE usa o previsto do CAPEX ajustado para fechar o contrato.</div>";
-  h+="<div class='cx-cards'><div>Valor total do contrato<b>"+fmt(cont)+"</b>Receita Contratada Total</div><div>Previsto CAPEX (planilha)<b style='color:#4338ca'>"+fmt(tp)+"</b>"+Object.keys(cx.porMes).length+" meses</div><div>Medido nos BMs<b style='color:#0f766e'>"+fmt(tm)+"</b>"+(S.receitaMedicoes||[]).length+" BM(s) lançado(s)</div><div>Receita Contrato na DRE<b>"+fmt(R?R.total:0)+"</b>"+(R&&Math.abs(R.total-cont)<1?"fecha com o contrato":"período da obra")+"</div></div>";
+  var pvNR=0,nNR=0,reR=0,nR=0;Object.keys(cx.porMes).forEach(function(k){var rv=(cx.realizado||{})[k];if(rv!=null&&Math.abs(rv)>=0.005){reR+=rv;nR++;}else{pvNR+=cx.porMes[k];nNR++;}}); /* Rev166: previsto so dos meses nao realizados */
+  h+="<div class='cx-cards'><div>Valor total do contrato<b>"+fmt(cont)+"</b>Receita Contratada Total</div><div>CAPEX (realizado + previsto)<b style='color:#4338ca'>"+fmt(reR+pvNR)+"</b><span title='Meses já realizados: soma o Realizado da planilha (o previsto desses meses não entra). Demais meses: soma o previsto.'>realizado "+fmt(reR)+" ("+nR+" meses) + previsto "+fmt(pvNR)+" ("+nNR+" meses)</span></div><div>Medido nos BMs<b style='color:#0f766e'>"+fmt(tm)+"</b>"+(S.receitaMedicoes||[]).length+" BM(s) lançado(s)</div><div>Receita Contrato na DRE<b>"+fmt(R?R.total:0)+"</b>"+(R&&Math.abs(R.total-cont)<1?"fecha com o contrato":"período da obra")+"</div></div>";
   h+="<div class='cx-tw'><table><thead><tr><th>Mês</th><th>BM</th><th>Previsto CAPEX</th><th>Realizado CAPEX</th><th>Medido (BM)</th><th>Na DRE</th><th>Valor na DRE</th></tr></thead><tbody>"+rows+
     "<tr class='tot'><td class='tx'>TOTAL</td><td></td><td>"+drgNum(tp)+"</td><td>"+drgNum(tr)+"</td><td>"+drgNum(tm)+"</td><td></td><td>"+drgNum(R?R.total:td)+"</td></tr></tbody></table></div>";
   d.innerHTML=h;
