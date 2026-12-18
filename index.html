@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev171</title>
+<title>Controle de Custos de Obra — Rev172</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1385,6 +1385,15 @@ label:has(>#ctr-distratado){justify-content:space-between}
 <body>
 <!-- Rev86: tela de entrada no modelo do padrao CTC (cartao unico: Importar | Iniciar controle, "Acessar como" segmentado + Entrar, bloco Portal KZ).
      So o visual mudou: mesmos ids, mesmas funcoes (landing*), mesmos textos de apoio. -->
+<style id="rev172-entrada-sem-piscar-css">
+/* Rev172: o arquivo e grande e a tela de entrada nova so termina de ser montada no fim dele (Rev131/149/150).
+   Enquanto isso o cartao fica escondido (so o fundo com "Carregando..."), para nao aparecer a tela antiga.
+   Se algo falhar, o cartao aparece sozinho em 20 s. Para voltar ao anterior, apague este bloco e o rev172-entrada-sem-piscar-js. */
+#landing-screen:not(.r172-pronta) .r86-card{opacity:0;animation:r172Mostra .2s 20s forwards}
+#landing-screen:not(.r172-pronta)::after{content:"Carregando\2026";position:absolute;left:0;right:0;top:50%;text-align:center;color:#94a3b8;font:13px "Segoe UI",system-ui,sans-serif;animation:r172Some .2s 20s forwards}
+#landing-screen.r172-pronta .r86-card{opacity:1;transition:opacity .18s ease-out}
+@keyframes r172Mostra{to{opacity:1}}@keyframes r172Some{to{opacity:0}}
+</style>
 <div id="landing-screen" class="r86-landing" style="position:fixed;inset:0;z-index:150;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;align-items:center;justify-content:center;padding:20px">
   <div class="r86-card">
     <button class="btn b-outline b-sm" id="btn-ajuda-landing" onclick="toggleModoAjuda()" style="position:absolute;top:14px;right:14px" title="Modo Ajuda: ao clicar em um botão, exibe a apresentação dele em vez de executá-lo">&#10067; Ajuda</button><!-- Rev79 -->
@@ -1440,7 +1449,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev171 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev172 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -25813,5 +25822,97 @@ window.rcCapexImportar=function(inp){
   try{migrar();}catch(e){}
 })();
 </script>
+<script id="rev172-modelo-eap-js">
+/* Rev172: modelo da EAP (Lumina ERP) mais visual e so com as colunas usadas: A WBS, B Nome, C Un, D Qtd, E Preco Unt., F Total Meta.
+   Faixa com o logo que esta no controle (S.logoB64; sem logo, usa o logo padrao CSD), cabecalho azul fixo com filtro,
+   R$ e 2 casas, cor automatica por nivel da WBS. A importacao continua achando as colunas pelo nome do cabecalho
+   (tambem aceita o arquivo do Lumina no layout antigo). Para voltar ao modelo anterior, apague este bloco. */
+(function () {
+  "use strict";
+  var AZUL = "FF1E3A5F", AZUL2 = "FFDBEAFE", CINZA = "FF64748B", BORDA = "FFCBD5E1", N = 3000;
+  // logo do controle em PNG (ExcelJS so aceita png/jpeg/gif); devolve {b64, w, h} ou null
+  function logoPng() {
+    var src = (typeof S !== "undefined" && S.logoB64) || (typeof LOGO_PADRAO_CSD !== "undefined" ? LOGO_PADRAO_CSD : "");
+    if (!src) return Promise.resolve(null);
+    return new Promise(function (ok) {
+      var im = new Image();
+      im.onload = function () {
+        try { var c = document.createElement("canvas"); c.width = im.naturalWidth || 400; c.height = im.naturalHeight || 140;
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok({ b64: c.toDataURL("image/png"), w: c.width, h: c.height }); } catch (e) { ok(null); }
+      };
+      im.onerror = function () { ok(null); }; im.src = src;
+    });
+  }
+  async function montar() {
+    await carregarExcelJS();
+    var wb = new ExcelJS.Workbook(); wb.creator = "Controle de Custos de Obra"; wb.created = new Date();
+    var ws = wb.addWorksheet("EAP", { views: [{ state: "frozen", ySplit: 3, showGridLines: false }], properties: { defaultRowHeight: 18 } });
+    ws.columns = [{ width: 21 }, { width: 62 }, { width: 10 }, { width: 15 }, { width: 20 }, { width: 24 }];
+    // faixa do topo: logo (A1:A2) + titulo
+    ws.getRow(1).height = 32; ws.getRow(2).height = 20; ws.getRow(3).height = 24;
+    var lg = await logoPng();
+    if (lg) { var id = wb.addImage({ base64: lg.b64, extension: "png" }), wpx = Math.min(140, Math.round(40 * lg.w / lg.h)), hpx = Math.round(wpx * lg.h / lg.w); ws.addImage(id, { tl: { col: 0.1, row: 0.15 }, ext: { width: wpx, height: hpx }, editAs: "oneCell" }); }
+    ws.getCell("B1").value = "Modelo de EAP · Controle de Custos";
+    ws.getCell("B1").font = { name: "Calibri", size: 16, bold: true, color: { argb: AZUL } }; ws.getCell("B1").alignment = { vertical: "middle" };
+    ws.getCell("B2").value = "Cole a EAP a partir da linha 4. O nível sai da WBS (1 = nível 1, 1.01 = nível 2...).";
+    ws.getCell("B2").font = { name: "Calibri", size: 10, italic: true, color: { argb: CINZA } };
+    // cabecalho (a importacao procura "WBS" nas primeiras linhas)
+    var cab = ["WBS", "Nome", "Un", "Qtd", "Preço Unt.", "Total Meta."];
+    cab.forEach(function (t, i) {
+      var c = ws.getRow(3).getCell(i + 1); c.value = t;
+      c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: AZUL } };
+      c.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+      c.border = { bottom: { style: "medium", color: { argb: "FFFDBA13" } } };
+    });
+    ws.autoFilter = "A3:F3";
+    // area de preenchimento: formatos e linhas finas
+    var fino = { style: "thin", color: { argb: BORDA } };
+    for (var r = 4; r <= N; r++) {
+      var row = ws.getRow(r);
+      for (var k = 1; k <= 6; k++) { var c = row.getCell(k); c.border = { bottom: fino }; c.font = { name: "Calibri", size: 11 }; }
+      row.getCell(1).numFmt = "@"; row.getCell(3).alignment = { horizontal: "center" };
+      row.getCell(4).numFmt = "#,##0.00"; row.getCell(5).numFmt = '"R$" #,##0.00'; row.getCell(6).numFmt = '"R$" #,##0.00';
+    }
+    // cor por nivel (conta os pontos da WBS)
+    var nv = function (n) { return 'AND($A4<>"",LEN($A4)-LEN(SUBSTITUTE($A4,".",""))=' + n + ")"; };
+    ws.addConditionalFormatting({ ref: "A4:F" + N, rules: [
+      { type: "expression", priority: 1, formulae: [nv(0)], style: { fill: { type: "pattern", pattern: "solid", bgColor: { argb: AZUL } }, font: { bold: true, color: { argb: "FFFFFFFF" } } } },
+      { type: "expression", priority: 2, formulae: [nv(1)], style: { fill: { type: "pattern", pattern: "solid", bgColor: { argb: AZUL2 } }, font: { bold: true, color: { argb: AZUL } } } },
+      { type: "expression", priority: 3, formulae: [nv(2)], style: { font: { bold: true } } }] });
+    // instrucoes
+    var ins = wb.addWorksheet("Instruções", { views: [{ showGridLines: false }] });
+    ins.columns = [{ width: 24 }, { width: 100 }];
+    ins.getCell("A1").value = "Como preencher o modelo da EAP"; ins.getCell("A1").font = { size: 14, bold: true, color: { argb: AZUL } };
+    [["Coluna A - WBS", "Código do item: 1, 1.01, 1.01.01... O nível sai da quantidade de pontos. A coluna é texto, para não perder o zero do fim (1.10)."],
+     ["Coluna B - Nome", "Descrição do item."], ["Coluna C - Un", "Unidade (VB, m³, m, un...). Pode ficar vazia nos itens que agrupam."],
+     ["Coluna D - Qtd", "Quantidade."], ["Coluna E - Preço Unt.", "Preço unitário."],
+     ["Coluna F - Total Meta.", "Valor total (orçamento de custo), digitado em todos os níveis. Ao importar, o controle avisa se um item que agrupa não bate com a soma dos itens de baixo."],
+     ["", ""], ["Cabeçalho", "Não mude os nomes da linha 3. O arquivo exportado direto do Lumina ERP (layout antigo) também pode ser importado."]]
+      .forEach(function (l, i) { var rw = ins.getRow(i + 3); rw.getCell(1).value = l[0]; rw.getCell(2).value = l[1]; rw.getCell(1).font = { bold: true, color: { argb: AZUL } }; rw.getCell(2).alignment = { wrapText: true, vertical: "top" }; });
+    return wb.xlsx.writeBuffer();
+  }
+  window.luminaModeloBuffer = montar; // usado no teste
+  window.luminaExportarModelo = async function () {
+    try {
+      var buf = await montar(), url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      var a = document.createElement("a"); a.href = url; a.download = "Modelo_EAP_Lumina.xlsx"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    } catch (e) { try { janelaAviso("Não foi possível gerar o modelo: " + e.message, "erro"); } catch (e2) { } }
+  };
+})();
+</script>
+
+<script id="rev172-entrada-sem-piscar-js">
+/* Rev172: mostra o cartao da tela de entrada so depois que a tela nova esta montada (botao Novo projeto da Rev149 no lugar). */
+(function () {
+  var n = 0, t = setInterval(function () {
+    var tela = document.getElementById("landing-screen"); if (!tela) { clearInterval(t); return; }
+    if (document.getElementById("r149-btn-novo") || ++n > 40) { clearInterval(t); requestAnimationFrame(function () { tela.classList.add("r172-pronta"); }); }
+  }, 50);
+})();
+</script>
+
 </body>
+
 </html>
