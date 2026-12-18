@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev172</title>
+<title>Controle de Custos de Obra — Rev173</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1449,7 +1449,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev172 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev173 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -19920,6 +19920,7 @@ function alApresCfg(pag){
     return { itens: itens, avisos: avisos, total: raiz.reduce(function (t, x) { return t + x.orcado; }, 0), niveis: itens.reduce(function (m, y) { return Math.max(m, y.nivel); }, 0), folhas: itens.filter(function (x) { return !x.filhos; }).length, nome: (raiz[0] && raiz[0].descricao) || "" };
   }
 
+  window.luminaLerPlanilha = lerPlanilha; // Rev173: usado pelo botao EAP/WBS do Coletor Total
   window.luminaImportarArquivo = function (inp) {
     var f = inp.files && inp.files[0]; if (!f) return;
     var st = $("pn-lumina-status");
@@ -25910,6 +25911,154 @@ window.rcCapexImportar=function(inp){
     var tela = document.getElementById("landing-screen"); if (!tela) { clearInterval(t); return; }
     if (document.getElementById("r149-btn-novo") || ++n > 40) { clearInterval(t); requestAnimationFrame(function () { tela.classList.add("r172-pronta"); }); }
   }, 50);
+})();
+</script>
+
+<style id="rev173-eap-wbs-css">
+/* Rev173: botao EAP/WBS do Coletor Total. Para voltar ao anterior, apague este bloco, o rev173-eap-wbs-js e a linha "window.luminaLerPlanilha" da Rev82. */
+.r173-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10050;padding:16px}
+.r173-card{background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(15,23,42,.3);width:min(520px,96vw);max-height:90vh;overflow:auto;font-size:13px;color:#0f172a}
+.r173-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e2e8f0}
+.r173-hd h3{margin:0;font-size:15px;color:#1e3a5f}
+.r173-x{border:none;background:none;font-size:18px;color:#64748b;cursor:pointer;line-height:1}
+.r173-bd{padding:16px 18px}
+.r173-ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid #e2e8f0}
+.r173-ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:10px 12px}
+.r173-av{margin-top:8px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:8px 10px;font-size:12px}
+.r173-perigo{margin-top:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 12px}
+.r173-bt{border-radius:8px;padding:8px 14px;font:600 13px inherit;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#334155}
+.r173-bt.pri{background:#1e3a5f;border-color:#1e3a5f;color:#fff}
+.r173-bt.risco{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.r173-bt:disabled{opacity:.45;cursor:not-allowed}
+.r173-info{display:flex;gap:12px;align-items:flex-start}
+.r173-arr{position:relative;height:52px;margin-top:12px;border-radius:26px;background:#f1f5f9;border:1px solid #cbd5e1;overflow:hidden;user-select:none;touch-action:none}
+.r173-arr-fl{position:absolute;left:0;top:0;bottom:0;width:0;background:#1D9E75;border-radius:26px}
+.r173-arr-tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 16px 0 56px;font-size:13px;font-weight:600;color:#475569;pointer-events:none;text-align:center}
+.r173-arr-kn{position:absolute;top:3px;left:3px;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #94a3b8;display:flex;align-items:center;justify-content:center;cursor:grab;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.2)}
+.r173-arr-kn:focus-visible{outline:2px solid #1e3a5f;outline-offset:2px}
+.r173-arr.ok .r173-arr-tx{color:#fff;padding-left:16px}
+.r173-info svg{flex:0 0 28px}
+</style>
+<script id="rev173-eap-wbs-js">
+/* Rev173: botao EAP/WBS no Coletor Total (Importar planilha preenchida / Exportar modelo).
+   So Controlador e Administrador. Se a obra ja tem EAP, avisa que a classificacao das linhas de custos sera apagada
+   e pede a confirmacao arrastando o botao ate o fim. */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fechar() { var j = $("r173-janela"); if (j) j.remove(); }
+  function janela(tit, corpo, botoes) {
+    fechar();
+    var bg = document.createElement("div"); bg.id = "r173-janela"; bg.className = "r173-bg";
+    bg.innerHTML = "<div class='r173-card' role='dialog' aria-modal='true'><div class='r173-hd'><h3>" + tit + "</h3><button type='button' class='r173-x' aria-label='Fechar'>&#10005;</button></div><div class='r173-bd'>" + corpo + "</div><div class='r173-ft'>" + botoes + "</div></div>";
+    document.body.appendChild(bg);
+    bg.querySelector(".r173-x").onclick = fechar;
+    bg.addEventListener("mousedown", function (e) { if (e.target === bg) fechar(); });
+    return bg;
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("r173-janela")) fechar(); });
+  function ehVisualizador() { return S.modoAcesso === "visualizador" || (window.KZ && KZ.ativo && KZ.papel === "leitor"); }
+  function avisoVisualizador() {
+    var b = janela("EAP / WBS",
+      "<div class='r173-info'><svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='#1e3a5f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>" +
+      "<div><b>Acesso restrito</b><br>Somente o Controlador e o Administrador podem importar ou exportar a EAP / WBS.<br>Entre em contato com o gestor da obra.</div></div>",
+      "<button type='button' class='r173-bt pri' id='r173-entendi'>Entendi</button>");
+    b.querySelector("#r173-entendi").onclick = fechar;
+  }
+  var ICO_CADEADO = "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>";
+  var ICO_OK = "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#0F6E56' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12l5 5L20 7'/></svg>";
+  function linhasClassificadas() { return (S.indiretoData || []).filter(function (x) { return x && String(x.itemEAP || "").trim(); }).length; }
+
+  window.eapWbsMenu = function (btn) {
+    if (ehVisualizador()) { avisoVisualizador(); return; }
+    menuAcoes(btn, "EAP / WBS", [
+      { t: "Importar planilha preenchida", acao: "eapWbsImportar()", dica: "Planilha no modelo (WBS, Nome, Un, Qtd, Preço Unt., Total Meta). Também aceita o arquivo exportado do Lumina ERP." },
+      { t: "Exportar modelo", acao: "luminaExportarModelo()", dica: "Baixa o modelo em Excel para preencher ou colar a EAP" }
+    ]);
+  };
+
+  window.eapWbsImportar = function () {
+    if (ehVisualizador()) { avisoVisualizador(); return; }
+    var inp = $("r173-inp");
+    if (!inp) { inp = document.createElement("input"); inp.type = "file"; inp.id = "r173-inp"; inp.accept = ".xlsx,.xls"; inp.style.display = "none"; document.body.appendChild(inp); inp.onchange = function () { lerArquivo(inp); }; }
+    inp.value = ""; inp.click();
+  };
+
+  function lerArquivo(inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function (ev) {
+      var d;
+      try { d = window.luminaLerPlanilha(new Uint8Array(ev.target.result)); d.arquivo = f.name; }
+      catch (e) {
+        var b = janela("Importar EAP / WBS", "<div class='r173-perigo'>Não foi possível ler a planilha <b>" + esc(f.name) + "</b>.<br>" + esc(e.message) + "</div><div style='margin-top:10px;color:#475569'>Use o modelo do botão <b>EAP/WBS &rarr; Exportar modelo</b>.</div>", "<button type='button' class='r173-bt pri' id='r173-entendi'>Entendi</button>");
+        b.querySelector("#r173-entendi").onclick = fechar; return;
+      }
+      confirmar(d);
+    };
+    rd.readAsArrayBuffer(f);
+  }
+
+  function confirmar(d) {
+    var temEAP = (S.coletorEAP || []).length > 0, nClass = linhasClassificadas(), risco = temEAP || nClass > 0;
+    var corpo = "<div class='r173-ok'>&#10003; <b>" + esc(d.arquivo) + "</b><br>" + d.itens.length + " itens · " + d.niveis + " níveis · " + d.folhas + " itens finais (recebem as classificações) · total <b>" + fmt(d.total) + "</b></div>" +
+      (d.avisos.length ? "<div class='r173-av'><b>&#9888; Confira (" + d.avisos.length + "):</b><br>" + d.avisos.slice(0, 6).map(esc).join("<br>") + (d.avisos.length > 6 ? "<br>… e mais " + (d.avisos.length - 6) : "") + "</div>" : "");
+    if (risco) corpo += "<div class='r173-perigo'><b>&#9888; Esta obra já tem " + (temEAP ? "uma EAP (" + S.coletorEAP.length + " itens)" : "linhas classificadas") + ".</b><br>" +
+      "Importar a nova EAP <b>apaga a classificação (Item EAP) de todas as " + nClass + " linhas de custos</b>" + (nClass ? "" : " (hoje nenhuma está classificada)") + ". Depois será preciso reclassificar todas.<br>Esta ação não pode ser desfeita (só voltando a uma versão salva).</div>" +
+      "<div class='r173-arr' id='r173-arr'><div class='r173-arr-fl'></div><div class='r173-arr-tx'>Deslize para apagar a classificação e importar</div>" +
+      "<div class='r173-arr-kn' tabindex='0' role='slider' aria-label='Deslize até o fim para apagar a classificação e importar a EAP' aria-valuemin='0' aria-valuemax='100' aria-valuenow='0'>" + ICO_CADEADO + "</div></div>";
+    var b = janela("Importar EAP / WBS", corpo, "<button type='button' class='r173-bt' id='r173-cancelar'>Cancelar</button>" + (risco ? "" : "<button type='button' class='r173-bt pri' id='r173-importar'>Importar EAP</button>"));
+    b.querySelector("#r173-cancelar").onclick = fechar;
+    var ir = function () { fechar(); aplicar(d, nClass); };
+    if (!risco) { b.querySelector("#r173-importar").onclick = ir; return; }
+    // arrastar ate o fim para confirmar (modelo C); solto antes do fim, volta
+    var tr = b.querySelector("#r173-arr"), kn = tr.querySelector(".r173-arr-kn"), fl = tr.querySelector(".r173-arr-fl"), tx = tr.querySelector(".r173-arr-tx");
+    var pos = 0, arr = false, x0 = 0, feito = false;
+    function mx() { return tr.clientWidth - kn.offsetWidth - 6; }
+    function por(p, anim) { pos = p; kn.style.transition = fl.style.transition = anim ? "left .25s ease, width .25s ease" : "none"; kn.style.left = (3 + p) + "px"; fl.style.width = (p ? p + kn.offsetWidth / 2 + 6 : 0) + "px"; kn.setAttribute("aria-valuenow", String(Math.round(100 * p / mx()))); if (!feito) tx.style.opacity = String(Math.max(0, 1 - 1.6 * p / mx())); }
+    function concluir() { feito = true; por(mx(), true); fl.style.width = "100%"; tr.classList.add("ok"); tx.style.opacity = "1"; tx.textContent = "Confirmado — importando a EAP"; kn.innerHTML = ICO_OK; setTimeout(ir, 450); }
+    kn.addEventListener("pointerdown", function (e) { if (feito) return; arr = true; x0 = e.clientX - pos; kn.setPointerCapture(e.pointerId); kn.style.cursor = "grabbing"; });
+    kn.addEventListener("pointermove", function (e) { if (arr) por(Math.max(0, Math.min(mx(), e.clientX - x0))); });
+    var soltar = function () { if (!arr) return; arr = false; kn.style.cursor = "grab"; if (pos >= mx() - 2) concluir(); else por(0, true); };
+    kn.addEventListener("pointerup", soltar); kn.addEventListener("pointercancel", soltar);
+    kn.addEventListener("keydown", function (e) { if (feito) return; if (e.key === "ArrowRight") { e.preventDefault(); por(Math.min(mx(), pos + mx() / 5)); if (pos >= mx() - 2) concluir(); } else if (e.key === "ArrowLeft" || e.key === "Home") { e.preventDefault(); por(0, true); } else if (e.key === "End") { e.preventDefault(); concluir(); } });
+  }
+
+  function aplicar(d, nClass) {
+    S.coletorEAP = d.itens.map(function (x) { return { nivel: x.nivel, item: x.item, descricao: x.descricao, orcado: x.orcado, un: x.un, qtd: x.qtd, pu: x.pu, lumina: true, rao: 0, real: 0, satc: 0, satcNota: "" }; });
+    S.eapOrigem = "Planilha EAP/WBS";
+    (S.indiretoData || []).forEach(function (x) { if (x) x.itemEAP = ""; });
+    S.eapSEG = ""; S.eapCONTG = null;
+    try { aplicarNivelColetor(4); } catch (e) { }
+    try { renderColetorTotal(); } catch (e) { }
+    try { if (typeof renderPrevReal === "function") renderPrevReal(); } catch (e) { }
+    try { renderTodasCategoriasIndireto(); } catch (e) { }
+    try { renderImportStatus(); } catch (e) { }
+    try { registrarHistoricoEngCustos("EAP/WBS importada (" + d.arquivo + "): " + d.itens.length + " itens, total " + fmt(d.total) + "; classificação de " + nClass + " linhas de custos apagada"); } catch (e) { }
+    try { _editou = true; } catch (e) { }
+    var b = janela("EAP / WBS importada",
+      "<div class='r173-ok'>&#10003; <b>" + d.itens.length + " itens</b> carregados no Coletor Total · total <b>" + fmt(d.total) + "</b>.</div>" +
+      (nClass ? "<div class='r173-av'>A classificação de <b>" + nClass + " linhas de custos</b> foi apagada. Reclassifique as linhas com os itens finais da nova EAP.</div>" : "") +
+      "<div style='margin-top:10px;color:#475569'>Lembre de salvar a base.</div>",
+      "<button type='button' class='r173-bt pri' id='r173-entendi'>OK</button>");
+    b.querySelector("#r173-entendi").onclick = fechar;
+  }
+
+  // botao na barra do Coletor Total, antes do Ocultar/Reexibir
+  function montarBotao() {
+    if ($("r173-btn-eap")) return true;
+    var ref = document.querySelector("button[onclick^='menuColetor(']"); if (!ref) return false;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "r173-btn-eap"; b.className = "btn b-sm view-ok";
+    b.style.cssText = "background:#1e3a5f;color:#fff;border:none;display:inline-flex;align-items:center;gap:6px";
+    b.title = "Importar a planilha da EAP / WBS preenchida ou exportar o modelo (Controlador e Administrador)";
+    b.innerHTML = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='#FDBA13' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='9' y='2' width='6' height='5' rx='1'/><rect x='2' y='16' width='6' height='5' rx='1'/><rect x='16' y='16' width='6' height='5' rx='1'/><path d='M12 7v4M5 16v-2h14v2'/></svg>EAP/WBS &#9662;";
+    b._pad = 1;
+    b.onclick = function () { eapWbsMenu(b); };
+    ref.parentNode.insertBefore(b, ref);
+    return true;
+  }
+  if (!montarBotao()) { var n = 0, t = setInterval(function () { if (montarBotao() || ++n > 40) clearInterval(t); }, 250); }
 })();
 </script>
 
