@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev174</title>
+<title>Controle de Custos de Obra — Rev175</title>
+<script id="rev175-versao-descartada">
+/* Rev175: o Portal KZ pode abrir os controles com ?versao=ultima|<id>|nova (versoes salvas em obras/{obra}/{controle}).
+   O Controle de Custos guarda as versoes na colecao propria da nuvem ("Controle de Custo"), entao o parametro e so retirado do link. */
+(function(){try{var u=new URL(location.href);if(u.searchParams.has("versao")){u.searchParams.delete("versao");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}catch(e){}})();
+</script>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1449,7 +1454,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev174 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev175 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -26062,6 +26067,249 @@ window.rcCapexImportar=function(inp){
     return true;
   }
   if (!montarBotao()) { var n = 0, t = setInterval(function () { if (montarBotao() || ++n > 40) clearInterval(t); }, 250); }
+})();
+</script>
+
+<style id="rev175-entrada-css">
+/* Rev175: tela de entrada igual a do Controle de Efetivo: cartao enxuto (logo CSD, titulo, linha da base, Nivel de acesso
+   e "Deslize para entrar"). Os botoes antigos (Base de dados, Novo projeto, Entrar) continuam no arquivo, so escondidos:
+   a base da nuvem, o arquivo JSON e o Novo projeto ficam na janela "Abrir Versao (Nuvem)", que abre sozinha ao deslizar
+   sem base; dentro do controle, a versao da nuvem fica em Configuracoes avancadas > Ferramentas.
+   Para voltar ao anterior, apague este bloco, o rev175-entrada-js e o rev175-versao-descartada do <head>. */
+#landing-screen.r86-landing{background:linear-gradient(160deg,#1e3a5f 0%,#14253d 100%)!important}
+.r86-landing .r86-card{max-width:400px;padding:28px 28px 24px;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.40)}
+.r86-landing .r86-card #landing-logo-wrap{height:auto!important;min-height:72px;margin:0 0 2px!important}
+.r86-landing .r86-card #landing-logo-wrap img{max-height:64px!important;max-width:240px!important}
+.r86-landing .r86-tit{font-size:20px;font-weight:700;margin:8px 0 0;line-height:28px}
+.r86-landing .r86-card>div:has(>.r86-link){display:none!important}
+.r86-landing #r131-btn-base,.r86-landing #r149-btn-novo,.r86-landing #r86-entrar{display:none!important}
+.r86-landing #landing-json-status{text-align:center;margin-top:14px;font-size:12px;line-height:17px;color:#15803d;font-weight:600}
+.r175-nivel{margin-top:14px;text-align:left}
+.r175-nivel__rotulo{margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748b}
+.r175-nivel__grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#landing-screen .r175-nivel__op{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 10px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;font:inherit;text-align:center;cursor:pointer;color:inherit;transition:border-color .15s,box-shadow .15s,background .15s,transform .15s}
+#landing-screen .r175-nivel__op:hover:not(:disabled){border-color:#94a3b8;transform:translateY(-1px)}
+#landing-screen .r175-nivel__op:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.r175-nivel__op b{font-size:12.5px;color:#0f172a}
+.r175-nivel__op small{font-size:10.5px;line-height:1.2;color:#64748b}
+#landing-screen .r175-nivel__op.is-sel{border-color:#1e3a5f;background:#f8fbff;box-shadow:0 0 0 3px rgba(30,58,95,.12)}
+#landing-screen .r175-nivel__op:disabled{opacity:.4;cursor:not-allowed}
+.r175-nivel__ok{position:absolute;top:5px;right:5px;display:none;place-items:center;width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff}
+.r175-nivel__op.is-sel .r175-nivel__ok{display:grid}
+#landing-screen .r175-nivel.is-vazio .r175-nivel__op:not(:disabled){border-style:dashed}
+.r175-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;flex:none}
+.r175-ico--azul{background:#E6F1FB;color:#185FA5}.r175-ico--ambar{background:#FAEEDA;color:#854F0B}.r175-ico--roxo{background:#EEEDFE;color:#534AB7}
+.r175-entrar{margin-top:14px}
+/* Deslizar para entrar (modelo Azul CTC do Efetivo): trilho marinho, bolinha amarela, mola ao soltar antes do fim */
+.csd-dz{--csd-dz-h:54px;--csd-dz-pad:5px;position:relative;height:var(--csd-dz-h);overflow:hidden;border-radius:999px;background:#1e3a5f;box-shadow:inset 0 2px 8px rgba(0,0,0,.35);user-select:none;touch-action:none}
+.csd-dz__fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,#2c5282,#3b6aa8)}
+.csd-dz__txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;padding-left:var(--csd-dz-h);font-weight:600;font-size:15px;pointer-events:none;background-image:linear-gradient(90deg,#cbd5e1 0%,#cbd5e1 40%,#fbbf24 50%,#cbd5e1 60%,#cbd5e1 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:csd-dz-brilho 2.2s linear infinite}
+@keyframes csd-dz-brilho{from{background-position:120% 0}to{background-position:-120% 0}}
+#landing-screen .csd-dz__knob{position:absolute;top:var(--csd-dz-pad);left:var(--csd-dz-pad);display:grid;place-items:center;width:calc(var(--csd-dz-h) - 2*var(--csd-dz-pad));height:calc(var(--csd-dz-h) - 2*var(--csd-dz-pad));padding:0;border:0;border-radius:50%;background:#fbbf24;color:#1e3a5f;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:grab;outline-offset:3px}
+#landing-screen .csd-dz__knob:active{cursor:grabbing}
+.csd-dz.is-mola .csd-dz__knob,.csd-dz.is-mola .csd-dz__fill{transition:transform .55s cubic-bezier(.34,1.56,.64,1),width .55s cubic-bezier(.34,1.56,.64,1)}
+.csd-dz.is-ok .csd-dz__fill{width:100%!important;background:#16a34a}
+.csd-dz.is-ok .csd-dz__txt{color:#fff;background:none;animation:none}
+.csd-dz.is-off{opacity:.45}
+#landing-screen .csd-dz.is-off .csd-dz__knob{cursor:not-allowed}
+@media (max-width:480px){.csd-dz__txt{font-size:13px;padding-left:calc(var(--csd-dz-h) - 4px)}}
+@media (prefers-reduced-motion:reduce){.csd-dz__txt{animation:none}.csd-dz.is-mola .csd-dz__knob,.csd-dz.is-mola .csd-dz__fill{transition:none}#landing-screen .r175-nivel__op{transition:none}#landing-screen .r175-nivel__op:hover:not(:disabled){transform:none}}
+/* janela "Abrir Versao (Nuvem)" aberta pela entrada: tambem Arquivo JSON e Novo projeto */
+#modal-versoes .r175-ver-rod{display:none;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0}
+#modal-versoes.r175-pela-entrada .r175-ver-rod{display:flex}
+#modal-versoes .r175-ver-rod button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:38px;border:1.5px solid #e2e8f0;border-radius:10px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:#0f172a;cursor:pointer}
+#modal-versoes .r175-ver-rod button:hover{border-color:#1e3a5f;background:#f8fafc}
+#modal-versoes .r175-ver-dica{display:none;font-size:12.5px;color:#1e3a5f;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+#modal-versoes.r175-pela-entrada .r175-ver-dica{display:block}
+/* Ferramentas: com o cartao "Abrir versao da nuvem", os cartoes ficam 2 a 2 */
+body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salvar{grid-column:auto!important}
+#et4 .r141-t.celeste .r141-ic{background:#e0f2fe;color:#0369a1}
+</style>
+<script id="rev175-entrada-js">
+/* Rev175: entrada no padrao do Controle de Efetivo (v1.40 a v1.42), adaptada ao Controle de Custos.
+   - Sem o botao "Base de dados" e sem o "Novo projeto" na tela: ao deslizar sem base aberta, depois do login do Portal KZ
+     abre a janela "Abrir Versao (Nuvem)" (com Arquivo JSON e Novo projeto no rodape); escolhida a base, entra direto.
+   - "Nivel de acesso" (Visualizador / Controlador / Administrador) antes do deslize. Na primeira vez fica vazio e o deslize
+     travado; a escolha fica neste navegador (csd-custos:nivel-acesso). Niveis que o papel no Portal KZ nao libera ficam apagados.
+   - "Deslize para entrar" no lugar do Entrar (e da janela "Como voce vai acessar?"). Se a entrada nao seguir, a bolinha volta.
+   - As versoes deste controle ficam na colecao propria da nuvem ("Controle de Custo"), nao em obras/{obra}/custos: por isso o
+     ?versao= do Portal e descartado (rev175-versao-descartada, no <head>) e a engrenagem do Portal nao vale para este controle. */
+(function(){
+  var CHAVE="csd-custos:nivel-acesso";
+  var SVG=function(p,t){return "<svg viewBox='0 0 24 24' width='"+t+"' height='"+t+"' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+p+"</svg>";};
+  var IC={check:'<path d="M5 12l5 5 9-11"/>',seta:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+    olho:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    editar:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',escudo:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    nuvem:'<path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4 4 0 0 1 0 9z"/><path d="M12 11v6"/><path d="M9.5 14.5L12 17l2.5-2.5"/>',
+    json:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 13l-2 2 2 2"/><path d="M14 13l2 2-2 2"/>',
+    novo:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15h6"/>'};
+  var NIVEIS=[
+    {perfil:"visualizador",nome:"Visualizador",sub:"Só leitura",ic:"olho",cor:"azul",papel:"leitor",fn:"landingEntrarVisualizador"},
+    {perfil:"controlador",nome:"Controlador",sub:"Edição completa",ic:"editar",cor:"ambar",papel:"editor",fn:"landingEntrarEngenheiro"},
+    {perfil:"administrador",nome:"Administrador",sub:"Gerenciar acessos",ic:"escudo",cor:"roxo",papel:"admin",fn:"landingAbrirAdmin"}];
+  var porPerfil={};NIVEIS.forEach(function(n){porPerfil[n.perfil]=n;});
+  var escolhido="";try{escolhido=localStorage.getItem(CHAVE)||"";}catch(e){}
+  if(!porPerfil[escolhido])escolhido="";
+  var caixa=null,botoes=[],deslizar=null,vaga=null,pendente="";
+  function aviso(t,tipo){try{janelaAviso(t,tipo||"aviso");}catch(e){alert(String(t).replace(/<[^>]+>/g,""));}}
+  function kzAtivo(){return !!(window.KZ&&KZ.ativo);}
+  function liberado(n){return !kzAtivo()||!KZ.podePerfil||KZ.podePerfil(n.papel);}
+  function telaAberta(){var t=document.getElementById("landing-screen");return !!t&&t.style.display!=="none";}
+  function ajuda(){return typeof MODO_AJUDA!=="undefined"&&MODO_AJUDA;}
+
+  /* Deslizar para confirmar (copia do criarDeslizar do Efetivo, sem bibliotecas) -> {elemento, bloquear(sim)} */
+  function criarDeslizar(o){
+    var trilho=document.createElement("div");trilho.className="csd-dz";trilho.setAttribute("role","group");trilho.setAttribute("aria-label",o.texto);
+    trilho.innerHTML="<div class='csd-dz__fill'></div><div class='csd-dz__txt'></div><button type='button' class='csd-dz__knob'>"+SVG(IC.seta,22)+"</button>";
+    var fill=trilho.children[0],txt=trilho.children[1],knob=trilho.children[2];
+    txt.textContent=o.texto;knob.setAttribute("aria-label",o.texto+" (seta para a direita ou Enter)");
+    var x=0,inicio=0,arrastando=false,feito=false,bloqueado=false;
+    function maximo(){return trilho.clientWidth-knob.offsetWidth-10;}
+    function posicionar(v){x=Math.max(0,Math.min(v,maximo()));knob.style.transform="translateX("+x+"px)";fill.style.width=(x+knob.offsetWidth/2+5)+"px";txt.style.opacity=String(1-Math.min(1,x/(maximo()*0.6)));}
+    function voltar(){trilho.classList.add("is-mola");posicionar(0);txt.style.opacity="1";fill.style.width="0";}
+    function concluir(){
+      if(feito||bloqueado)return;feito=true;
+      trilho.classList.add("is-mola","is-ok");posicionar(maximo());txt.style.opacity="1";
+      txt.innerHTML=SVG(IC.check,18)+" ";txt.appendChild(document.createTextNode(o.textoOk||"Confirmado"));knob.innerHTML=SVG(IC.check,22);
+      setTimeout(function(){if(o.onConfirmar)o.onConfirmar();},700);
+    }
+    knob.addEventListener("pointerdown",function(e){if(feito||bloqueado)return;arrastando=true;inicio=e.clientX-x;trilho.classList.remove("is-mola");try{knob.setPointerCapture(e.pointerId);}catch(x2){}});
+    knob.addEventListener("pointermove",function(e){if(arrastando)posicionar(e.clientX-inicio);});
+    function soltar(){if(!arrastando)return;arrastando=false;if(x>=maximo()*0.92)concluir();else voltar();}
+    knob.addEventListener("pointerup",soltar);knob.addEventListener("pointercancel",soltar);
+    knob.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="Enter"||e.key===" "){e.preventDefault();concluir();}});
+    return {elemento:trilho,bloquear:function(sim){bloqueado=!!sim;trilho.classList.toggle("is-off",bloqueado);knob.disabled=bloqueado;if(bloqueado&&!feito)voltar();}};
+  }
+
+  function desenhar(){
+    if(!caixa)return;
+    if(escolhido&&kzAtivo()&&!liberado(porPerfil[escolhido]))escolhido="";
+    botoes.forEach(function(b){
+      var n=porPerfil[b.getAttribute("data-perfil")],pode=liberado(n),sel=n.perfil===escolhido;
+      b.disabled=!pode;b.classList.toggle("is-sel",sel);b.setAttribute("aria-checked",String(sel));
+      b.title=pode?n.nome+" — "+n.sub:"Seu acesso no Portal KZ não libera este nível";
+    });
+    caixa.classList.toggle("is-vazio",!escolhido);
+    if(deslizar)deslizar.bloquear(!escolhido);
+  }
+
+  /* entra com o nivel escolhido (as funcoes de sempre: login do Portal, aceite da Privacidade, papel na obra) */
+  function entrarCom(perfil){var n=porPerfil[perfil];if(!n)return;var f=window[n.fn];if(typeof f==="function")return f();}
+  function esperarCarregamento(cb){
+    var n=0,t=setInterval(function(){
+      var o=document.getElementById("car-overlay");
+      if(!(o&&o.classList.contains("on"))||++n>150){clearInterval(t);cb();}
+    },200);
+  }
+  async function aoDeslizar(){
+    if(ajuda())return;
+    if(!escolhido){aviso("Escolha o nível de acesso (Visualizador, Controlador ou Administrador) antes de entrar.");return;}
+    if(window.KZ&&KZ.garantirLogin){var ok=await KZ.garantirLogin("Entre com o mesmo e-mail e senha do Portal KZ.");if(!ok)return;}
+    desenhar();
+    if(!escolhido||!liberado(porPerfil[escolhido])){aviso("Seu acesso no Portal KZ não libera este nível. Escolha outro nível de acesso.");escolhido="";desenhar();return;}
+    if(typeof S!=="undefined"&&!S.landingJsonCarregado){
+      /* sem base aberta: escolhe a versao da nuvem (ou arquivo JSON / Novo projeto) e entra direto depois de carregar */
+      pendente=escolhido;
+      if(typeof window.abrirModalVersoes==="function")window.abrirModalVersoes();
+      return;
+    }
+    entrarCom(escolhido);
+  }
+  function montarDeslizar(){
+    if(!vaga)return;
+    var d=criarDeslizar({texto:"Deslize para entrar",textoOk:"Entrando…",onConfirmar:function(){
+      Promise.resolve().then(aoDeslizar).catch(function(e){aviso("Não foi possível entrar: "+((e&&e.message)||e),"erro");})
+        .then(function(){setTimeout(montarDeslizar,400);});
+    }});
+    deslizar=d;d.bloquear(!escolhido);vaga.innerHTML="";vaga.appendChild(d.elemento);
+  }
+
+  function montar(){
+    var tela=document.getElementById("landing-screen");if(!tela||document.getElementById("r175-nivel"))return;
+    var card=tela.querySelector(".r86-card");if(!card)return;
+    caixa=document.createElement("div");caixa.className="r175-nivel";caixa.id="r175-nivel";
+    caixa.innerHTML="<div class='r175-nivel__rotulo' id='r175-nivel-rotulo'>Nível de acesso</div><div class='r175-nivel__grade' role='radiogroup' aria-labelledby='r175-nivel-rotulo'></div>";
+    var grade=caixa.lastChild;
+    NIVEIS.forEach(function(n){
+      var b=document.createElement("button");b.type="button";b.className="r175-nivel__op";b.setAttribute("role","radio");b.setAttribute("data-perfil",n.perfil);
+      b.innerHTML="<span class='r175-nivel__ok' aria-hidden='true'>"+SVG(IC.check,12)+"</span><span class='r175-ico r175-ico--"+n.cor+"' aria-hidden='true'>"+SVG(IC[n.ic],18)+"</span><b>"+n.nome+"</b><small>"+n.sub+"</small>";
+      b.addEventListener("click",function(){if(ajuda()||b.disabled)return;escolhido=n.perfil;try{localStorage.setItem(CHAVE,n.perfil);}catch(e){}desenhar();});
+      grade.appendChild(b);botoes.push(b);
+    });
+    vaga=document.createElement("div");vaga.className="r175-entrar";vaga.title="Entrar com o login do Portal KZ";
+    var ref=document.getElementById("r86-entrar");
+    if(ref){ref.parentNode.insertBefore(caixa,ref);ref.parentNode.insertBefore(vaga,ref);}else{card.appendChild(caixa);card.appendChild(vaga);}
+    montarDeslizar();desenhar();
+    /* o login do Portal KZ redesenha o #kz-status a cada mudanca: redesenha tambem os niveis liberados */
+    var kz=document.getElementById("kz-status");if(kz)new MutationObserver(desenhar).observe(kz,{childList:true,subtree:true});
+    /* voltando para a tela (Sair/Trocar), o deslize recomeca */
+    new MutationObserver(function(){if(telaAberta()){montarDeslizar();desenhar();}}).observe(tela,{attributes:true,attributeFilter:["style"]});
+  }
+
+  /* base aberta (nuvem ou JSON) com uma entrada pendente: espera o carregamento terminar e entra direto */
+  var oStatus=window.atualizarLandingJsonStatus;
+  if(typeof oStatus==="function")window.atualizarLandingJsonStatus=function(){
+    var r=oStatus.apply(this,arguments);
+    if(pendente&&typeof S!=="undefined"&&S.landingJsonCarregado){
+      var p=pendente;pendente="";
+      esperarCarregamento(function(){
+        var mv=document.getElementById("modal-versoes");if(mv)mv.classList.remove("on");
+        if(telaAberta()&&!S.modoAcesso)entrarCom(p);
+      });
+    }
+    return r;
+  };
+
+  /* janela "Abrir Versao (Nuvem)": aberta pela entrada, ganha Arquivo JSON e Novo projeto no rodape */
+  function montarRodapeVersoes(){
+    var mv=document.getElementById("modal-versoes");if(!mv||mv.querySelector(".r175-ver-rod"))return;
+    var mb=mv.querySelector(".mb");if(!mb)return;
+    var dica=document.createElement("div");dica.className="r175-ver-dica";
+    dica.textContent="Escolha a versão da obra para entrar. Assim que ela carregar, o controle abre no nível de acesso escolhido.";
+    mb.insertBefore(dica,mb.firstChild);
+    var rod=document.createElement("div");rod.className="r175-ver-rod";
+    rod.innerHTML="<button type='button' id='r175-ver-json' title='Abrir um arquivo JSON salvo no computador'>"+SVG(IC.json,16)+"Arquivo JSON</button>"+
+      "<button type='button' id='r175-ver-novo' title='Criar uma obra em branco'>"+SVG(IC.novo,16)+"Novo projeto</button>";
+    mb.appendChild(rod);
+    rod.querySelector("#r175-ver-json").onclick=function(){mv.classList.remove("on");if(typeof window.landingImportarJson==="function")window.landingImportarJson();};
+    rod.querySelector("#r175-ver-novo").onclick=function(){mv.classList.remove("on");pendente="";if(typeof window.landingIniciarProjetoNovo==="function")window.landingIniciarProjetoNovo();};
+  }
+  var oVersoes=window.abrirModalVersoes;
+  if(typeof oVersoes==="function")window.abrirModalVersoes=function(){
+    montarRodapeVersoes();
+    var mv=document.getElementById("modal-versoes");if(mv)mv.classList.toggle("r175-pela-entrada",telaAberta()&&!(typeof S!=="undefined"&&S.modoAcesso));
+    return oVersoes.apply(this,arguments);
+  };
+
+  /* dentro do controle: "Abrir versao da nuvem" em Configuracoes avancadas > Ferramentas (ao lado do Carregar JSON) */
+  function montarFerramentas(){
+    if(document.getElementById("r175-btn-versao"))return true;
+    var carr=document.querySelector("#et4 .r141-grade button[onclick*=\"'inp-json'\"]");if(!carr)return false;
+    var b=document.createElement("button");b.type="button";b.id="r175-btn-versao";b.className="btn r141-t celeste";
+    b.setAttribute("onclick","fecharEng();abrirModalVersoes()");b.title="Abrir uma versão salva na nuvem (substitui os dados da tela)";
+    b.innerHTML="<span class='r141-ic'>"+SVG(IC.nuvem,17)+"</span><span class='r141-tx'><b>Abrir versão da nuvem</b><small>Troca pela versão salva escolhida</small></span>";
+    carr.parentNode.insertBefore(b,carr.nextSibling);
+    return true;
+  }
+
+  /* Assistente: passos de entrada atualizados */
+  function ajustarAssistente(){
+    if(typeof ASSIST_TAREFAS==="undefined")return;
+    var PASSOS=["Abra o controle pelo botão dele no Portal KZ.","Em <b>Nível de acesso</b>, escolha <b>Visualizador</b> (só leitura), <b>Controlador</b> (edição completa) ou <b>Administrador</b> (gerenciar acessos). Níveis que o seu papel no Portal não libera ficam apagados; a escolha fica guardada neste navegador.",
+      "Arraste a bolinha amarela em <b>Deslize para entrar</b> (ou Tab até ela e seta para a direita). Se ainda não estiver conectado, digite o mesmo e-mail e senha do Portal KZ.",
+      "Sem base aberta, abre a janela <b>Abrir Versão (Nuvem)</b>: clique em <b>Carregar</b> na versão da obra (ou use <b>Arquivo JSON</b> / <b>Novo projeto</b> no rodapé). Ao terminar de carregar, o controle entra direto."];
+    var TXT="Desde a Rev175 a entrada segue o padrão do Controle de Efetivo: sem os botões Base de dados, Novo projeto e Entrar, e sem a janela \"Como você vai acessar?\". Dentro do controle, outra versão da nuvem abre em <b>Configurações avançadas → Ferramentas → Abrir versão da nuvem</b>.";
+    var ALVOS=/^(Entrar no controle|Como entro no controle\?|Como entro como Controlador para editar\?|Entrar no controle pelo login do Portal KZ)/;
+    ASSIST_TAREFAS.forEach(function(x){if(x&&ALVOS.test(x.t||"")){x.passos=PASSOS.slice();x.texto=TXT;}});
+  }
+
+  function iniciar(){
+    try{montar();}catch(e){if(window.console)console.warn("Rev175:",e);}
+    try{montarRodapeVersoes();}catch(e){}
+    try{if(!montarFerramentas()){var n=0,t=setInterval(function(){if(montarFerramentas()||++n>40)clearInterval(t);},250);}}catch(e){}
+    try{ajustarAssistente();}catch(e){}
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })();
 </script>
 
