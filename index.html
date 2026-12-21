@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev173</title>
+<title>Controle de Custos de Obra — Rev174</title>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1449,7 +1449,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev173 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev174 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -13962,7 +13962,10 @@ var out=m.slice(hi+1).filter(function(r){return String(r[idx.competencia]==null?
 /* Rev68: o relatorio e acumulado - cada lancamento que ja existia mantem a classificacao (chave = conteudo + ordem de repeticao) */
 var chave=function(r){return [r.competencia,r.documento,r.gerador,r.natureza,r.valor,r.conta||'',r.historico].join('|');},antigos={},nOcc={};(S.razaoDados||[]).forEach(function(r){if(!r.classificacaoRazaoId)return;var k=chave(r);(antigos[k]=antigos[k]||[]).push(r);});var mantidas=0,semConta=(S.razaoDados||[]).some(function(r){return r.conta===undefined;});
 out.forEach(function(r){var k=chave(r),lista=antigos[k]||(semConta?antigos[[r.competencia,r.documento,r.gerador,r.natureza,r.valor,'',r.historico].join('|')]:null);if(lista&&lista.length){var a=lista.shift();r.classificacaoRazaoId=a.classificacaoRazaoId;r.classificacaoRazaoTexto=a.classificacaoRazaoTexto;mantidas++;}});
-razaoMemoriaSync();var daMemoria=memAplicar(out);var totAnt=(S.razaoDados||[]).filter(function(r){return r.classificacaoRazaoId;}).length;S.razaoDados=out;S.razaoArquivoNome=f.name;filtros={};renderRazao();if(typeof razaoRealAtualizar==='function')razaoRealAtualizar();alert('Importação concluída: '+out.length+' registros carregados.'+(totAnt?'\nClassificações mantidas: '+mantidas+' de '+totAnt+(mantidas<totAnt?' (as demais não foram encontradas no novo relatório).':'.'):'')+(daMemoria?'\nRecuperadas da memória: '+daMemoria:'')+'\nClassificadas agora: '+out.filter(function(r){return r.classificacaoRazaoId;}).length+' · Pendentes: '+out.filter(function(r){return !r.classificacaoRazaoId;}).length);}catch(ex){console.error(ex);alert('Erro na importação: '+ex.message);}e.target.value='';};rd.readAsArrayBuffer(f);});
+function rzCmpComp(a,b){var f=function(s){var m=String(s).split("/");return (m[1]||"")+(m[0]||"");};return f(a)<f(b)?-1:f(a)>f(b)?1:0;}
+/* Rev174: o que ja esta na base fica como esta (todas as notas, classificadas ou nao); do novo relatorio entram so as competencias que ainda nao existem na base (o mes atual). Base vazia = importa tudo */
+var rzAnt=S.razaoDados||[],rzCompAnt={},rzNovosM={},rzIgnM={};rzAnt.forEach(function(r){if(r.competencia)rzCompAnt[r.competencia]=1;});if(rzAnt.length){var rzTag=Date.now().toString(36);var rzNovas=out.filter(function(r){if(rzCompAnt[r.competencia]){rzIgnM[r.competencia]=1;return false;}rzNovosM[r.competencia]=(rzNovosM[r.competencia]||0)+1;return true;});rzNovas.forEach(function(r,i){r._rid='rz-'+rzTag+'-'+i;delete r.classificacaoRazaoId;delete r.classificacaoRazaoTexto;});if(!rzNovas.length){alert('Nenhum mês novo neste relatório.\n\nOs meses dele ('+Object.keys(rzIgnM).sort(rzCmpComp).join(', ')+') já estão na base e foram mantidos como estavam. Nada foi alterado.');e.target.value='';return;}out=rzAnt.concat(rzNovas);mantidas=rzAnt.filter(function(r){return r.classificacaoRazaoId;}).length;}
+razaoMemoriaSync();var daMemoria=memAplicar(out);var totAnt=(S.razaoDados||[]).filter(function(r){return r.classificacaoRazaoId;}).length;S.razaoDados=out;S.razaoArquivoNome=f.name;filtros={};renderRazao();if(typeof razaoRealAtualizar==='function')razaoRealAtualizar();alert('Importação concluída: '+out.length+' registros carregados.'+(rzAnt.length?'\nMantido da base como estava: '+rzAnt.length+' notas ('+mantidas+' classificadas) - meses '+Object.keys(rzCompAnt).sort(rzCmpComp).join(', ')+'.\nMês novo importado: '+Object.keys(rzNovosM).sort(rzCmpComp).map(function(c){return c+' ('+rzNovosM[c]+' notas)';}).join(', ')+(Object.keys(rzIgnM).length?'\nIgnorado do relatório (já estava na base): '+Object.keys(rzIgnM).sort(rzCmpComp).join(', '):''):'')+(daMemoria?'\nRecuperadas da memória: '+daMemoria:'')+'\nClassificadas agora: '+out.filter(function(r){return r.classificacaoRazaoId;}).length+' · Pendentes: '+out.filter(function(r){return !r.classificacaoRazaoId;}).length);}catch(ex){console.error(ex);alert('Erro na importação: '+ex.message);}e.target.value='';};rd.readAsArrayBuffer(f);});
 })();
 </script>
 
@@ -16056,7 +16059,7 @@ var ASSIST_C=[
  {t:"A planilha do Razão não importou (erro de cabeçalho ou colunas)",p:"razao nao importou erro cabecalho colunas nao encontradas planilha falhou importacao",aba:24,tour:"c_razaoImportar",
   texto:"“<b>Não encontrei o cabeçalho do relatório</b>”: nas 30 primeiras linhas não há uma linha com Competência, Natureza, Gerador e Histórico. “<b>Colunas não encontradas: …</b>”: falta alguma das colunas obrigatórias ou o nome está diferente. Use o relatório original da contabilidade, sem renomear cabeçalhos. Linhas sem competência (como a linha “Soma:”) são ignoradas."},
  {t:"Se eu importar o Razão de novo, perco as classificações?",p:"reimportar razao novamente perder classificacao manter acumulado atualizar",aba:24,aj:"inp:inp-razao",
-  texto:"Não. A nota que já existia (mesma competência, documento, gerador, natureza, valor, conta e histórico) mantém a classificação. O aviso final mostra “Classificações mantidas: X de Y”; as que não forem encontradas no novo relatório precisam ser classificadas de novo. Se o Real do Razão já foi aplicado, os meses são atualizados sozinhos."},
+  texto:"Não. Tudo o que já está na base fica como estava (notas e classificações dos meses já importados). Do novo relatório entram só os meses que ainda não existem na base, ou seja, o mês atual, que você classifica. O aviso final mostra o que foi mantido, o mês importado e os meses ignorados. Se o Real do Razão já foi aplicado, os meses são atualizados sozinhos."},
  {t:"Como filtro as notas do Razão?",p:"filtrar razao filtro coluna seta excel nao classificados selecionar tudo",aba:24,aj:"razaoAbrirFiltro",tour:"c_razaoImportar",
   texto:"Clique no <b>▼</b> do cabeçalho da coluna: pesquise, marque os valores (ou <b>Selecionar tudo</b>) e clique em <b>Aplicar</b>. Na coluna <b>Classificação</b> use <b>(Não classificados)</b> para ver o que falta. Para tirar todos, <b>🧹 Limpar ▾ → Limpar filtros</b>."},
  {t:"Como escolho quais colunas aparecem no Razão?",p:"colunas razao esconder mostrar selecionar colunas ocultar",aba:24,aj:"razaoSelecionarColunas",tour:"c_razaoImportar",
