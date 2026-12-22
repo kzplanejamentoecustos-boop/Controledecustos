@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev179</title>
+<title>Controle de Custos de Obra — Rev180</title>
 <script id="rev177-versao-portal">
 /* Rev177: o Portal KZ abre o controle com ?versao=ultima|<id>|nova (versoes salvas em obras/{obra}/custos). O pedido fica
    guardado aqui, e o rev177-portal-js (fim do arquivo) abre a versao; enquanto isso o cartao da entrada nao aparece. */
@@ -1459,7 +1459,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev179 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev180 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -26594,6 +26594,153 @@ if(typeof oC==="function")window.drgCategoriaMes=function(cat,m,fdModo,classif){
   return t;
 };
 try{var s=document.getElementById("sec20");if(s&&s.offsetParent&&typeof renderDreGer==="function")renderDreGer();}catch(e){}
+})();
+</script>
+<style id="rev180-dre-moderna-css">
+#sec20.r180>.r180-old{display:none!important}
+#r180-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#r180-hd h2{font-size:17px;font-weight:700;color:#0f172a;margin:0 0 4px}
+#r180-hd .r180-sub{font-size:11.5px;color:#64748b;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#r180-hd .r180-sub .r99-dre-modo{margin:0 4px 0 0}
+.r180-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.r180-b{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:12.5px;font-weight:600;cursor:pointer}
+.r180-b:hover{background:#f1f5f9}
+.r180-b.pri{background:#1e3a5f;border-color:#1e3a5f;color:#fff}.r180-b.pri:hover{background:#274b78}
+.r180-b.pri svg{color:#facc15}
+.r180-b.ic{width:34px;padding:0;justify-content:center}
+.r180-b svg{width:15px;height:15px;flex:0 0 auto}
+.r180-seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;height:34px}
+.r180-seg button{border:0;background:#fff;color:#475569;font-size:12px;font-weight:600;padding:0 12px;cursor:pointer}
+.r180-seg button.on{background:#1e3a5f;color:#fff}
+body.modo-view .r180-edit{display:none!important}
+#r180-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.r180-k{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px}
+.r180-k small{display:block;font-size:11.5px;color:#64748b;font-weight:600}
+.r180-k b{display:block;font-size:20px;font-weight:800;color:#0f172a;margin-top:3px;font-variant-numeric:tabular-nums}
+.r180-k.dk{background:#1e3a5f;border-color:#1e3a5f}.r180-k.dk small{color:#cbd5e1}.r180-k.dk b{color:#fff}
+.r180-k.dk.neg b{color:#fecaca}
+.r180-ok{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 10px;background:#dcfce7;color:#166534}
+.r180-ok.no{background:#fee2e2;color:#991b1b}
+#r180-leg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:#64748b;margin-top:8px}
+#r180-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.r180-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3b82f6;margin-left:7px;vertical-align:middle}
+#sec20.r180 .drg-wrap{border-color:#e2e8f0;border-radius:12px}
+#sec20.r180 .drg-t{font-size:12.5px}
+#sec20.r180 .drg-t th,#sec20.r180 .drg-t td{padding:7px 12px;border-bottom-color:#eef2f7}
+#sec20.r180 .drg-t thead th{background:#0f172a;font-size:11.5px;font-weight:600;letter-spacing:.2px}
+#sec20.r180 .drg-info>*:not(.drg-aliq-txt):not(.r180-dot){display:none!important}
+#sec20.r180 .drg-acts{background:transparent}
+#sec20.r180 .drg-acts button:not(.r180-mais){display:none}
+#sec20.r180 .drg-acts .r180-mais{display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;background:#e2e8f0;color:#1e293b;border-radius:6px;font-size:14px;font-weight:800;line-height:1}
+#sec20.r180 tr.r180-inf td{color:#94a3b8;font-style:italic}
+#sec20.r180 tr.r180-hide{display:none}
+.r180-car{display:inline-block;width:16px;cursor:pointer;color:inherit;opacity:.8;user-select:none}
+#sec20.r180 tr.drg-r:hover td{background:#eff6ff}
+#sec20.r180-A .drg-grupo,#sec20.r180-A .drg-subgrupo,#sec20.r180-C .drg-grupo,#sec20.r180-C .drg-subgrupo{background:#f1f5f9;color:#1e3a5f}
+#sec20.r180-A .drg-destaque,#sec20.r180-C .drg-destaque{background:#e0e9f5;color:#0f172a}
+#sec20.r180-A .drg-grupo .drg-info,#sec20.r180-A .drg-subgrupo .drg-info,#sec20.r180-C .drg-grupo .drg-info,#sec20.r180-C .drg-subgrupo .drg-info,#sec20.r180-A .drg-destaque .drg-info,#sec20.r180-C .drg-destaque .drg-info{color:#64748b}
+#sec20.r180-A .drg-grupo .drg-red,#sec20.r180-A .drg-subgrupo .drg-red,#sec20.r180-C .drg-grupo .drg-red,#sec20.r180-C .drg-subgrupo .drg-red,#sec20.r180-A .drg-destaque .drg-red,#sec20.r180-C .drg-destaque .drg-red{color:inherit}
+#sec20.r180 tr.r180-lb td{font-size:13.5px;font-weight:800;border-top:2px solid #1e3a5f}
+#sec20.r180 tr.r180-lb td.r180-pos{color:#15803d}#sec20.r180 tr.r180-lb td.r180-neg{color:#b91c1c}
+#r180-pop{position:fixed;z-index:9999;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:5px;min-width:200px}
+#r180-pop button{display:flex;width:100%;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:8px 10px;border-radius:7px;font-size:12.5px;color:#1e293b;cursor:pointer}
+#r180-pop button{box-shadow:none!important;border:0!important;background:none!important;height:auto!important;min-height:0!important;transform:none!important}
+#r180-pop button:hover{background:#f1f5f9!important}
+#r180-pop button span{width:18px;text-align:center;color:#1e3a5f}
+#r180-pop hr{border:0;border-top:1px solid #eef2f7;margin:4px 0}
+@media(max-width:900px){#r180-kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script id="rev180-dre-moderna-js">
+/* ===================== Rev180: tela DRE mais moderna e com botoes mais simples =====================
+   Modelos: A (executivo), B (compacto), C (grupos recolhiveis). window.r180Modelo escolhe o modelo.
+   Nada sai: Editar / Subir / Descer / Inserir / Excluir / Σ continuam no "⋯" de cada linha;
+   Nova linha, Restaurar modelo e "So meses com valor" ficam na barra; chips viram ponto (vinculada) e italico (informativa). */
+(function(){
+if(!window.r180Modelo)window.r180Modelo="C";
+var fech=null; // grupos fechados (modelo C)
+var IC={mais:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  rest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  filt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>',
+  abre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>',
+  fecha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14l5-5 5 5"/></svg>'};
+function fmtMi(v){if(v===null||v===undefined||isNaN(v))return "\u2014";var a=Math.abs(v);return (v<0?"\u2212":"")+(a>=1e6?(a/1e6).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+" mi":a.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}));}
+function fecharPop(){var p=document.getElementById("r180-pop");if(p)p.remove();}
+document.addEventListener("click",function(e){var p=document.getElementById("r180-pop");if(p&&!p.contains(e.target)&&!e.target.closest(".r180-pop-abre"))fecharPop();});
+function pop(alvo,itens){fecharPop();var p=document.createElement("div");p.id="r180-pop";
+  itens.forEach(function(it){if(it==="-"){p.appendChild(document.createElement("hr"));return;}var b=document.createElement("button");b.type="button";b.innerHTML="<span>"+it[0]+"</span>"+it[1];b.onclick=function(){fecharPop();it[2]();};p.appendChild(b);});
+  document.body.appendChild(p);var r=alvo.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+  var x=Math.min(r.right-w,window.innerWidth-w-8);if(x<8)x=8;var y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);p.style.left=x+"px";p.style.top=y+"px";}
+window.r180Pop=pop;
+function setMeses(v){drgSoMesesComValor=v;var c=document.getElementById("drg-filtro");if(c)c.checked=v;renderDreGer();}
+function lucroDash(){try{return receitaTotalContratado()-calcTotalRealGeral();}catch(e){return null;}}
+function cabecalho(sec,M,R,porCod){
+  var hd=document.getElementById("r180-hd");if(!hd){hd=document.createElement("div");hd.id="r180-hd";sec.insertBefore(hd,document.getElementById("drg-tabela"));}
+  var so=!!drgSoMesesComValor,h="<div><h2>DRE \u2014 Demonstrativo de Resultado da Obra</h2><div class='r180-sub' id='r180-sub'></div></div><div class='r180-bar'>";
+  if(M==="B"){h+="<button class='r180-b ic' id='r180-meses' title='"+(so?"Mostrar todos os meses":"Mostrar s\u00f3 os meses com valor")+"' style='"+(so?"background:#1e3a5f;color:#fff;border-color:#1e3a5f":"")+"'>"+IC.filt+"</button>"+
+    "<button class='r180-b ic pri r180-edit' id='r180-nova' title='Nova linha'>"+IC.mais+"</button><button class='r180-b ic r180-edit' id='r180-rest' title='Restaurar modelo'>"+IC.rest+"</button>";}
+  else{h+="<span class='r180-seg'><button id='r180-todos' class='"+(so?"":"on")+"'>Todos os meses</button><button id='r180-valor' class='"+(so?"on":"")+"'>Com valor</button></span>";
+    if(M==="C")h+="<button class='r180-b ic' id='r180-abre' title='Abrir todos os grupos'>"+IC.abre+"</button><button class='r180-b ic' id='r180-fecha' title='Fechar todos os grupos'>"+IC.fecha+"</button>";
+    h+="<button class='r180-b pri r180-edit' id='r180-nova'>"+IC.mais+"Nova linha</button><button class='r180-b ic r180-pop-abre' id='r180-menu' title='Mais op\u00e7\u00f5es'>"+IC.dots+"</button>";}
+  var mo=document.getElementById("r99-dre-modo"),at=document.getElementById("rs155-ate"),fr=document.createDocumentFragment();if(mo)fr.appendChild(mo);if(at)fr.appendChild(at);
+  hd.innerHTML=h+"</div>";
+  var sub=document.getElementById("r180-sub");sub.appendChild(fr);mo=document.getElementById("r99-dre-modo");
+  if(mo){var nx=mo.nextElementSibling;sub.appendChild(mo);if(nx&&nx.id==="rs155-ate")sub.appendChild(nx);var a=document.getElementById("rs155-ate");if(a&&a.parentNode!==sub)sub.appendChild(a);}
+  var q=function(id,f){var e=document.getElementById(id);if(e)e.onclick=f;};
+  q("r180-todos",function(){setMeses(false);});q("r180-valor",function(){setMeses(true);});q("r180-meses",function(){setMeses(!drgSoMesesComValor);});
+  q("r180-nova",function(){drgNova(null);});q("r180-rest",function(){drgRestaurar();});
+  q("r180-abre",function(){fech={};aplicarGrupos();});q("r180-fecha",function(){fech=null;aplicarGrupos(true);});
+  q("r180-menu",function(e){var it=[];if(!document.body.classList.contains("modo-view"))it.push(["\u21ba","Restaurar modelo da DRE",function(){drgRestaurar();}]);
+    it.push(["?","Como usar a DRE",function(){if(typeof mostrarAvisoApp==="function")mostrarAvisoApp("Use o \u22ef no fim de cada linha para editar, mover, inserir ou excluir. Al\u00edquotas de PIS/Cofins/ISS: Editar da linha. Ponto azul = linha vinculada a uma aba; it\u00e1lico = s\u00f3 informativa (fora da soma).");else alert("Use o \u22ef no fim de cada linha para editar, mover, inserir ou excluir. Ponto azul = linha vinculada a uma aba; it\u00e1lico = s\u00f3 informativa.");}]);
+    pop(e.currentTarget,it);});
+  // KPIs
+  var kp=document.getElementById("r180-kp");
+  if(M==="B"){if(kp)kp.remove();}
+  else{if(!kp){kp=document.createElement("div");kp.id="r180-kp";sec.insertBefore(kp,document.getElementById("drg-tabela"));}
+    var v=function(c){var l=porCod[c];return l&&R[l.id]?R[l.id].total:null;},rb=v("RB"),lb=v("LB");
+    kp.innerHTML="<div class='r180-k'><small>Receita bruta</small><b>"+fmtMi(rb)+"</b></div><div class='r180-k'><small>Receita l\u00edquida</small><b>"+fmtMi(v("RL"))+"</b></div><div class='r180-k'><small>Custo total (CMSV)</small><b>"+fmtMi(v("CMSV"))+"</b></div>"+
+      "<div class='r180-k dk"+(lb<0?" neg":"")+"'><small>Lucro bruto"+(rb?" \u00b7 "+(lb/rb*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%":"")+"</small><b>"+fmtMi(lb)+"</b></div>";}
+}
+function selo(R,porCod){var l=porCod.LB,ld=lucroDash();if(!l||ld===null||!R[l.id])return "";var d=R[l.id].total-ld;
+  return Math.abs(d)<1?"<span class='r180-ok'>\u2713 Igual ao Lucro do Dashboard</span>":"<span class='r180-ok no' title='Lucro do Dashboard: "+fmtMi(ld)+"'>Diferen\u00e7a de "+fmtMi(d)+" para o Lucro do Dashboard</span>";}
+function aplicarGrupos(fecharTudo){
+  var trs=[].slice.call(document.querySelectorAll("#drg-tabela tbody tr.drg-r"));if(window.r180Modelo!=="C"){trs.forEach(function(t){t.classList.remove("r180-hide");});return;}
+  var atual=null;
+  if(fecharTudo||!fech){fech={};trs.forEach(function(t){if(!t.classList.contains("drg-n2")&&t.nextElementSibling&&t.nextElementSibling.classList.contains("drg-n2"))fech[t.dataset.r180]=1;});}
+  trs.forEach(function(t){
+    if(!t.classList.contains("drg-n2")){atual=t.dataset.r180;var tem=t.nextElementSibling&&t.nextElementSibling.classList.contains("drg-n2");var c=t.querySelector(".r180-car");
+      if(c)c.textContent=tem?(fech[atual]?"\u25b8":"\u25be"):"";return;}
+    t.classList.toggle("r180-hide",!!(atual&&fech[atual]));});
+}
+function decorar(){
+  var sec=document.getElementById("sec20");if(!sec)return;var M=window.r180Modelo||"C";
+  var fl=document.getElementById("drg-filtro"),ol=fl;while(ol&&ol.parentElement&&ol.parentElement!==sec)ol=ol.parentElement;if(ol&&ol.parentElement===sec)ol.classList.add("r180-old");
+  sec.classList.add("r180");["A","B","C"].forEach(function(x){sec.classList.toggle("r180-"+x,x===M);});
+  var G=drgGarantir(),L=G.linhas,R=drgCalcular(),porCod={};L.forEach(function(l){if(l.cod)porCod[String(l.cod).toUpperCase()]=l;});
+  cabecalho(sec,M,R,porCod);
+  var trs=[].slice.call(document.querySelectorAll("#drg-tabela tbody tr.drg-r"));
+  trs.forEach(function(tr,i){var l=L[i];if(!l)return;tr.dataset.r180=l.id;
+    var info=tr.querySelector(".drg-info"),lbl=tr.querySelector(".drg-lbl");
+    if(info&&lbl){var dica=[].slice.call(info.children).filter(function(c){return !c.classList.contains("drg-aliq-txt");}).map(function(c){return (c.getAttribute("title")||c.textContent||"").trim();}).filter(Boolean).join(" \u00b7 ");
+      if(dica)lbl.title=dica;
+      if(info.querySelector(".drg-vinc")&&!info.querySelector(".r180-dot"))info.insertAdjacentHTML("afterbegin","<span class='r180-dot' title='Vinculada a uma aba'></span>");
+      if(l.soma===false&&(l.tipo==="valor"||l.tipo==="imposto"))tr.classList.add("r180-inf");}
+    if(String(l.cod||"").toUpperCase()==="LB"){tr.classList.add("r180-lb");var c1=tr.querySelector(".drg-c1");if(c1&&R[l.id])c1.classList.add(R[l.id].total<0?"r180-neg":"r180-pos");}
+    if(M==="C"&&lbl&&!tr.classList.contains("drg-n2")&&!tr.querySelector(".r180-car")){var car=document.createElement("span");car.className="r180-car";car.onclick=function(e){e.stopPropagation();if(!fech)fech={};fech[l.id]=fech[l.id]?0:1;aplicarGrupos();};lbl.parentNode.insertBefore(car,lbl);}
+    var acts=tr.querySelector(".drg-acts");
+    if(acts&&!acts.querySelector(".r180-mais")){var b=document.createElement("button");b.type="button";b.className="r180-mais r180-pop-abre";b.title="A\u00e7\u00f5es da linha";b.textContent="\u22ef";
+      b.onclick=function(e){e.stopPropagation();var it=[].slice.call(acts.querySelectorAll("button:not(.r180-mais)")).map(function(o){return [o.textContent.trim(),o.getAttribute("title")||o.textContent.trim(),function(){o.click();}];});
+        var ex=it.findIndex(function(x){return /Excluir/i.test(x[1]);});if(ex>0)it.splice(ex,0,"-");pop(b,it);};
+      acts.appendChild(b);}
+  });
+  aplicarGrupos();
+  var lg=document.getElementById("r180-leg");if(!lg){lg=document.createElement("div");lg.id="r180-leg";sec.appendChild(lg);}
+  lg.innerHTML="<span><i style='background:#ccfbf1'></i>Medido (BM)</span><span><i style='background:#e0e7ff'></i>Previsto</span><span><span class='r180-dot' style='margin:0 5px 0 0'></span>Vinculada a uma aba</span><span style='font-style:italic'>It\u00e1lico = s\u00f3 informativa (fora da soma)</span>"+selo(R,porCod);
+}
+window.r180Decorar=decorar;
+var oR=window.renderDreGer;
+if(typeof oR==="function")window.renderDreGer=function(){var r=oR.apply(this,arguments);try{decorar();}catch(e){console.error("[Rev180]",e);}return r;};
+try{var s=document.getElementById("sec20");if(s&&s.offsetParent)renderDreGer();}catch(e){}
 })();
 </script>
 </body>
