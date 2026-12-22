@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev178</title>
+<title>Controle de Custos de Obra — Rev179</title>
 <script id="rev177-versao-portal">
 /* Rev177: o Portal KZ abre o controle com ?versao=ultima|<id>|nova (versoes salvas em obras/{obra}/custos). O pedido fica
    guardado aqui, e o rev177-portal-js (fim do arquivo) abre a versao; enquanto isso o cartao da entrada nao aparece. */
@@ -1459,7 +1459,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev178 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev179 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -26519,6 +26519,83 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
 #landing-screen .csd-dz.is-ok .csd-dz__txt{color:#fff}
 </style>
 
+<style id="rev179-dre-lucro-css">
+#sec20 .r177-ok{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:600}
+</style>
+<script id="rev179-dre-lucro-js">
+/* ===================== Rev179: DRE com o mesmo resultado do Lucro do Dashboard =====================
+   1) Rec. Liq. Obras = RB - IMP (Faturamento Direto fica so informativo, como no Dashboard).
+   2) PIS / Cofins / ISS ficam fora da soma (informativos); o imposto da obra vem da linha
+      "(-) Impostos / Taxas e Contribuicoes", vinculada ao Custo Indireto sem classificacao.
+   3) Materiais FD -> aba Material so FD (entra na soma se Materiais usa "sem FD").
+      Servicos FD  -> aba Servico so FD (entra na soma se Servicos usa "sem FD"; senao, informativa).
+      Seguros      -> aba Seguros.
+   4) Composicoes: o que o valor da composicao tiver alem da soma dos itens entra na
+      classificacao (e no FD) da propria composicao. Assim a DRE soma o mesmo que o card e o Dashboard.
+   A migracao roda uma vez por base (marca migrRev179) e fica gravada quando a obra for salva. */
+(function(){
+function hist(t){try{if(typeof registrarHistoricoEngCustos==="function")registrarHistoricoEngCustos("DRE: "+t);}catch(e){}}
+function vazio(l){return !Object.keys(l.manual||{}).some(function(k){var v=l.manual[k];return v!==""&&v!==null&&v!==undefined&&+v!==0;});}
+function migrar(G){
+  var L=G.linhas,cod=function(c){return L.filter(function(x){return String(x.cod||"").toUpperCase()===c;})[0];},feito=[];
+  var usado=function(c){return !!cod(c);};
+  // 1) Rec. Liquida sem o FD
+  var rl=cod("RL");if(rl&&rl.tipo==="formula"&&String(rl.formula||"").toUpperCase().replace(/\s+/g,"")==="RB-FD-IMP"){rl.formula="RB-IMP";feito.push("Rec. Líq. = RB-IMP");}
+  // 2) PIS/Cofins/ISS informativos
+  L.forEach(function(l){if(l.tipo==="imposto"&&l.soma!==false){l.soma=false;feito.push(String(l.label)+" fora da soma");}});
+  // grupo do Custo Indireto (para inserir linhas)
+  var ci=cod("CI"),fimCI=function(){var i=L.indexOf(ci);if(i<0)return -1;var k=i+1;while(k<L.length&&L[k].nivel!==1)k++;return k;};
+  var depoisDe=function(c){var x=cod(c),i=x?L.indexOf(x):-1;if(i<0||!ci||i<L.indexOf(ci)||i>=fimCI())return fimCI();return i+1;};
+  // 2b) imposto da obra = Custo Indireto sem classificacao
+  if(!L.some(function(l){return l.tipo==="valor"&&l.fonte==="cat_Indireto"&&l.classif==="__sem";})){
+    var itc=cod("ITC");
+    if(itc&&itc.tipo==="valor"&&itc.fonte==="manual"&&vazio(itc)){itc.fonte="cat_Indireto";itc.classif="__sem";itc.fdModo="total";itc.soma=true;}
+    else if(ci){var n=drgL(usado("ITC")?"":"ITC","(-) Impostos / Taxas e Contribui\u00e7\u00f5es",2,"item","valor",{fonte:"cat_Indireto",classif:"__sem",fdModo:"total"});var p=depoisDe("PCO");if(p>=0)L.splice(p,0,n);}
+    feito.push("Impostos / Taxas vinculado ao Custo Indireto sem classificação");
+  }
+  // 3) Materiais FD e Servicos FD
+  [["MDFD","MD","cat_Material"],["STFD","ST","cat_Servico"]].forEach(function(a){
+    var l=cod(a[0]),base=cod(a[1]);if(!l||l.tipo!=="valor"||l.fonte!=="manual"||!vazio(l))return;
+    l.fonte=a[2];l.fdModo="soFD";l.classif="";l.soma=!!(base&&base.fonte===a[2]&&base.fdModo==="semFD");
+    feito.push(String(l.label).replace(/\*/g,"")+" vinculado ("+(l.soma?"na soma":"informativo")+")");
+  });
+  // 3b) Seguros
+  if(!L.some(function(l){return l.tipo==="valor"&&l.fonte==="cat_Seguro";})){
+    var oc=cod("OCS");
+    if(oc&&oc.tipo==="valor"&&oc.fonte==="manual"&&vazio(oc)){oc.fonte="cat_Seguro";oc.fdModo="total";}
+    else if(ci){var s=drgL(usado("OCS")?"":"OCS","(-) Outros Custos Indiretos (DI) - *Seguros*",2,"item","valor",{fonte:"cat_Seguro",fdModo:"total"});var q=depoisDe("ITC");if(q<0)q=fimCI();if(q>=0)L.splice(q,0,s);}
+    feito.push("Seguros vinculado à aba Seguros");
+  }
+  G.migrRev179=true;
+  if(feito.length)hist("Rev179 — "+feito.join("; "));
+}
+var oG=window.drgGarantir;
+if(typeof oG==="function")window.drgGarantir=function(){
+  var G=oG.apply(this,arguments);
+  try{if(G&&Array.isArray(G.linhas)&&!G.migrRev179)migrar(G);}catch(e){console.error("[Rev179]",e);}
+  return G;
+};
+// 4) composicoes: diferenca entre a composicao e a soma dos itens vai para a classificacao da composicao
+var oC=window.drgCategoriaMes;
+if(typeof oC==="function")window.drgCategoriaMes=function(cat,m,fdModo,classif){
+  var t=oC.apply(this,arguments);
+  fdModo=fdModo||"total";classif=classif||"";
+  if(fdModo==="total"&&!classif)return t; // ja usa o valor da composicao
+  try{
+    var passa=function(fd,cl){if(fdModo==="soFD"&&!fd)return false;if(fdModo==="semFD"&&fd)return false;
+      if(classif==="__sem")return !cl;if(classif)return cl===classif;return true;};
+    var D=S.indiretoData||[];
+    for(var i=0;i<D.length;i++){var it=D[i];if(it.categoria!==cat||!it.isComposicao)continue;normIndireto(it);
+      var pai=(it.qtdPorMes[m]||0)*it.valorUnit,filhos=0;
+      D.forEach(function(ch){if(ch.composicaoPai!==it.compId)return;normIndireto(ch);filhos+=(ch.qtdPorMes[m]||0)*ch.valorUnit;});
+      var dif=pai-filhos;if(Math.abs(dif)<0.005)continue;
+      if(passa(!!it.faturamentoDireto,it.classificacao||""))t+=dif;}
+  }catch(e){console.error("[Rev179]",e);}
+  return t;
+};
+try{var s=document.getElementById("sec20");if(s&&s.offsetParent&&typeof renderDreGer==="function")renderDreGer();}catch(e){}
+})();
+</script>
 </body>
 
 </html>
