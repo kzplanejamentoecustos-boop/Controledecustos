@@ -3,12 +3,17 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev176</title>
-<script id="rev175-versao-descartada">
-/* Rev175: o Portal KZ pode abrir os controles com ?versao=ultima|<id>|nova (versoes salvas em obras/{obra}/{controle}).
-   O Controle de Custos guarda as versoes na colecao propria da nuvem ("Controle de Custo"), entao o parametro e so retirado do link. */
-(function(){try{var u=new URL(location.href);if(u.searchParams.has("versao")){u.searchParams.delete("versao");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}catch(e){}})();
+<title>Controle de Custos de Obra — Rev177</title>
+<script id="rev177-versao-portal">
+/* Rev177: o Portal KZ abre o controle com ?versao=ultima|<id>|nova (versoes salvas em obras/{obra}/custos). O pedido fica
+   guardado aqui, e o rev177-portal-js (fim do arquivo) abre a versao; enquanto isso o cartao da entrada nao aparece. */
+(function(){try{var v=new URL(location.href).searchParams.get("versao");if(!v)return;window.__kzVersao=v;if(v==="nova")return;
+  var h=document.documentElement;h.classList.add("csd-abrindo");setTimeout(function(){h.classList.remove("csd-abrindo");},60000);}catch(e){}})();
 </script>
+<style id="rev177-abrindo-css">
+html.csd-abrindo #landing-screen .r86-card{opacity:0!important;visibility:hidden!important;animation:none!important}
+html.csd-abrindo #car-overlay.on{animation:none}
+</style>
 <script id="rev132-versao-nova">
 /* Rev132: ao abrir, confere se o site ja tem uma revisao mais nova que a guardada no navegador; se tiver, recarrega sozinho (so na tela de entrada, sem base carregada) */
 (function(){
@@ -1454,7 +1459,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev176 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev177 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -3300,10 +3305,14 @@ async function evExcluirVersao(){
 async function carregarVersaoEscolhida(id,nome){
   var msg='Carregar a versão "'+nome+'"? Isso vai substituir os dados atuais desta tela.';
   if(!await confirmarApp(msg))return;
-  carregandoMostrar("Baixando da nuvem",nome); // Rev80: animacao de carregamento
+  return carregarVersaoDireto(id,nome);
+}
+// Rev177: carrega sem perguntar (a pergunta fica em carregarVersaoEscolhida); jaAberto = a tela de carregamento ja esta na tela
+async function carregarVersaoDireto(id,nome,jaAberto){
+  if(jaAberto)carregandoTexto(null,nome);else carregandoMostrar("Baixando da nuvem",nome); // Rev80: animacao de carregamento
   try{
     var d=await window.firebaseCarregarVersaoPorId(id);
-    if(!d){carregandoFim(false,"Vers\u00e3o n\u00e3o encontrada");return;}
+    if(!d){carregandoFim(false,"Vers\u00e3o n\u00e3o encontrada");return false;}
     await carregandoLogo(d.logoB64);await carregandoTexto("Montando as abas",nome);await carregandoPintar();
     aplicarDadosImportados(d);
     carregandoTexto("Carregando anexos",nome);
@@ -3313,9 +3322,11 @@ async function carregarVersaoEscolhida(id,nome){
     atualizarLandingJsonStatus();
     document.getElementById("modal-versoes").classList.remove("on");
     carregandoFim(true,"Vers\u00e3o carregada");
+    return true;
   }catch(ex){
     carregandoFim(false);
     alert("Erro ao carregar versão: "+ex.message);
+    return false;
   }
 }
 // Busca a subcolecao de anexos dessa versao e devolve o anexoDataUrl de cada contrato (casando pelo anexoId salvo)
@@ -13671,7 +13682,7 @@ function renderFluxoMateriais(){
 init();
 </script>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
   // Rev80: Google Analytics retirado (nao e necessario para salvar/carregar e evita rastreamento de uso)
   import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, orderBy, writeBatch, deleteDoc, Bytes } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
@@ -13696,7 +13707,9 @@ init();
     // Rev80: o app padrao fica reservado para a nuvem da KZ (o login do Portal KZ e compartilhado por ele);
     // outra configuracao de nuvem usa um app com nome proprio
     const kz = config.apiKey === FIREBASE_CONFIG_PADRAO.apiKey && config.projectId === FIREBASE_CONFIG_PADRAO.projectId;
-    const app = initializeApp(config, (!contApps++ && kz) ? undefined : "ctc-nuvem-" + contApps);
+    // Rev177: na nuvem da KZ usa sempre o app padrao (e nele que fica o login do Portal, exigido em obras/{obra}/custos)
+    const jaTem = kz && getApps().find((a) => a.name === "[DEFAULT]" && a.options.projectId === config.projectId);
+    const app = jaTem || initializeApp(config, (!contApps++ && kz) ? undefined : "ctc-nuvem-" + contApps);
     // Rev80: Analytics desligado (antes: getAnalytics quando havia measurementId)
     return getFirestore(app);
   }
@@ -13732,6 +13745,16 @@ init();
     if (n.config.projectId === nuvemAtual.config.projectId && (n.colecao || COLECAO_PADRAO) === nuvemAtual.colecao) return;
     usarNuvem({ config: n.config, colecao: n.colecao, origem: "json" });
   };
+  // Rev177: na nuvem de fabrica (KZ) as versoes ficam DENTRO DA OBRA do Portal: obras/{obra}/custos (antes: colecao unica
+  // "Controle de Custo", que continua guardada como estava). Outra nuvem configurada pelo Administrador segue na colecao dela.
+  const naObra = () => nuvemAtual.config.projectId === FIREBASE_CONFIG_PADRAO.projectId && NOME_COLECAO === COLECAO_PADRAO;
+  async function pasta() {
+    if (!naObra()) return [NOME_COLECAO];
+    const kz = window.KZ;
+    if (!kz || !kz.garantirLogin) throw new Error("O login do Portal KZ ainda não carregou. Aguarde alguns segundos e tente de novo.");
+    if (!(kz.ativo && kz.obra) && !(await kz.garantirLogin("Entre com o login do Portal KZ para usar a nuvem da obra."))) throw new Error("Entre com o login do Portal KZ para usar a nuvem da obra.");
+    return ["obras", kz.obra, kz.codigo || "custos"];
+  }
   const NOME_DOCUMENTO = "Controle de Custos RAO";
 
   // Salvamento rapido: cada PROJETO tem o seu proprio documento (o projeto original "legado" mantem o documento antigo),
@@ -13758,7 +13781,8 @@ init();
     let anterior = null;
     try { const s0 = await getDoc(ref); if (s0.exists()) { const d0 = s0.data(); if (d0 && d0._partes) anterior = { _partes: d0._partes, _partesId: d0._partesId }; } } catch (e) { /* sem leitura previa: so nao limpa as partes antigas */ }
     const json = JSON.stringify(dados), bytesJson = new Blob([json]).size;
-    if (bytesJson < LIMITE_DOC_UNICO) { await setDoc(ref, dados); await apagarPartes(ref, anterior); return { partes: 0, bytes: bytesJson }; }
+    // Rev177: na obra grava sempre em partes; o documento principal fica so com o cabecalho (a lista do Portal abre leve)
+    if (!naObra() && bytesJson < LIMITE_DOC_UNICO) { await setDoc(ref, dados); await apagarPartes(ref, anterior); return { partes: 0, bytes: bytesJson }; }
     let pedacos = [], formato;
     if (temGzip) {
       const u8 = await gzipTexto(json); formato = "gzip";
@@ -13776,6 +13800,7 @@ init();
     const meta = { projetoId: dados.projetoId || "legado", projNome: dados.projNome || "", exportadoEm: dados.exportadoEm || null,
       _criadoEm: dados._criadoEm, _versaoLabel: dados._versaoLabel === undefined ? null : dados._versaoLabel,
       _partes: pedacos.length, _partesId: tok, _partesFormato: formato, _tamanhoOriginalBytes: bytesJson };
+    if (naObra()) { meta.nome = dados._versaoLabel || dados.projNome || "Sem nome"; meta.salvoEm = dados._criadoEm; meta.autor = (window.KZ && window.KZ.nome) || ""; } // Rev177: campos que o Portal KZ lista
     await setDoc(ref, meta); // so agora a versao passa a apontar para as partes novas
     if (anterior && anterior._partesId !== tok) await apagarPartes(ref, anterior);
     return { partes: pedacos.length, bytes: bytesJson };
@@ -13800,20 +13825,20 @@ init();
   window.firebaseSalvarDados = async function (dadosJSON) {
     const dados = { ...dadosJSON, _criadoEm: new Date().toISOString(), _versaoLabel: "Salvamento rápido" };
     const id = idRapido(dadosJSON.projetoId);
-    window.firebaseUltimoSalvamento = await gravarDocumento(doc(db, NOME_COLECAO, id), dados);
+    window.firebaseUltimoSalvamento = await gravarDocumento(doc(db, ...(await pasta()), id), dados);
     return id;
   };
 
   // Le o CABECALHO do salvamento rapido do projeto informado (para conferir de quem e antes de sobrescrever) - nao baixa as partes
   window.firebaseLerDadosRapido = async function (projetoId) {
-    const snap = await getDoc(doc(db, NOME_COLECAO, idRapido(projetoId)));
+    const snap = await getDoc(doc(db, ...(await pasta()), idRapido(projetoId)));
     return snap.exists() ? snap.data() : null;
   };
 
   // Nova versao: cria um documento novo (com ID automatico) na mesma colecao, preservando o historico
   window.firebaseSalvarNovaVersao = async function (dadosJSON, label) {
     const dados = { ...dadosJSON, _criadoEm: new Date().toISOString(), _versaoLabel: (label && label.trim()) ? label.trim() : null };
-    const ref = doc(collection(db, NOME_COLECAO));
+    const ref = doc(collection(db, ...(await pasta())));
     window.firebaseUltimoSalvamento = await gravarDocumento(ref, dados);
     return ref.id;
   };
@@ -13821,7 +13846,7 @@ init();
   // Lista todas as versoes salvas (documento fixo + versoes avulsas), mais recente primeiro.
   // Versoes em partes trazem so o cabecalho (projetoId, projNome, _criadoEm, _versaoLabel) - e o que a lista usa.
   window.firebaseListarVersoes = async function () {
-    const q = query(collection(db, NOME_COLECAO), orderBy("_criadoEm", "desc"));
+    const q = query(collection(db, ...(await pasta())), orderBy("_criadoEm", "desc"));
     const snap = await getDocs(q);
     const out = [];
     snap.forEach((d) => out.push({ id: d.id, data: d.data() }));
@@ -13829,41 +13854,41 @@ init();
   };
 
   window.firebaseCarregarVersaoPorId = async function (id) {
-    return await lerDocumento(await getDoc(doc(db, NOME_COLECAO, id)));
+    return await lerDocumento(await getDoc(doc(db, ...(await pasta()), id)));
   };
   // So o cabecalho de uma versao (sem baixar as partes) - usado para conferir o projeto antes de sobrescrever
   window.firebaseLerCabecalhoVersao = async function (id) {
-    const snap = await getDoc(doc(db, NOME_COLECAO, id));
+    const snap = await getDoc(doc(db, ...(await pasta()), id));
     return snap.exists() ? snap.data() : null;
   };
 
   // Sobrescreve uma versao ja existente (documento especifico, por id) com os dados atuais - mantem o mesmo _versaoLabel de antes
   window.firebaseSalvarVersaoPorId = async function (id, dadosJSON, labelExistente) {
     const dados = { ...dadosJSON, _criadoEm: new Date().toISOString(), _versaoLabel: labelExistente || null };
-    window.firebaseUltimoSalvamento = await gravarDocumento(doc(db, NOME_COLECAO, id), dados);
+    window.firebaseUltimoSalvamento = await gravarDocumento(doc(db, ...(await pasta()), id), dados);
     return id;
   };
 
   // Rev79: Administrador renomeia ou exclui uma versao (lista Abrir Versao)
   window.firebaseRenomearVersao = async function (id, label) {
-    await setDoc(doc(db, NOME_COLECAO, id), { _versaoLabel: label }, { merge: true });
+    await setDoc(doc(db, ...(await pasta()), id), naObra() ? { _versaoLabel: label, nome: label } : { _versaoLabel: label }, { merge: true });
   };
   window.firebaseExcluirVersao = async function (id) {
-    const ref = doc(db, NOME_COLECAO, id);
+    const ref = doc(db, ...(await pasta()), id);
     let meta = null;
     try { const s = await getDoc(ref); if (s.exists()) { const d = s.data(); if (d && d._partes) meta = { _partes: d._partes, _partesId: d._partesId }; } } catch (e) { /* segue para apagar o documento */ }
     await apagarPartes(ref, meta);
-    try { const an = await getDocs(collection(db, NOME_COLECAO, id, "anexos")); for (const a of an.docs) { await deleteDoc(a.ref); } } catch (e) { /* sem anexos */ }
+    try { const an = await getDocs(collection(db, ...(await pasta()), id, "anexos")); for (const a of an.docs) { await deleteDoc(a.ref); } } catch (e) { /* sem anexos */ }
     await deleteDoc(ref);
   };
 
   // Anexos (PDF/Excel/etc dos Contratos e Aditivos) ficam numa SUBCOLECAO de cada versao salva, um documento por
   // anexo - assim cada um tem seu proprio limite de 1MB, sem contar no tamanho do documento principal.
   window.firebaseSalvarAnexo = async function (docId, anexoId, nome, dataUrl) {
-    await setDoc(doc(db, NOME_COLECAO, docId, "anexos", anexoId), { nome: nome, dataUrl: dataUrl, salvoEm: new Date().toISOString() });
+    await setDoc(doc(db, ...(await pasta()), docId, "anexos", anexoId), { nome: nome, dataUrl: dataUrl, salvoEm: new Date().toISOString() });
   };
   window.firebaseListarAnexos = async function (docId) {
-    const snap = await getDocs(collection(db, NOME_COLECAO, docId, "anexos"));
+    const snap = await getDocs(collection(db, ...(await pasta()), docId, "anexos"));
     const out = [];
     snap.forEach((d) => out.push({ id: d.id, data: d.data() }));
     return out;
@@ -20938,11 +20963,16 @@ function obraDaUrl() {
   if (!o) { try { o = localStorage.getItem("kz-portal-obra"); } catch (e) { o = null; } }
   return String(o || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
 }
-function papelNoControle(m) {
+/** Rev177: codigo deste controle na obra (o cadastrado com o link do Controle de Custos; padrao "custos"). */
+function codigoCustos(obra) {
+  const c = (obra && obra.controles) || {}, ehCustos = (k) => /\/controledecustos(\/|$)/i.test(String((c[k] || {}).url || ""));
+  return (c[CONTROLE] && ehCustos(CONTROLE)) ? CONTROLE : (Object.keys(c).find((k) => !c[k].obsoleto && ehCustos(k)) || CONTROLE);
+}
+function papelNoControle(m, codigo) {
   if (!m) return "";
   if (m.gestor) return "admin";
   const p = m.papeis || {};
-  const r = p[CONTROLE] || p["*"] || "";
+  const r = p[codigo || CONTROLE] || p["*"] || "";
   return PAPEL_TXT[r] ? r : "";
 }
 async function papelNaObra(obra) {
@@ -20955,7 +20985,9 @@ async function papelNaObra(obra) {
   ]);
   const nome = (cad.exists() && cad.data().nome) || u.displayName || u.email;
   if (!o.exists()) return { papel: "", obra: null, nome };
-  return { papel: gg.exists() ? "admin" : (m.exists() ? papelNoControle(m.data()) : ""), obra: { id: obra, ...o.data() }, nome };
+  const codigo = codigoCustos(o.data());
+  return { papel: gg.exists() ? "admin" : (m.exists() ? papelNoControle(m.data(), codigo) : ""), obra: { id: obra, ...o.data() }, nome,
+    codigo, gestor: gg.exists() || (m.exists() && m.data().gestor === true) };
 }
 async function obrasComAcesso() {
   const u = auth.currentUser;
@@ -20963,7 +20995,7 @@ async function obrasComAcesso() {
   const lista = await Promise.all(obras.docs.map(async (o) => {
     if (o.data().situacao === "encerrada" && !gg.exists()) return null;
     let papel = gg.exists() ? "admin" : "";
-    if (!papel) { const m = await fs.getDoc(fs.doc(db, "obras", o.id, "membros", u.uid)); if (m.exists()) papel = papelNoControle(m.data()); }
+    if (!papel) { const m = await fs.getDoc(fs.doc(db, "obras", o.id, "membros", u.uid)); if (m.exists()) papel = papelNoControle(m.data(), codigoCustos(o.data())); }
     return papel ? { id: o.id, nome: o.data().nome, sigla: o.data().sigla, papel } : null;
   }));
   return lista.filter(Boolean).sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
@@ -21097,7 +21129,7 @@ function escolherObra(lista) {
 
 /* ---------- estado e tela de entrada ---------- */
 KZ._definirAcesso = function (a) {
-  Object.assign(KZ, { ativo: true, papel: a.papel, nome: a.nome, email: a.email || "", obra: a.obra, sigla: a.sigla || a.obra });
+  Object.assign(KZ, { ativo: true, papel: a.papel, nome: a.nome, email: a.email || "", obra: a.obra, sigla: a.sigla || a.obra, codigo: a.codigo || CONTROLE, gestor: !!a.gestor, nomeObra: a.nomeObra || "" });
   atualizarEntrada();
 };
 function aviso(t, tipo) { try { janelaAviso(t, tipo || "erro"); } catch (e) { alert(t); } }
@@ -21113,7 +21145,7 @@ async function conectar(user) {
   const a = await papelNaObra(obra);
   if (!a.obra) { aviso("A obra \"" + obra + "\" não foi encontrada no painel. Confira o link recebido."); return; }
   if (!a.papel) { aviso("Seu login do painel não tem acesso ao Controle de Custos na obra " + (a.obra.sigla || obra) + ". Fale com o gestor da obra."); return; }
-  KZ._definirAcesso({ papel: a.papel, nome: a.nome, email: user.email, obra, sigla: a.obra.sigla || obra });
+  KZ._definirAcesso({ papel: a.papel, nome: a.nome, email: user.email, obra, sigla: a.obra.sigla || obra, codigo: a.codigo, gestor: a.gestor, nomeObra: a.obra.nome });
 }
 
 /** Se o login do painel ainda esta sendo conferido, espera terminar (no maximo 10 s) antes de decidir. */
@@ -26153,7 +26185,7 @@ window.rcCapexImportar=function(inp){
    e "Deslize para entrar"). Os botoes antigos (Base de dados, Novo projeto, Entrar) continuam no arquivo, so escondidos:
    a base da nuvem, o arquivo JSON e o Novo projeto ficam na janela "Abrir Versao (Nuvem)", que abre sozinha ao deslizar
    sem base; dentro do controle, a versao da nuvem fica em Configuracoes avancadas > Ferramentas.
-   Para voltar ao anterior, apague este bloco, o rev175-entrada-js e o rev175-versao-descartada do <head>. */
+   Para voltar ao anterior, apague este bloco, e o rev175-entrada-js. */
 #landing-screen.r86-landing{background:linear-gradient(160deg,#1e3a5f 0%,#14253d 100%)!important}
 .r86-landing .r86-card{max-width:400px;padding:28px 28px 24px;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.40)}
 .r86-landing .r86-card #landing-logo-wrap{height:auto!important;min-height:72px;margin:0 0 2px!important}
@@ -26210,8 +26242,7 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
    - "Nivel de acesso" (Visualizador / Controlador / Administrador) antes do deslize. Na primeira vez fica vazio e o deslize
      travado; a escolha fica neste navegador (csd-custos:nivel-acesso). Niveis que o papel no Portal KZ nao libera ficam apagados.
    - "Deslize para entrar" no lugar do Entrar (e da janela "Como voce vai acessar?"). Se a entrada nao seguir, a bolinha volta.
-   - As versoes deste controle ficam na colecao propria da nuvem ("Controle de Custo"), nao em obras/{obra}/custos: por isso o
-     ?versao= do Portal e descartado (rev175-versao-descartada, no <head>) e a engrenagem do Portal nao vale para este controle. */
+   - Rev177: as versoes passaram para obras/{obra}/custos e o ?versao= do Portal vale aqui (rev177-portal-js). */
 (function(){
   var CHAVE="csd-custos:nivel-acesso";
   var SVG=function(p,t){return "<svg viewBox='0 0 24 24' width='"+t+"' height='"+t+"' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+p+"</svg>";};
@@ -26375,7 +26406,7 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
     if(typeof ASSIST_TAREFAS==="undefined")return;
     var PASSOS=["Abra o controle pelo botão dele no Portal KZ.","Em <b>Nível de acesso</b>, escolha <b>Visualizador</b> (só leitura), <b>Controlador</b> (edição completa) ou <b>Administrador</b> (gerenciar acessos). Níveis que o seu papel no Portal não libera ficam apagados; a escolha fica guardada neste navegador.",
       "Arraste a bolinha amarela em <b>Deslize para entrar</b> (ou Tab até ela e seta para a direita). Se ainda não estiver conectado, digite o mesmo e-mail e senha do Portal KZ.",
-      "Sem base aberta, abre a janela <b>Abrir Versão (Nuvem)</b>: clique em <b>Carregar</b> na versão da obra (ou use <b>Arquivo JSON</b> / <b>Novo projeto</b> no rodapé). Ao terminar de carregar, o controle entra direto."];
+      "Pelo Portal, o controle já abre na última versão salva da obra (a engrenagem do Portal escolhe outra). Sem base aberta, abre a janela <b>Abrir Versão (Nuvem)</b>: clique em <b>Carregar</b> na versão da obra (ou use <b>Arquivo JSON</b> / <b>Novo projeto</b> no rodapé). Ao terminar de carregar, o controle entra direto."];
     var TXT="Desde a Rev175 a entrada segue o padrão do Controle de Efetivo: sem os botões Base de dados, Novo projeto e Entrar, e sem a janela \"Como você vai acessar?\". Dentro do controle, outra versão da nuvem abre em <b>Configurações avançadas → Ferramentas → Abrir versão da nuvem</b>.";
     var ALVOS=/^(Entrar no controle|Como entro no controle\?|Como entro como Controlador para editar\?|Entrar no controle pelo login do Portal KZ)/;
     ASSIST_TAREFAS.forEach(function(x){if(x&&ALVOS.test(x.t||"")){x.passos=PASSOS.slice();x.texto=TXT;}});
@@ -26388,6 +26419,79 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
     try{ajustarAssistente();}catch(e){}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
+})();
+</script>
+
+<script id="rev177-portal-js">
+/* Rev177: abre a versao da nuvem pedida pelo Portal KZ (mesmo padrao do Controle de Efetivo).
+   ?versao=ultima -> a mais recente da obra | <id> -> a escolhida na engrenagem | nova -> inicia o controle na obra (so gestor),
+   com a primeira versao salva na hora. O carregamento e a primeira tela; depois aparece a entrada com a base ja aberta. */
+(function(){
+  var pedido=window.__kzVersao||"";if(!pedido)return;
+  var html=document.documentElement,espera=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+  function soltar(){html.classList.remove("csd-abrindo");}
+  function limparLink(){try{var u=new URL(location.href);u.searchParams.delete("versao");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}catch(e){}}
+  function overlay(){return document.getElementById("car-overlay");}
+  function esconder(){var o=overlay();if(o)o.classList.remove("on");clearInterval(_carPasso);soltar();}
+  function dizer(t,tipo){try{janelaAviso(t,tipo||"aviso");}catch(e){alert(t);}}
+  function dialogo(){return document.getElementById("kz-login")||document.getElementById("kz-obra");}
+  /* espera o login do Portal; se ele pedir e-mail e senha, o carregamento sai da frente e volta depois */
+  async function esperarLogin(mostrar){
+    var fim=Date.now()+30000,saiu=false;
+    while(true){
+      if(window.KZ&&KZ.ativo){if(saiu&&mostrar)mostrar();return true;}
+      if(dialogo()){if(!saiu){saiu=true;esconder();}fim=Date.now()+4000;}
+      else if(window.KZ&&KZ.carregado&&!KZ.verificando&&Date.now()>fim-(saiu?0:29000))return false;
+      else if(Date.now()>fim)return false;
+      await espera(150);
+    }
+  }
+  async function abrir(){
+    var mostrar=function(){html.classList.add("csd-abrindo");carregandoMostrar("Baixando da nuvem","Última versão salva na nuvem da obra");};
+    if(pedido!=="ultima")mostrar=function(){html.classList.add("csd-abrindo");carregandoMostrar("Baixando da nuvem","Versão escolhida no Portal KZ");};
+    mostrar();
+    if(!await esperarLogin(mostrar)){esconder();return;}
+    try{
+      var lista=await window.firebaseListarVersoes();
+      var v=pedido==="ultima"?lista[0]:lista.find(function(x){return x.id===pedido;});
+      if(!v){
+        esconder();limparLink();
+        dizer(pedido==="ultima"?"Esta obra ainda não tem versão salva do Controle de Custos. O gestor da obra inicia o controle pela engrenagem do Portal KZ.":"A versão escolhida não existe mais na nuvem. Escolha outra na engrenagem do Portal KZ.");
+        return;
+      }
+      await carregarVersaoDireto(v.id,v.data._versaoLabel||v.data.projNome||v.id,true);
+      limparLink();
+    }catch(e){esconder();dizer("Não foi possível abrir a versão da nuvem: "+((e&&e.message)||e),"erro");}
+    setTimeout(soltar,300);
+  }
+  async function iniciarNaObra(){
+    if(!await esperarLogin())return;
+    limparLink();
+    if(!KZ.gestor){dizer("Somente o gestor da obra pode iniciar um controle novo.");return;}
+    var original=window.entrarProjetoNovo,valendo=true;
+    window.entrarProjetoNovo=function(){
+      var r=original.apply(this,arguments);
+      if(valendo){valendo=false;window.entrarProjetoNovo=original;setTimeout(salvarInicio,300);}
+      return r;
+    };
+    window.landingIniciarProjetoNovo();
+    /* o aceite de Privacidade pode vir antes do formulario: preenche quando ele abrir */
+    var n=0,t=setInterval(function(){
+      var m=document.getElementById("modal-projeto-novo"),i=document.getElementById("pn-nome");
+      if(m&&m.classList.contains("on")){clearInterval(t);if(i&&!i.value)i.value=KZ.nomeObra||KZ.sigla||"";}
+      else if(++n>1200)clearInterval(t);
+    },250);
+  }
+  async function salvarInicio(){
+    var nome="Início do controle "+new Date().toLocaleDateString("pt-BR");
+    try{
+      carregandoMostrar("Salvando a primeira versão",nome);await carregandoPintar();
+      await window.firebaseSalvarNovaVersao(montarDadosParaFirebase(),nome);
+      carregandoFim(true,"Primeira versão salva");marcarSalvo();
+    }catch(e){carregandoFim(false,"Não foi possível salvar");dizer("O controle foi iniciado, mas a primeira versão não foi salva na nuvem: "+((e&&e.message)||e)+". Use Salvar na Nuvem.","erro");}
+  }
+  if(pedido==="nova"){if(document.readyState==="complete")iniciarNaObra();else window.addEventListener("load",iniciarNaObra);}
+  else abrir();
 })();
 </script>
 
