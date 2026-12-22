@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev180</title>
+<title>Controle de Custos de Obra — Rev181</title>
 <script id="rev177-versao-portal">
 /* Rev177: o Portal KZ abre o controle com ?versao=ultima|<id>|nova (versoes salvas em obras/{obra}/custos). O pedido fica
    guardado aqui, e o rev177-portal-js (fim do arquivo) abre a versao; enquanto isso o cartao da entrada nao aparece. */
@@ -1459,7 +1459,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev180 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev181 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -26741,6 +26741,131 @@ window.r180Decorar=decorar;
 var oR=window.renderDreGer;
 if(typeof oR==="function")window.renderDreGer=function(){var r=oR.apply(this,arguments);try{decorar();}catch(e){console.error("[Rev180]",e);}return r;};
 try{var s=document.getElementById("sec20");if(s&&s.offsetParent)renderDreGer();}catch(e){}
+})();
+</script>
+<style id="rev181-dre-detalhe-css">
+#sec20.r180 .drg-lbl,#sec20.r180 td.drg-c1{cursor:pointer}
+#sec20.r180 .drg-lbl:hover{text-decoration:underline;text-underline-offset:3px}
+#sec20.r180 td.drg-c1:hover{box-shadow:inset 0 -2px 0 #3b82f6}
+#r181-fundo{position:fixed;inset:0;background:rgba(15,23,42,.28);z-index:9990}
+#r181-pn{position:fixed;top:0;right:0;bottom:0;width:min(620px,96vw);background:#f8fafc;z-index:9991;box-shadow:-12px 0 40px rgba(15,23,42,.25);display:flex;flex-direction:column;font-size:13px;color:#0f172a}
+#r181-pn .r181-hd{background:#1e3a5f;color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#r181-pn .r181-hd h3{margin:0;font-size:16px;font-weight:700;color:#fff}
+#r181-pn .r181-hd small{display:block;color:#cbd5e1;font-size:11.5px;margin-top:3px}
+#r181-pn .r181-x{border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:8px;font-size:18px;cursor:pointer;flex:0 0 auto}
+#r181-pn .r181-bd{padding:14px 18px;overflow:auto;flex:1}
+.r181-vinc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.r181-vinc .ic{width:34px;height:34px;border-radius:9px;background:#e0e9f5;color:#1e3a5f;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.r181-vinc .ic svg{width:18px;height:18px}
+.r181-vinc b{display:block;font-size:13.5px}.r181-vinc span{font-size:11.5px;color:#64748b}
+.r181-vinc button{margin-left:auto}
+.r181-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.r181-k{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}
+.r181-k small{display:block;font-size:11px;color:#64748b;font-weight:600}.r181-k b{display:block;font-size:17px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.r181-k.dk{background:#1e3a5f;border-color:#1e3a5f}.r181-k.dk small{color:#cbd5e1}.r181-k.dk b{color:#fff}
+.r181-box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.r181-box h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:#1e3a5f}
+.r181-t{width:100%;border-collapse:collapse;font-size:12px}
+.r181-t th{font-size:11px;font-weight:600;color:#64748b;text-align:right;padding:6px 6px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;background:#fff}
+.r181-t th:nth-child(2),.r181-t td:nth-child(2){text-align:left}
+.r181-t td{padding:6px 6px;border-bottom:1px solid #f1f5f9;text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+.r181-t td small{display:block;color:#94a3b8;font-size:10.5px}
+.r181-cl{display:inline-block;min-width:20px;text-align:center;border-radius:6px;font-weight:800;font-size:11px;padding:1px 6px}
+.r181-cl.A{background:#dcfce7;color:#166534}.r181-cl.B{background:#fef3c7;color:#92400e}.r181-cl.C{background:#f1f5f9;color:#475569}
+.r181-bar{height:5px;border-radius:3px;background:#e2e8f0;margin-top:4px;overflow:hidden}.r181-bar i{display:block;height:100%;background:#3b82f6}
+.r181-vazio{color:#64748b;font-size:12.5px;line-height:1.5}
+.r181-b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.r181-b:hover{background:#f1f5f9}
+.r181-lg{display:flex;gap:12px;font-size:11px;color:#64748b;margin-top:6px;flex-wrap:wrap}
+</style>
+<script id="rev181-dre-detalhe-js">
+/* ===================== Rev181: clique na linha da DRE abre o detalhe =====================
+   Painel a direita: aba vinculada (e filtros: FD, classificacao), valor total e a curva ABC dos insumos
+   que compoem a linha (mesma regra da DRE: composicoes entram com a parte que pertence a linha).
+   Linhas de soma / formula mostram as linhas que entram na conta; receita e manual mostram a origem. */
+(function(){
+var ABA={Indireto:11,Servico:12,Material:13,Equipamento:14,Seguro:19,mod:10,moi:1};
+var LIM_A=80,LIM_B=95;
+var ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+function esc(s){return String(s===undefined||s===null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function n2(v){return (+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pc(v){return (+v||0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";}
+function rot(l){return String(l.label||"").replace(/\*/g,"");}
+function fdTxt(m){return m==="semFD"?"sem Faturamento Direto":m==="soFD"?"s\u00f3 Faturamento Direto":"total (com e sem FD)";}
+// itens de uma categoria com o mesmo filtro da linha da DRE
+function itensCat(cat,fdModo,classif){
+  fdModo=fdModo||"total";classif=classif||"";var meses=mesesObra(),D=S.indiretoData||[],out=[];
+  var passa=function(fd,cl){if(fdModo==="soFD"&&!fd)return false;if(fdModo==="semFD"&&fd)return false;if(classif==="__sem")return !cl;if(classif)return cl===classif;return true;};
+  var tot=function(x){normIndireto(x);var t=0;meses.forEach(function(m){t+=(x.qtdPorMes[m]||0)*(x.valorUnit||0);});return t;};
+  var qtd=function(x){var t=0;meses.forEach(function(m){t+=x.qtdPorMes[m]||0;});return t;};
+  D.forEach(function(it){if(it.categoria!==cat||it.composicaoPai)return;normIndireto(it);var v=0,cl=it.classificacao||"";
+    if(it.isComposicao){var f=0;D.forEach(function(ch){if(ch.composicaoPai!==it.compId)return;var tv=tot(ch);f+=tv;if(passa(!!ch.faturamentoDireto||!!it.faturamentoDireto,ch.classificacao||cl))v+=tv;});
+      if(passa(!!it.faturamentoDireto,cl))v+=tot(it)-f;}
+    else if(passa(!!it.faturamentoDireto,cl))v=tot(it);
+    if(Math.abs(v)<0.005)return;
+    out.push({desc:it.descricao||"-",forn:it.fornecedor||"",valor:v,qtd:it.isComposicao?null:qtd(it),un:it.unidade||"",comp:!!it.isComposicao,fd:!!it.faturamentoDireto});});
+  return out;
+}
+function itensMO(tp){try{return abcItensFonte(tp).itens.map(function(x){return {desc:x.desc,forn:x.forn&&x.forn!=="-"?x.forn:"",valor:x.valor,qtd:x.qtd,un:x.unidade};});}catch(e){return [];}}
+function curva(l){l.sort(function(a,b){return b.valor-a.valor;});var t=0;l.forEach(function(x){t+=x.valor;});var ac=0;
+  l.forEach(function(x){var ant=t?ac/t*100:0;ac+=x.valor;x.pct=t?x.valor/t*100:0;x.acum=t?ac/t*100:0;x.cl=ant<LIM_A?"A":ant<LIM_B?"B":"C";});return t;}
+function pareto(l){var N=Math.min(l.length,15);if(!N)return "";var W=560,H=150,p=26,bw=Math.min((W-p*2)/N,44),mx=l[0].valor||1,y=function(v){return H-18-(v/mx)*(H-32);},yp=function(a){return H-18-(a/100)*(H-32);};
+  var s="<svg viewBox='0 0 "+W+" "+H+"' style='width:100%;height:auto'>",pts=[];
+  for(var i=0;i<N;i++){var x=l[i],cx=p+i*bw,c=x.cl==="A"?"#16a34a":x.cl==="B"?"#f59e0b":"#94a3b8";
+    s+="<rect x='"+(cx+bw*0.15).toFixed(1)+"' y='"+y(x.valor).toFixed(1)+"' width='"+(bw*0.7).toFixed(1)+"' height='"+(H-18-y(x.valor)).toFixed(1)+"' rx='3' fill='"+c+"'><title>"+esc(x.desc)+": R$ "+n2(x.valor)+"</title></rect>";
+    s+="<text x='"+(cx+bw/2).toFixed(1)+"' y='"+(H-5)+"' font-size='9' text-anchor='middle' fill='#64748b'>"+(i+1)+"</text>";pts.push((cx+bw/2).toFixed(1)+","+yp(x.acum).toFixed(1));}
+  s+="<line x1='"+p+"' x2='"+(W-p)+"' y1='"+yp(LIM_A).toFixed(1)+"' y2='"+yp(LIM_A).toFixed(1)+"' stroke='#16a34a' stroke-dasharray='4 4' stroke-width='1'/>";
+  s+="<text x='"+(W-p+2)+"' y='"+(yp(LIM_A)+3).toFixed(1)+"' font-size='9' fill='#16a34a'>80%</text>";
+  s+="<polyline points='"+pts.join(" ")+"' fill='none' stroke='#1e3a5f' stroke-width='2'/>";pts.forEach(function(q){var a=q.split(",");s+="<circle cx='"+a[0]+"' cy='"+a[1]+"' r='2.6' fill='#1e3a5f'/>";});
+  return s+"</svg><div class='r181-lg'><span><b style='color:#16a34a'>■</b> Classe A (at\u00e9 80%)</span><span><b style='color:#f59e0b'>■</b> Classe B (at\u00e9 95%)</span><span><b style='color:#94a3b8'>■</b> Classe C</span><span>\u2014 % acumulado</span>"+(l.length>N?"<span>Gr\u00e1fico: os "+N+" maiores</span>":"")+"</div>";}
+function tabelaABC(l){var h="<table class='r181-t'><tr><th>#</th><th>Insumo</th><th>Valor (R$)</th><th>%</th><th>% acum.</th><th>Classe</th></tr>";
+  l.forEach(function(x,i){h+="<tr><td>"+(i+1)+"</td><td>"+esc(x.desc)+(x.comp?" <span style='color:#64748b;font-size:10.5px'>(composi\u00e7\u00e3o)</span>":"")+"<small>"+esc([x.fd?"FD":"",x.forn,x.qtd!==null&&x.qtd!==undefined?n2(x.qtd)+" "+(x.un||""):""].filter(Boolean).join(" \u00b7 "))+"</small><div class='r181-bar'><i style='width:"+Math.min(100,x.pct).toFixed(1)+"%'></i></div></td><td>"+n2(x.valor)+"</td><td>"+pc(x.pct)+"</td><td>"+pc(x.acum)+"</td><td><span class='r181-cl "+x.cl+"'>"+x.cl+"</span></td></tr>";});
+  return h+"</table>";}
+function fechar(){["r181-pn","r181-fundo"].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")fechar();});
+function abrir(id){
+  var G=drgGarantir(),L=G.linhas,R=drgCalcular(),l=L.filter(function(x){return x.id===id;})[0];if(!l)return;var r=R[l.id]||{total:0};
+  var porCod={};L.forEach(function(x){if(x.cod)porCod[String(x.cod).toUpperCase()]=x;});
+  var vinc="",det="",btn="",corpo="",itens=null,obs="";
+  var f=l.fonte||"manual";
+  if(l.tipo==="valor"&&f.indexOf("cat_")===0){var cat=f.slice(4),lab=(CAT_CFG[cat]&&CAT_CFG[cat].label)||cat;
+    vinc="Aba "+lab;det=fdTxt(l.fdModo)+(l.classif?" \u00b7 classifica\u00e7\u00e3o: "+(l.classif==="__sem"?"sem classifica\u00e7\u00e3o":esc(nomeClassif(cat,l.classif)||l.classif)):" \u00b7 todas as classifica\u00e7\u00f5es");
+    btn="<button class='r181-b' data-aba='"+ABA[cat]+"'>Abrir aba</button>";itens=itensCat(cat,l.fdModo,l.classif);}
+  else if(l.tipo==="valor"&&(f==="mod"||f==="moi")){vinc="Aba Custo "+(f==="mod"?"M.O.D":"M.O.I");det=f==="mod"?"fun\u00e7\u00f5es da m\u00e3o de obra direta":"colaboradores da m\u00e3o de obra indireta";btn="<button class='r181-b' data-aba='"+ABA[f]+"'>Abrir aba</button>";itens=itensMO(f);}
+  else if(l.tipo==="valor"&&f==="rec_contratado"){vinc="Aba Receita";det="Receita Contratada Total (medido nos BMs e previsto depois)";btn="<button class='r181-b' data-aba='15'>Abrir aba</button>";corpo="<div class='r181-box r181-vazio'>Linha de receita: n\u00e3o tem insumos. O valor vem da aba Receita.</div>";}
+  else if(l.tipo==="valor"&&f==="fd_proj"){vinc="Aba Receita";det="Faturamento Direto (realizado at\u00e9 o BM consolidado + previsto)";btn="<button class='r181-b' data-aba='15'>Abrir aba</button>";corpo="<div class='r181-box r181-vazio'>Linha de receita: n\u00e3o tem insumos. "+(l.soma===false?"\u00c9 s\u00f3 informativa (fora da soma).":"")+"</div>";}
+  else if(l.tipo==="valor"&&f==="tio"){vinc="Aba Take In / Take Out";det="s\u00f3 na coluna Total";btn="<button class='r181-b' data-aba='21'>Abrir aba</button>";corpo="<div class='r181-box r181-vazio'>O valor vem da aba Take In / Take Out.</div>";}
+  else if(l.tipo==="valor"){vinc="Sem v\u00ednculo";det="valor digitado na pr\u00f3pria DRE";corpo="<div class='r181-box r181-vazio'>Esta linha n\u00e3o est\u00e1 vinculada a uma aba: os valores s\u00e3o digitados m\u00eas a m\u00eas na DRE. Para vincular, use o \u22ef da linha \u2192 Editar linha \u2192 V\u00ednculo.</div>";}
+  else if(l.tipo==="soma"||l.tipo==="formula"||l.tipo==="imposto"){
+    var comp=[],tit;
+    if(l.tipo==="soma"){vinc="Soma do grupo";det="soma das linhas do grupo que entram na conta (\u03a3)";var i0=L.indexOf(l);for(var k=i0+1;k<L.length&&L[k].nivel!==1;k++){var c=L[k];if(c.tipo==="rotulo"||c.tipo==="pct")continue;comp.push({l:c,s:c.soma!==false});}tit="Linhas do grupo";}
+    else if(l.tipo==="formula"){vinc="F\u00f3rmula";det=esc(l.formula||"");String(l.formula||"").toUpperCase().replace(/[^A-Z0-9_]+/g," ").trim().split(" ").forEach(function(c){var x=porCod[c];if(x)comp.push({l:x,s:!(x.tipo==="imposto"&&x.soma===false)});});tit="Linhas usadas na f\u00f3rmula";}
+    else{vinc="Imposto";det=String(l.aliquota).replace(".",",")+"% sobre "+esc(l.base||"-")+(l.soma===false?" \u00b7 fora da soma (informativo)":"");String(l.base||"").toUpperCase().replace(/[^A-Z0-9_]+/g," ").trim().split(" ").forEach(function(c){var x=porCod[c];if(x)comp.push({l:x,s:true});});tit="Base do imposto";}
+    corpo="<div class='r181-box'><h4>"+tit+"</h4><table class='r181-t'><tr><th></th><th>Linha</th><th>Total (R$)</th><th></th></tr>"+comp.map(function(c,i){var t=(R[c.l.id]||{}).total||0;return "<tr data-r181='"+c.l.id+"' style='cursor:pointer'><td>"+(c.l.cod?esc(c.l.cod):"")+"</td><td>"+esc(rot(c.l))+"</td><td>"+n2(t)+"</td><td style='color:#94a3b8;font-size:10.5px'>"+(c.s?"":"fora \u03a3")+"</td></tr>";}).join("")+"</table><div class='r181-lg'>Clique numa linha para ver o detalhe dela.</div></div>";}
+  else{vinc="Linha "+l.tipo;det="";}
+  var total=r.total,nA=0,vA=0,nIt=0;
+  if(itens){var t=curva(itens);nIt=itens.length;itens.forEach(function(x){if(x.cl==="A"){nA++;vA+=x.valor;}});
+    if(Math.abs(t-(total||0))>1)obs="<div class='r181-lg' style='color:#92400e'>A soma dos insumos (R$ "+n2(t)+") difere do total da linha em R$ "+n2((total||0)-t)+" (m\u00e3o de obra com real do Raz\u00e3o / rateio).</div>";
+    corpo=itens.length?("<div class='r181-box'><h4>Curva ABC dos insumos</h4>"+pareto(itens)+obs+"</div><div class='r181-box'><h4>"+nIt+" insumo"+(nIt>1?"s":"")+" vinculado"+(nIt>1?"s":"")+"</h4>"+tabelaABC(itens)+"</div>"):"<div class='r181-box r181-vazio'>Nenhum insumo com valor nesta linha.</div>";}
+  var kp="<div class='r181-kp'><div class='r181-k dk'><small>Valor total</small><b>R$ "+n2(total)+"</b></div>"+(itens?"<div class='r181-k'><small>Insumos</small><b>"+nIt+"</b></div><div class='r181-k'><small>Classe A</small><b>"+nA+" \u00b7 "+(total?pc(vA/total*100):"0%")+"</b></div>":"")+"</div>";
+  fechar();var fu=document.createElement("div");fu.id="r181-fundo";fu.onclick=fechar;document.body.appendChild(fu);
+  var p=document.createElement("div");p.id="r181-pn";p.setAttribute("role","dialog");
+  p.innerHTML="<div class='r181-hd'><div><h3>"+esc(rot(l))+"</h3><small>DRE \u00b7 "+(l.cod?"c\u00f3digo "+esc(l.cod)+" \u00b7 ":"")+(l.soma===false?"fora da soma (informativa)":"entra na conta")+"</small></div><button class='r181-x' title='Fechar (Esc)'>\u00d7</button></div>"+
+    "<div class='r181-bd'><div class='r181-vinc'><div class='ic'>"+ICO+"</div><div><b>"+vinc+"</b><span>"+det+"</span></div>"+btn+"</div>"+kp+corpo+"</div>";
+  document.body.appendChild(p);
+  p.querySelector(".r181-x").onclick=fechar;
+  p.querySelectorAll("[data-aba]").forEach(function(b){b.onclick=function(){fechar();setTabAndClose(+b.getAttribute("data-aba"));};});
+  p.querySelectorAll("tr[data-r181]").forEach(function(tr){tr.onclick=function(){abrir(tr.getAttribute("data-r181"));};});
+}
+window.r181AbrirDetalhe=abrir;
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;var tb=t.closest("#drg-tabela");if(!tb)return;
+  if(t.closest("input,button,select,.drg-acts,.r180-car"))return;
+  var alvo=t.closest(".drg-lbl")||t.closest("td.drg-c1");if(!alvo)return;
+  var tr=alvo.closest("tr.drg-r");if(!tr||!tr.dataset.r180)return;
+  var l=drgGarantir().linhas.filter(function(x){return x.id===tr.dataset.r180;})[0];if(!l||l.tipo==="rotulo"||l.tipo==="pct")return;
+  abrir(l.id);
+});
 })();
 </script>
 </body>
