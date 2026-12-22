@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Controle de Custos de Obra — Rev177</title>
+<title>Controle de Custos de Obra — Rev178</title>
 <script id="rev177-versao-portal">
 /* Rev177: o Portal KZ abre o controle com ?versao=ultima|<id>|nova (versoes salvas em obras/{obra}/custos). O pedido fica
    guardado aqui, e o rev177-portal-js (fim do arquivo) abre a versao; enquanto isso o cartao da entrada nao aparece. */
@@ -1459,7 +1459,7 @@ label:has(>#ctr-distratado){justify-content:space-between}
 
     <div class="r86-rodape">
       <a class="pv-link" onclick="abrirPrivacidade(0)">Privacidade</a> <span>&middot;</span> <a class="pv-link" onclick="abrirPrivacidade(1)">Termos de Uso</a><!-- Rev80 -->
-      <div class="r86-versao">Controle de Custos de Obra Rev177 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
+      <div class="r86-versao">Controle de Custos de Obra Rev178 &mdash; acesso pelo login do Portal KZ (ou pela base importada).</div>
     </div>
   </div>
 </div>
@@ -3219,7 +3219,7 @@ function atualizarLandingJsonStatus(){
   }
   if(!st)return;
   if(S.landingJsonCarregado){
-    st.innerHTML="&#9989; <b>"+(S.landingJsonNome||"arquivo")+"</b>"; // Rev79: sem o texto "JSON carregado:"
+    st.innerHTML="<span class='r178-ponto' aria-hidden='true'></span>"+String(S.landingJsonNome||"arquivo").replace(/&/g,"&amp;").replace(/</g,"&lt;"); // Rev79: sem o texto "JSON carregado:"
     var ldOp=document.getElementById("ld-imp-opcoes"),ldBt=document.getElementById("ld-imp-btn");if(ldOp)ldOp.style.display="none";if(ldBt)ldBt.classList.remove("on"); // Rev79: importou -> fecha as opcoes do Importar
     if(btnRem)btnRem.style.display="inline-block";
   }else{
@@ -14819,7 +14819,7 @@ var TOURS_A=(function(){
     {antes:VER_ON,sel:"#versoes-lista",tit:"Lista de vers&otilde;es",txt:"Cada bloco <b>&#128193; Projeto</b> re&uacute;ne as vers&otilde;es de uma obra, da mais nova para a mais antiga, com nome e data. O salvamento r&aacute;pido aparece com o nome <b>Salvamento r&aacute;pido</b>."},
     {antes:VER_ON,sel:"#versoes-lista button[onclick^=\"carregarVersaoEscolhida\"]",tit:"Carregar",txt:"Carrega a vers&atilde;o escolhida (pede confirma&ccedil;&atilde;o). Ela <b>substitui</b> o que estiver na tela; os anexos s&atilde;o baixados em seguida."},
     {antes:VER_ON,sel:"#versoes-lista button[onclick^=\"abrirEditarVersao\"]",tit:"&#9998; Editar vers&atilde;o",txt:"Renomeia ou exclui a vers&atilde;o. Pede a senha do Administrador."},
-    {antes:VER_OFF,sel:"#landing-json-status",tit:"Confirma&ccedil;&atilde;o",txt:"Depois de carregar aparece <b>&#9989; nome do arquivo</b> aqui. A&iacute; &eacute; s&oacute; escolher o acesso em <b>2. Como voc&ecirc; vai acessar?</b>"},
+    {antes:VER_OFF,sel:"#landing-json-status",tit:"Confirma&ccedil;&atilde;o",txt:"Depois de carregar aparece o <b>nome da base</b> com um ponto verde aqui. A&iacute; &eacute; s&oacute; escolher o acesso em <b>2. Como voc&ecirc; vai acessar?</b>"},
     {antes:VER_OFF,sel:"#landing-btn-remover",tit:"&#128465; Remover JSON carregado",txt:"Descarta a base carregada e <b>recarrega a p&aacute;gina</b>, para importar outra. O que n&atilde;o foi salvo &eacute; perdido."}
   ],fim:VER_OFF+IMP_OFF},
 
@@ -26303,7 +26303,9 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
   }
 
   /* entra com o nivel escolhido (as funcoes de sempre: login do Portal, aceite da Privacidade, papel na obra) */
-  function entrarCom(perfil){var n=porPerfil[perfil];if(!n)return;var f=window[n.fn];if(typeof f==="function")return f();}
+  /* Rev178: deslizar vale como aceite do Aviso de Privacidade e dos Termos (a frase com os links fica logo abaixo do deslize) */
+  function aceitarTermos(){_pvAceitoSessao=true;S.aceitePrivacidadeEm=new Date().toISOString();}
+  function entrarCom(perfil){var n=porPerfil[perfil];if(!n)return;aceitarTermos();var f=window[n.fn];if(typeof f==="function")return f();}
   function esperarCarregamento(cb){
     var n=0,t=setInterval(function(){
       var o=document.getElementById("car-overlay");
@@ -26316,6 +26318,7 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
     if(window.KZ&&KZ.garantirLogin){var ok=await KZ.garantirLogin("Entre com o mesmo e-mail e senha do Portal KZ.");if(!ok)return;}
     desenhar();
     if(!escolhido||!liberado(porPerfil[escolhido])){aviso("Seu acesso no Portal KZ não libera este nível. Escolha outro nível de acesso.");escolhido="";desenhar();return;}
+    aceitarTermos();
     if(typeof S!=="undefined"&&!S.landingJsonCarregado){
       /* sem base aberta: escolhe a versao da nuvem (ou arquivo JSON / Novo projeto) e entra direto depois de carregar */
       pendente=escolhido;
@@ -26348,6 +26351,10 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
     vaga=document.createElement("div");vaga.className="r175-entrar";vaga.title="Entrar com o login do Portal KZ";
     var ref=document.getElementById("r86-entrar");
     if(ref){ref.parentNode.insertBefore(caixa,ref);ref.parentNode.insertBefore(vaga,ref);}else{card.appendChild(caixa);card.appendChild(vaga);}
+    var termos=document.createElement("div");termos.className="r178-termos";
+    termos.innerHTML="Ao deslizar, você aceita o <button type='button' data-pv='0'>Aviso de Privacidade</button> e os <button type='button' data-pv='1'>Termos de Uso</button>.";
+    termos.addEventListener("click",function(e){var b=e.target.closest("[data-pv]");if(b&&!ajuda())abrirPrivacidade(+b.getAttribute("data-pv"));});
+    vaga.insertAdjacentElement("afterend",termos);
     montarDeslizar();desenhar();
     /* o login do Portal KZ redesenha o #kz-status a cada mudanca: redesenha tambem os niveis liberados */
     var kz=document.getElementById("kz-status");if(kz)new MutationObserver(desenhar).observe(kz,{childList:true,subtree:true});
@@ -26405,7 +26412,7 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
   function ajustarAssistente(){
     if(typeof ASSIST_TAREFAS==="undefined")return;
     var PASSOS=["Abra o controle pelo botão dele no Portal KZ.","Em <b>Nível de acesso</b>, escolha <b>Visualizador</b> (só leitura), <b>Controlador</b> (edição completa) ou <b>Administrador</b> (gerenciar acessos). Níveis que o seu papel no Portal não libera ficam apagados; a escolha fica guardada neste navegador.",
-      "Arraste a bolinha amarela em <b>Deslize para entrar</b> (ou Tab até ela e seta para a direita). Se ainda não estiver conectado, digite o mesmo e-mail e senha do Portal KZ.",
+      "Arraste a bolinha amarela em <b>Deslize para entrar</b> (ou Tab até ela e seta para a direita). Se ainda não estiver conectado, digite o mesmo e-mail e senha do Portal KZ. Ao deslizar, você aceita o Aviso de Privacidade e os Termos de Uso; os links para ler ficam logo abaixo.",
       "Pelo Portal, o controle já abre na última versão salva da obra (a engrenagem do Portal escolhe outra). Sem base aberta, abre a janela <b>Abrir Versão (Nuvem)</b>: clique em <b>Carregar</b> na versão da obra (ou use <b>Arquivo JSON</b> / <b>Novo projeto</b> no rodapé). Ao terminar de carregar, o controle entra direto."];
     var TXT="Desde a Rev175 a entrada segue o padrão do Controle de Efetivo: sem os botões Base de dados, Novo projeto e Entrar, e sem a janela \"Como você vai acessar?\". Dentro do controle, outra versão da nuvem abre em <b>Configurações avançadas → Ferramentas → Abrir versão da nuvem</b>.";
     var ALVOS=/^(Entrar no controle|Como entro no controle\?|Como entro como Controlador para editar\?|Entrar no controle pelo login do Portal KZ)/;
@@ -26494,6 +26501,23 @@ body:not(#r175) #modal-eng #et4 .r141-grade:has(#r175-btn-versao) #r141-btn-salv
   else abrir();
 })();
 </script>
+
+<style id="rev178-entrada-discreta-css">
+/* Rev178: linha da base e "Deslize para entrar" mais discretos (Modelo B: so contorno). Para voltar, apague este bloco. */
+.r86-landing #landing-json-status{margin-top:4px;font-size:11.5px;font-weight:400;color:#64748b}
+.r178-ponto{display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e;margin-right:6px;vertical-align:1px}
+.r178-termos{margin-top:12px;font-size:11px;line-height:17px;color:#64748b;text-align:center}
+#landing-screen .r178-termos button{padding:0;border:0;background:none;font:inherit;color:#1e3a5f;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#landing-screen .r178-termos button:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:3px}
+#landing-screen .csd-dz{--csd-dz-h:40px;--csd-dz-pad:3px;box-sizing:border-box;background:#fff;border:1px solid #cbd5e1;box-shadow:none}
+#landing-screen .csd-dz__fill{background:#e8eef6}
+#landing-screen .csd-dz__txt{font-size:13px;font-weight:500;background:none;color:#64748b;animation:none}
+#landing-screen .csd-dz__knob{width:32px;height:32px;background:#1e3a5f;color:#fff;box-shadow:none}
+#landing-screen .csd-dz__knob svg{width:16px;height:16px}
+#landing-screen .csd-dz.is-ok{border-color:#16a34a}
+#landing-screen .csd-dz.is-ok .csd-dz__fill,#landing-screen .csd-dz.is-ok .csd-dz__knob{background:#16a34a}
+#landing-screen .csd-dz.is-ok .csd-dz__txt{color:#fff}
+</style>
 
 </body>
 
